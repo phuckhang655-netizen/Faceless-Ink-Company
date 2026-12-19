@@ -1,0 +1,48 @@
+{
+  "_ghi_chu": "Luật chạy một ván: tiền, máu, bảng theo ải. Số liệu lấy từ GDD; khoản nợ lương 4000 là con số tạm.",
+  "start_ink": 150,
+  "max_hp": 100,
+  "wage_debt": 4000,
+  "bench_size": 5,
+  "field_slots_max": 8,
+  "sell_ratio": 0.7,
+  "recovery_min": 0.15,
+  "recovery_max": 0.25,
+  "elite_wage_mult": 1.5,
+  "boss_wage_mult": 2.0,
+  "lose_hp_per_surviving_enemy": 2,
+  "room3_weights": { "water_machine": 35, "event": 40, "special_shop": 25 },
+  "room4_weights": { "battle": 50, "rest": 50 },
+  "stages": [
+    {
+      "name": "Xưởng in cũ",
+      "boss": "Quản đốc Xưởng",
+      "boss_rule": "Cứ 8 giây, một hàng của bạn bị mực văng và chậm 20%",
+      "base_wage": 90, "lose_hp_base": 8, "ink_loss_chance": 0.20, "ink_loss_max": 0.15, "enemy_power": 1.0
+    },
+    {
+      "name": "Thư viện cấm",
+      "boss": "Thủ thư",
+      "boss_rule": "Chiêu cuối của bạn bị khóa trong 6 giây đầu",
+      "base_wage": 130, "lose_hp_base": 10, "ink_loss_chance": 0.30, "ink_loss_max": 0.20, "enemy_power": 1.2
+    },
+    {
+      "name": "Phòng biên tập",
+      "boss": "Tổng biên tập",
+      "boss_rule": "Mọi mặt nạ bị vô hiệu trong trận",
+      "base_wage": 180, "lose_hp_base": 12, "ink_loss_chance": 0.40, "ink_loss_max": 0.25, "enemy_power": 1.45
+    },
+    {
+      "name": "Kho lưu trữ chìm",
+      "boss": "Giám đốc Tài chính",
+      "boss_rule": "Thu thuế 5% mực khi vào phòng, hoàn lại nếu thắng",
+      "base_wage": 250, "lose_hp_base": 15, "ink_loss_chance": 0.50, "ink_loss_max": 0.30, "enemy_power": 1.75
+    },
+    {
+      "name": "Tòa tháp Chủ tịch",
+      "boss": "Chủ tịch",
+      "boss_rule": "Vô hiệu hóa hiệp lực phòng ban; dưới 50% máu thì triệu hồi thêm nhân viên vô diện",
+      "base_wage": 350, "lose_hp_base": 18, "ink_loss_chance": 0.60, "ink_loss_max": 0.30, "enemy_power": 2.1
+    }
+  ]
+}

@@ -1,0 +1,113 @@
+class_name RunState
+extends RefCounted
+## Trạng thái một ván: mực, máu, vị trí (ải/phòng), đội hình đang có và hạt giống để mọi phép ngẫu nhiên tái lập được.
+
+var rules: RunRules
+var run_seed: int = 0
+var ink: int = 0
+var hp: int = 0
+var max_hp: int = 0
+var stage: int = 1  # 1 đến 5
+var room: int = 1   # 1 đến 5
+## Toàn bộ quân người chơi đang sở hữu (BattleUnit, cả quân ra trận lẫn quân ghế dự bị).
+var roster: Array = []
+## Ô ra trận thêm từ hợp đồng quỷ (cộng vào số ô theo ải).
+var extra_field_slots: int = 0
+## Đặt true khi vượt qua phòng cuối của ải 5.
+var completed: bool = false
+
+
+func _init(p_rules: RunRules, p_seed: int = 0) -> void:
+	rules = p_rules
+	run_seed = p_seed
+	ink = p_rules.start_ink
+	max_hp = p_rules.max_hp
+	hp = p_rules.max_hp
+
+
+var alive: bool:
+	get:
+		return hp > 0
+
+
+## Số thứ tự phòng trong cả ván, từ 0 đến 24.
+func room_index() -> int:
+	return (stage - 1) * RunRules.ROOMS_PER_STAGE + (room - 1)
+
+
+func field_slots() -> int:
+	return rules.field_slots(stage, extra_field_slots)
+
+
+## Hạt giống riêng của một phòng: chỉ phụ thuộc hạt giống ván và số thứ tự phòng, nên
+## kết quả ở mỗi phòng không đổi dù người chơi đã làm gì ở các phòng trước.
+func room_seed(index: int = -1, salt: int = 0) -> int:
+	var i := room_index() if index < 0 else index
+	return (run_seed ^ ((i + 1) * 0x9E3779B1) ^ (salt * 0x85EBCA6B)) & 0x7FFFFFFF
+
+
+func room_rng(index: int = -1, salt: int = 0) -> RandomNumberGenerator:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = room_seed(index, salt)
+	return rng
+
+
+func add_ink(amount: int) -> void:
+	ink += maxi(amount, 0)
+
+
+## Trừ mực nếu đủ; không đủ thì không trừ và trả về false.
+func spend_ink(amount: int) -> bool:
+	if amount < 0 or amount > ink:
+		return false
+	ink -= amount
+	return true
+
+
+## Trừ máu (không xuống dưới 0). Trả về lượng máu thực sự mất.
+func lose_hp(amount: int) -> int:
+	var lost := clampi(amount, 0, hp)
+	hp -= lost
+	return lost
+
+
+## Hồi máu (không vượt tối đa). Trả về lượng máu thực sự hồi.
+func heal(amount: int) -> int:
+	var gained := clampi(amount, 0, max_hp - hp)
+	hp += gained
+	return gained
+
+
+func add_unit(unit: BattleUnit) -> void:
+	if not roster.has(unit):
+		roster.append(unit)
+
+
+func remove_unit(unit: BattleUnit) -> bool:
+	var i := roster.find(unit)
+	if i < 0:
+		return false
+	roster.remove_at(i)
+	return true
+
+
+## Sang phòng kế tiếp (hết phòng 5 thì sang ải sau). Trả về false nếu đã hết ván.
+func advance_room() -> bool:
+	if completed:
+		return false
+	if room < RunRules.ROOMS_PER_STAGE:
+		room += 1
+		return true
+	if stage < RunRules.STAGE_COUNT:
+		stage += 1
+		room = 1
+		return true
+	completed = true
+	return false
+
+
+## Giải phóng tham chiếu của các quân (tránh rò rỉ khi quân từng nhắm lẫn nhau).
+func release() -> void:
+	for u: BattleUnit in roster:
+		u.release_refs()
+	roster.clear()

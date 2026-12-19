@@ -1,0 +1,75 @@
+class_name RunRules
+extends RefCounted
+## Luật chạy một ván, nạp từ data/run_rules.json: tiền khởi đầu, máu, bảng số liệu theo ải.
+
+const DEFAULT_PATH := "res://data/run_rules.json"
+const STAGE_COUNT := 5
+const ROOMS_PER_STAGE := 5
+
+var start_ink: int = 150
+var max_hp: int = 100
+var wage_debt: int = 4000
+var bench_size: int = 5
+var field_slots_max: int = 8
+var sell_ratio: float = 0.7
+var recovery_min: float = 0.15
+var recovery_max: float = 0.25
+var elite_wage_mult: float = 1.5
+var boss_wage_mult: float = 2.0
+var lose_hp_per_surviving_enemy: int = 2
+var room3_weights: Dictionary = {}  # tên loại phòng -> trọng số
+var room4_weights: Dictionary = {}
+var stages: Array = []              # mỗi phần tử là Dictionary của một ải
+var valid: bool = false
+
+
+static func load_from_file(path: String = DEFAULT_PATH) -> RunRules:
+	var rules := RunRules.new()
+	if not FileAccess.file_exists(path):
+		push_error("RunRules: không tìm thấy file %s" % path)
+		return rules
+	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
+	if typeof(parsed) != TYPE_DICTIONARY:
+		push_error("RunRules: file %s không phải JSON object hợp lệ" % path)
+		return rules
+	return from_dict(parsed)
+
+
+static func from_dict(d: Dictionary) -> RunRules:
+	var r := RunRules.new()
+	r.start_ink = int(d.get("start_ink", r.start_ink))
+	r.max_hp = int(d.get("max_hp", r.max_hp))
+	r.wage_debt = int(d.get("wage_debt", r.wage_debt))
+	r.bench_size = int(d.get("bench_size", r.bench_size))
+	r.field_slots_max = int(d.get("field_slots_max", r.field_slots_max))
+	r.sell_ratio = float(d.get("sell_ratio", r.sell_ratio))
+	r.recovery_min = float(d.get("recovery_min", r.recovery_min))
+	r.recovery_max = float(d.get("recovery_max", r.recovery_max))
+	r.elite_wage_mult = float(d.get("elite_wage_mult", r.elite_wage_mult))
+	r.boss_wage_mult = float(d.get("boss_wage_mult", r.boss_wage_mult))
+	r.lose_hp_per_surviving_enemy = int(d.get("lose_hp_per_surviving_enemy", r.lose_hp_per_surviving_enemy))
+	r.room3_weights = d.get("room3_weights", {})
+	r.room4_weights = d.get("room4_weights", {})
+	r.stages = d.get("stages", [])
+	r.valid = r.stages.size() == STAGE_COUNT and not r.room3_weights.is_empty() and not r.room4_weights.is_empty()
+	if not r.valid:
+		push_error("RunRules: cần đủ %d ải và bảng trọng số phòng 3, phòng 4" % STAGE_COUNT)
+	return r
+
+
+## Dữ liệu của một ải (1 đến 5).
+func stage(n: int) -> Dictionary:
+	return stages[clampi(n, 1, STAGE_COUNT) - 1]
+
+
+func base_wage(stage_n: int) -> int:
+	return int(stage(stage_n).get("base_wage", 0))
+
+
+func enemy_power(stage_n: int) -> float:
+	return float(stage(stage_n).get("enemy_power", 1.0))
+
+
+## Số ô ra trận: 4 ở ải 1, mỗi ải thêm 1, tối đa field_slots_max.
+func field_slots(stage_n: int, extra: int = 0) -> int:
+	return mini(3 + clampi(stage_n, 1, STAGE_COUNT) + maxi(extra, 0), field_slots_max)
