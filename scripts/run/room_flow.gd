@@ -23,8 +23,8 @@ var field: Array = []           # quân ra trận (BattleUnit thuộc run.roster
 var enemies: Array = []
 var runner: BattleRunner = null
 var result: BattleRunner.BattleResult = null
-## Báo cáo tổng kết sau settle(); null khi chưa tổng kết.
-var report: Variant = null
+## Báo cáo tổng kết (RoomEconomy.SettlementReport) sau settle(); null khi chưa tổng kết.
+var report: RoomEconomy.SettlementReport = null
 
 
 func _init(p_run: RunState, p_spec: RoomSpec, p_config: BattleConfig) -> void:
@@ -101,10 +101,12 @@ func player_won() -> bool:
 	return result != null and result.winner == BattleUnit.Side.PLAYER
 
 
-## Áp dụng kết quả trận vào ván. Chỉ có tác dụng một lần; gọi lại không làm gì và trả về false.
-func settle() -> bool:
+## Áp dụng kết quả trận vào ván (lương, thu hồi mực, quân chết mất vốn). Chỉ có tác dụng một lần;
+## gọi lại không làm gì và trả về false. recovery_ratio_override >= 0 thay tỉ lệ thu hồi ngẫu nhiên (ống tiêm).
+func settle(recovery_ratio_override: float = -1.0) -> bool:
 	if state != State.SETTLEMENT:
 		return false
+	report = RoomEconomy.settle(run, spec, result, recovery_ratio_override)
 	state = State.DONE
 	return true
 

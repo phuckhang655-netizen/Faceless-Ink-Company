@@ -13,6 +13,9 @@ var attack_speed: float
 var attack_range: int
 var armor: float
 var energy: float = 0.0
+## Vốn mực của quân: mất khi quân chết, và là cơ sở tính phần thu hồi từ quân địch chết.
+## Mặc định bằng giá gốc; về sau có thể cộng thêm (nâng ★, mặt nạ...).
+var ink_value: int = 0
 
 ## Vị trí trên mặt sàn: x là chiều ngang sân, y là chiều sâu cảnh (trục z của 3D).
 var position: Vector2 = Vector2.ZERO
@@ -48,6 +51,7 @@ func _init(p_data: UnitData, p_side: int, p_power_scale: float = 1.0) -> void:
 	attack_speed = p_data.toc_danh
 	attack_range = p_data.tam_danh
 	armor = p_data.giap
+	ink_value = p_data.gia
 
 
 ## Tốc đánh hiện tại (đòn mỗi giây) sau khi tính buff hoặc làm chậm.
