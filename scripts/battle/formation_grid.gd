@@ -85,3 +85,12 @@ func cell_to_world(row: int, col: int) -> Vector3:
 func cell_to_ground(row: int, col: int) -> Vector2:
 	var w := cell_to_world(row, col)
 	return Vector2(w.x, w.z)
+
+
+## Đặt mọi quân trong lưới về vị trí xuất phát theo ô của chúng. Gọi trước mỗi trận,
+## vì quân đã di chuyển khỏi ô ở trận trước.
+func place_units_on_ground() -> void:
+	for i in _cells.size():
+		var u: BattleUnit = _cells[i]
+		if u != null:
+			u.position = cell_to_ground(floori(float(i) / COLS), i % COLS)

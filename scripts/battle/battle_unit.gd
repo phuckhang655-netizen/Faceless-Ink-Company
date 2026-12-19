@@ -77,6 +77,27 @@ func heal(amount: float) -> float:
 	return hp - before
 
 
+## Đưa quân về trạng thái đầu trận: đầy máu (chỉ khi còn sống), hết năng lượng, hết hiệu ứng,
+## hết khiên, bỏ mục tiêu. Hồi đánh do BattleRunner đặt sau khi gọi hàm này.
+func begin_battle() -> void:
+	clear_effects()
+	if alive:
+		hp = max_hp
+	energy = 0.0
+	attack_cooldown = 0.0
+	shield_charges = 0
+	target = null
+	forced_target = null
+
+
+## Dọn trạng thái tạm thời khi trận kết thúc. Máu giữ nguyên để kết quả trận đọc được.
+func end_battle() -> void:
+	release_refs()
+	energy = 0.0
+	attack_cooldown = 0.0
+	shield_charges = 0
+
+
 ## Cộng năng lượng chiêu cuối, không vượt mức tối đa.
 func add_energy(amount: float, max_energy: float) -> void:
 	energy = minf(max_energy, energy + amount)

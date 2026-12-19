@@ -26,3 +26,13 @@ static func from_dict(d: Dictionary) -> BattleConfig:
 	c.overtime_damage_step = float(d.get("overtime_damage_step", c.overtime_damage_step))
 	c.match_time_limit_s = float(d.get("match_time_limit_s", c.match_time_limit_s))
 	return c
+
+
+## Hệ số sát thương chung theo thời gian trận. Đến hết giây overtime_start_s là 1,0;
+## sau đó cứ mỗi overtime_step_s giây lại cộng thêm overtime_damage_step
+## (với cấu hình mặc định: 1,1 từ giây 40, 1,2 từ giây 45, ..., 1,5 từ giây 60).
+func overtime_multiplier(time: float) -> float:
+	if time <= overtime_start_s or overtime_step_s <= 0.0:
+		return 1.0
+	var steps := int(floor((time - overtime_start_s) / overtime_step_s)) + 1
+	return 1.0 + overtime_damage_step * steps
