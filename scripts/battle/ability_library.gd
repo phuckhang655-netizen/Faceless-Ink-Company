@@ -19,6 +19,18 @@ const CHIEN_DICH_TARGETS := 2
 # --- Bảo vệ ca đêm: Chốt cổng ---
 const CHOT_CONG_DURATION := 3.0
 
+# --- Bảo vệ tuần tra: Tuần tra ---
+const TUAN_TRA_DAMAGE_MULTIPLIER := 3.0
+const TUAN_TRA_STAND_OFF := 0.5  # khoảng cách đứng cách mục tiêu sau khi lao tới
+
+# --- Chuyên viên Truyền thông: Phủ sóng ---
+const PHU_SONG_DAMAGE_MULTIPLIER := 1.5
+const PHU_SONG_TARGETS := 3
+
+# --- Luật sư: Điều khoản phụ ---
+const DIEU_KHOAN_PHU_SLOW := 0.7  # chậm 30%, áp cho cả di chuyển lẫn tốc đánh
+const DIEU_KHOAN_PHU_DURATION := 3.0
+
 
 ## Đăng ký mọi chiêu đã cài vào AbilityRegistry.
 static func register_all() -> void:
@@ -26,6 +38,10 @@ static func register_all() -> void:
 	AbilityRegistry.register("thu_quy", hoan_ung)
 	AbilityRegistry.register("nhan_vien_marketing", chien_dich)
 	AbilityRegistry.register("bao_ve_ca_dem", chot_cong)
+	AbilityRegistry.register("bao_ve_tuan_tra", tuan_tra)
+	AbilityRegistry.register("chuyen_vien_truyen_thong", phu_song)
+	AbilityRegistry.register("luat_su", dieu_khoan_phu)
+	AbilityRegistry.register("thu_ky_phap_che", cong_chung)
 
 
 ## Chốt sổ: tự giảm 40% sát thương nhận vào trong 4 giây.
@@ -58,6 +74,51 @@ static func chien_dich(caster: BattleUnit, ctx: BattleContext) -> void:
 static func chot_cong(caster: BattleUnit, ctx: BattleContext) -> void:
 	for e: BattleUnit in ctx.enemies_of(caster):
 		e.add_effect(StatusEffect.taunt("chot_cong", caster, CHOT_CONG_DURATION))
+
+
+## Tuần tra: lao tới kẻ địch xa nhất (tức thì), đứng cách 0,5 rồi gây 3 lần sát thương.
+## Bằng khoảng cách thì chọn kẻ địch đứng trước trong danh sách.
+static func tuan_tra(caster: BattleUnit, ctx: BattleContext) -> void:
+	var far: BattleUnit = null
+	var far_dist := -1.0
+	for e: BattleUnit in ctx.enemies_of(caster):
+		var d := caster.position.distance_squared_to(e.position)
+		if d > far_dist:
+			far_dist = d
+			far = e
+	if far == null:
+		return
+	var offset := caster.position - far.position
+	var dir := Vector2(-1.0, 0.0) if caster.side == BattleUnit.Side.PLAYER else Vector2(1.0, 0.0)
+	if offset.length() > 0.0001:
+		dir = offset.normalized()
+	caster.position = far.position + dir * TUAN_TRA_STAND_OFF
+	caster.target = far
+	BattleCombat.ability_damage(far, caster.attack * TUAN_TRA_DAMAGE_MULTIPLIER, ctx)
+
+
+## Phủ sóng: bắn 3 kẻ địch gần nhất, mỗi mục tiêu 1,5 lần sát thương.
+static func phu_song(caster: BattleUnit, ctx: BattleContext) -> void:
+	for e: BattleUnit in _nearest_n(caster.position, ctx.enemies_of(caster), PHU_SONG_TARGETS):
+		BattleCombat.ability_damage(e, caster.attack * PHU_SONG_DAMAGE_MULTIPLIER, ctx)
+
+
+## Điều khoản phụ: làm chậm 30% mọi kẻ địch trong 3 giây, cả di chuyển lẫn tốc đánh.
+## Nhiều Luật sư cùng dùng không cộng dồn (hiệu ứng cùng id chỉ làm mới).
+static func dieu_khoan_phu(caster: BattleUnit, ctx: BattleContext) -> void:
+	for e: BattleUnit in ctx.enemies_of(caster):
+		e.add_effect(StatusEffect.stat_mod("dieu_khoan_phu_di_chuyen", "move_speed_scale", DIEU_KHOAN_PHU_SLOW, DIEU_KHOAN_PHU_DURATION))
+		e.add_effect(StatusEffect.stat_mod("dieu_khoan_phu_danh", "attack_speed_scale", DIEU_KHOAN_PHU_SLOW, DIEU_KHOAN_PHU_DURATION))
+
+
+## Công chứng: cho một đồng minh ngẫu nhiên (có thể là chính mình) một khiên chặn 1 đòn.
+## Chọn bằng bộ số ngẫu nhiên có hạt giống của trận nên kết quả lặp lại được.
+static func cong_chung(caster: BattleUnit, ctx: BattleContext) -> void:
+	var allies := ctx.allies_of(caster)
+	if allies.is_empty():
+		return
+	var pick: BattleUnit = allies[ctx.rng.randi_range(0, allies.size() - 1)]
+	pick.shield_charges = maxi(pick.shield_charges, 1)
 
 
 ## Lấy tối đa n quân gần origin nhất. Bằng khoảng cách thì giữ thứ tự trong danh sách,
