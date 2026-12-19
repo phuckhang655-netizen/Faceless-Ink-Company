@@ -30,6 +30,8 @@ var attack_speed_scale: float = 1.0
 var damage_taken_scale: float = 1.0
 ## Số đòn đánh sẽ bị chặn hoàn toàn (khiên của Thư ký Pháp chế).
 var shield_charges: int = 0
+## Các hiệu ứng có thời hạn đang tác dụng lên quân này (StatusEffect).
+var effects: Array = []
 
 var alive: bool:
 	get:
@@ -75,9 +77,67 @@ func heal(amount: float) -> float:
 	return hp - before
 
 
-## Gỡ mọi tham chiếu tới quân khác. Phải gọi cho từng quân khi trận kết thúc,
+## Cộng năng lượng chiêu cuối, không vượt mức tối đa.
+func add_energy(amount: float, max_energy: float) -> void:
+	energy = minf(max_energy, energy + amount)
+
+
+func has_effect(effect_id: String) -> bool:
+	for e: StatusEffect in effects:
+		if e.id == effect_id:
+			return true
+	return false
+
+
+## Áp một hiệu ứng. Cùng id thì làm mới (hoàn lại hiệu ứng cũ rồi áp lại), không cộng dồn.
+## Trả về false nếu hiệu ứng không hợp lệ.
+func add_effect(effect: StatusEffect) -> bool:
+	if effect.stat != "" and not StatusEffect.VALID_STATS.has(effect.stat):
+		push_error("StatusEffect: hệ số không hợp lệ '%s'" % effect.stat)
+		return false
+	if effect.stat == "" and effect.taunt_source == null:
+		push_error("StatusEffect: hiệu ứng '%s' không đổi gì cả" % effect.id)
+		return false
+	for old: StatusEffect in effects.duplicate():
+		if old.id == effect.id:
+			_revert_effect(old)
+			effects.erase(old)
+	if effect.stat != "":
+		set(effect.stat, get(effect.stat) * effect.factor)
+	else:
+		forced_target = effect.taunt_source
+	effects.append(effect)
+	return true
+
+
+## Giảm thời hạn các hiệu ứng, hoàn lại những cái đã hết hạn.
+func tick_effects(dt: float) -> void:
+	for e: StatusEffect in effects.duplicate():
+		e.remaining -= dt
+		if e.remaining <= 0.0:
+			_revert_effect(e)
+			effects.erase(e)
+
+
+## Hoàn lại và xoá mọi hiệu ứng.
+func clear_effects() -> void:
+	for e: StatusEffect in effects:
+		_revert_effect(e)
+	effects.clear()
+
+
+func _revert_effect(effect: StatusEffect) -> void:
+	if effect.stat != "":
+		if effect.factor != 0.0:
+			set(effect.stat, get(effect.stat) / effect.factor)
+	elif forced_target == effect.taunt_source:
+		forced_target = null
+
+
+## Gỡ mọi tham chiếu tới quân khác và hoàn lại hiệu ứng. Phải gọi cho từng quân khi trận kết thúc,
 ## vì hai quân nhắm vào nhau tạo vòng tham chiếu mà GDScript không tự giải phóng.
 func release_refs() -> void:
+	clear_effects()
 	target = null
 	forced_target = null
 
