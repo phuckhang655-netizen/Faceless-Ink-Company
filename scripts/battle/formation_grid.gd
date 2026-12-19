@@ -10,6 +10,14 @@ const FRONT_OFFSET := 1.5  # khoảng cách từ giữa sân tới hàng trướ
 const ROW_SPACING := 1.2
 const COL_SPACING := 1.6
 
+## Thứ tự lấp ô khi xếp tự động: hàng trước giữa, hai bên, rồi lùi dần ra sau. Vector2i(hàng, cột).
+const AUTO_ORDER: Array[Vector2i] = [
+	Vector2i(0, 1), Vector2i(0, 0), Vector2i(0, 2),
+	Vector2i(1, 1), Vector2i(1, 0), Vector2i(1, 2),
+	Vector2i(2, 1), Vector2i(2, 0), Vector2i(2, 2),
+	Vector2i(3, 1), Vector2i(3, 0), Vector2i(3, 2),
+]
+
 var side: int  # giá trị của BattleUnit.Side
 var _cells: Array = []  # ROWS * COLS phần tử, mỗi phần tử là BattleUnit hoặc null
 
@@ -94,3 +102,18 @@ func place_units_on_ground() -> void:
 		var u: BattleUnit = _cells[i]
 		if u != null:
 			u.position = cell_to_ground(floori(float(i) / COLS), i % COLS)
+
+
+## Xếp tự động: quân tầm đánh ngắn đứng hàng trước, quân tầm xa đứng sau (cùng tầm thì giữ thứ tự cũ),
+## rồi đặt vị trí trên mặt sàn. Trả về lưới; quân vượt quá 12 ô bị bỏ qua.
+static func auto_layout(units: Array, p_side: int) -> FormationGrid:
+	var order: Array = range(units.size())
+	order.sort_custom(func(x: int, y: int) -> bool:
+		var rx: int = units[x].attack_range
+		var ry: int = units[y].attack_range
+		return rx < ry if rx != ry else x < y)
+	var grid := FormationGrid.new(p_side)
+	for slot in mini(order.size(), AUTO_ORDER.size()):
+		grid.place(units[order[slot]], AUTO_ORDER[slot].x, AUTO_ORDER[slot].y)
+	grid.place_units_on_ground()
+	return grid

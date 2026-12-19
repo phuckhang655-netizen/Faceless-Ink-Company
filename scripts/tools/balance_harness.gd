@@ -10,11 +10,6 @@ const MIN_TEAM_COST := 140
 const MAX_TEAM_COST := 260
 const MAX_COST_GAP := 8
 const MAX_PAIR_TRIES := 60
-## Thứ tự các ô lưới được lấp: hàng trước giữa, rồi hai bên, rồi hàng thứ hai.
-const CELL_ORDER: Array[Vector2i] = [
-	Vector2i(0, 1), Vector2i(0, 0), Vector2i(0, 2),
-	Vector2i(1, 1), Vector2i(1, 0), Vector2i(1, 2),
-]
 
 
 ## Kết quả của một đợt mô phỏng.
@@ -136,18 +131,10 @@ static func _sample_pair(db: UnitDatabase, ids: Array, rng: RandomNumberGenerato
 	return []
 
 
-## Dựng đội và xếp lên lưới: quân tầm đánh ngắn đứng hàng trước, quân tầm xa đứng sau.
+## Dựng đội và xếp lên lưới tự động (quân tầm ngắn đứng trước).
 static func _build_team(db: UnitDatabase, ids: Array, side: int) -> Array:
-	var order: Array = range(ids.size())
-	order.sort_custom(func(x: int, y: int) -> bool:
-		var rx: int = db.get_unit(ids[x]).tam_danh
-		var ry: int = db.get_unit(ids[y]).tam_danh
-		return rx < ry if rx != ry else x < y)
-	var grid := FormationGrid.new(side)
 	var team: Array = []
-	for slot in order.size():
-		var unit := BattleUnit.new(db.get_unit(ids[order[slot]]), side)
-		grid.place(unit, CELL_ORDER[slot].x, CELL_ORDER[slot].y)
-		team.append(unit)
-	grid.place_units_on_ground()
+	for id: String in ids:
+		team.append(BattleUnit.new(db.get_unit(id), side))
+	FormationGrid.auto_layout(team, side)
 	return team
