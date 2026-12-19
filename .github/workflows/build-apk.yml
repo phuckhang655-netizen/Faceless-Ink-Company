@@ -38,6 +38,9 @@ jobs:
       - name: Import tài nguyên
         run: godot --headless --verbose --import || true
 
+      - name: Chạy kiểm tra tự động
+        run: godot --headless --script res://scripts/tests/test_phase1.gd
+
       - name: Export APK debug
         run: godot --headless --verbose --export-debug "Android" "build/android/${EXPORT_NAME}-debug.apk"
 
