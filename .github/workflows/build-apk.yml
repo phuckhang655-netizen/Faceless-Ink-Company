@@ -50,6 +50,7 @@ jobs:
           godot --headless --script res://scripts/tests/test_battle_clock.gd
           godot --headless --script res://scripts/tests/test_balance.gd
           godot --headless --script res://scripts/tests/test_run_state.gd
+          godot --headless --script res://scripts/tests/test_run_plan.gd
 
       - name: Export APK debug
         run: godot --headless --verbose --export-debug "Android" "build/android/${EXPORT_NAME}-debug.apk"

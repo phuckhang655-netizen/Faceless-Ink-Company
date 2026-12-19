@@ -42,8 +42,12 @@ func field_slots() -> int:
 ## Hạt giống riêng của một phòng: chỉ phụ thuộc hạt giống ván và số thứ tự phòng, nên
 ## kết quả ở mỗi phòng không đổi dù người chơi đã làm gì ở các phòng trước.
 func room_seed(index: int = -1, salt: int = 0) -> int:
-	var i := room_index() if index < 0 else index
-	return (run_seed ^ ((i + 1) * 0x9E3779B1) ^ (salt * 0x85EBCA6B)) & 0x7FFFFFFF
+	return mix_seed(run_seed, room_index() if index < 0 else index, salt)
+
+
+## Trộn hạt giống ván với số thứ tự phòng và muối (chỉ dùng XOR và mặt nạ bit nên không tràn).
+static func mix_seed(p_seed: int, index: int, salt: int = 0) -> int:
+	return (p_seed ^ ((index + 1) * 0x9E3779B1) ^ (salt * 0x85EBCA6B)) & 0x7FFFFFFF
 
 
 func room_rng(index: int = -1, salt: int = 0) -> RandomNumberGenerator:
