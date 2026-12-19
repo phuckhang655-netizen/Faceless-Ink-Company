@@ -1,0 +1,59 @@
+name: Build APK
+
+# Chạy khi push lên main, khi gắn tag phiên bản (v*), hoặc bấm tay trong tab Actions.
+on:
+  push:
+    branches: [ "main" ]
+    tags: [ "v*" ]
+  workflow_dispatch:
+
+env:
+  GODOT_VERSION: "4.3"
+  EXPORT_NAME: faceless-ink-company
+
+permissions:
+  contents: write   # cần để đính kèm APK vào Releases khi gắn tag
+
+jobs:
+  android-debug:
+    name: Android APK (debug)
+    runs-on: ubuntu-22.04
+    # Image dựng sẵn Godot, export templates, Android SDK và debug keystore.
+    container:
+      image: barichello/godot-ci:4.3
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Chuẩn bị Godot
+        run: |
+          # GitHub đổi thư mục HOME trong container, nên chép cấu hình Godot sang HOME mới.
+          if [ "$HOME" != "/root" ]; then
+            mkdir -p "$HOME/.config" "$HOME/.local/share"
+            cp -r /root/.config/godot "$HOME/.config/" || true
+            cp -r /root/.local/share/godot "$HOME/.local/share/" || true
+          fi
+          mkdir -p build/android
+
+      - name: Import tài nguyên
+        run: godot --headless --verbose --import || true
+
+      - name: Export APK debug
+        run: godot --headless --verbose --export-debug "Android" "build/android/${EXPORT_NAME}-debug.apk"
+
+      - name: Kiểm tra file APK
+        run: ls -lh build/android
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ env.EXPORT_NAME }}-debug-apk
+          path: build/android/${{ env.EXPORT_NAME }}-debug.apk
+          if-no-files-found: error
+
+      - name: Đính kèm APK vào Release (khi gắn tag)
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: build/android/${{ env.EXPORT_NAME }}-debug.apk
+          prerelease: true

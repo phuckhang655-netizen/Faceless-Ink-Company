@@ -37,6 +37,15 @@ Game Auto Battler roguelike trên Android. Bạn vào vai một cựu nhân viê
 2. Mở Godot, chọn Import và trỏ tới file `project.godot` trong thư mục này.
 3. Nhấn F5 để chạy cảnh thử nghiệm.
 
+## Build APK
+
+APK debug được GitHub Actions tự build (workflow `Build APK`):
+
+- Mỗi lần push lên `main` hoặc bấm chạy tay trong tab **Actions**: tải APK ở mục **Artifacts** của lần chạy.
+- Khi gắn tag phiên bản (ví dụ `v0.0.1`): APK được đính kèm vào mục **Releases**.
+
+APK debug dùng khoá ký debug, chỉ dành cho thử nghiệm. Bản phát hành chính thức cần khoá ký riêng.
+
 ## Giấy phép
 
 Chưa chọn giấy phép. Cho đến khi có file `LICENSE`, mặc định mọi quyền được bảo lưu.
