@@ -1,0 +1,64 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/test_stage.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/placeholder/ally.png" id="2_ally"]
+[ext_resource type="Texture2D" path="res://assets/placeholder/enemy.png" id="3_enemy"]
+
+[sub_resource type="Environment" id="Environment_stage"]
+background_mode = 1
+background_color = Color(0.82, 0.82, 0.8, 1)
+ambient_light_source = 2
+ambient_light_color = Color(1, 1, 1, 1)
+ambient_light_energy = 0.6
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_floor"]
+size = Vector2(22, 8)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_floor"]
+albedo_color = Color(0.25, 0.25, 0.25, 1)
+
+[node name="TestStage" type="Node3D"]
+script = ExtResource("1_script")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_stage")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+
+[node name="Camera3D" type="Camera3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.2, 10)
+fov = 40.0
+
+[node name="Floor" type="MeshInstance3D" parent="."]
+mesh = SubResource("PlaneMesh_floor")
+surface_material_override/0 = SubResource("StandardMaterial3D_floor")
+
+[node name="Ally1" type="Sprite3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 1.28, 0.8)
+pixel_size = 0.01
+billboard = 2
+alpha_cut = 1
+texture = ExtResource("2_ally")
+
+[node name="Ally2" type="Sprite3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.5, 1.28, -0.8)
+pixel_size = 0.01
+billboard = 2
+alpha_cut = 1
+texture = ExtResource("2_ally")
+
+[node name="Enemy1" type="Sprite3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 1.28, 0.8)
+pixel_size = 0.01
+billboard = 2
+alpha_cut = 1
+flip_h = true
+texture = ExtResource("3_enemy")
+
+[node name="Enemy2" type="Sprite3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, 1.28, -0.8)
+pixel_size = 0.01
+billboard = 2
+alpha_cut = 1
+flip_h = true
+texture = ExtResource("3_enemy")
