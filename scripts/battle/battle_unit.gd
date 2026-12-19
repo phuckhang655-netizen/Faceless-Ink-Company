@@ -14,6 +14,14 @@ var attack_range: int
 var armor: float
 var energy: float = 0.0
 
+## Vị trí trên mặt sàn: x là chiều ngang sân, y là chiều sâu cảnh (trục z của 3D).
+var position: Vector2 = Vector2.ZERO
+var target: BattleUnit = null
+## Khi bị khiêu khích, quân buộc phải nhắm mục tiêu này (null nếu không bị).
+var forced_target: BattleUnit = null
+## Hệ số tốc độ di chuyển (hiệu ứng làm chậm sẽ giảm xuống dưới 1.0).
+var move_speed_scale: float = 1.0
+
 var alive: bool:
 	get:
 		return hp > 0.0
@@ -47,6 +55,13 @@ func heal(amount: float) -> float:
 	var before := hp
 	hp = minf(max_hp, hp + amount)
 	return hp - before
+
+
+## Gỡ mọi tham chiếu tới quân khác. Phải gọi cho từng quân khi trận kết thúc,
+## vì hai quân nhắm vào nhau tạo vòng tham chiếu mà GDScript không tự giải phóng.
+func release_refs() -> void:
+	target = null
+	forced_target = null
 
 
 func hp_ratio() -> float:

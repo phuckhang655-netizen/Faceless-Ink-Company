@@ -79,3 +79,9 @@ func clear() -> void:
 func cell_to_world(row: int, col: int) -> Vector3:
 	var dir := -1.0 if side == BattleUnit.Side.PLAYER else 1.0
 	return Vector3(dir * (FRONT_OFFSET + row * ROW_SPACING), 0.0, (col - 1) * COL_SPACING)
+
+
+## Vị trí của ô trên mặt sàn (x, z) dưới dạng Vector2, dùng làm vị trí xuất phát của quân.
+func cell_to_ground(row: int, col: int) -> Vector2:
+	var w := cell_to_world(row, col)
+	return Vector2(w.x, w.z)
