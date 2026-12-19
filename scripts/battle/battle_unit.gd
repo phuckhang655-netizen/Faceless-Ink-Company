@@ -22,6 +22,15 @@ var forced_target: BattleUnit = null
 ## Hệ số tốc độ di chuyển (hiệu ứng làm chậm sẽ giảm xuống dưới 1.0).
 var move_speed_scale: float = 1.0
 
+## Thời gian còn lại tới đòn đánh kế tiếp (giây). Chỉ giảm khi đang trong tầm đánh.
+var attack_cooldown: float = 0.0
+## Hệ số tốc đánh (buff tăng trên 1.0, làm chậm giảm dưới 1.0).
+var attack_speed_scale: float = 1.0
+## Hệ số sát thương nhận vào (ví dụ giảm 40% thì còn 0.6).
+var damage_taken_scale: float = 1.0
+## Số đòn đánh sẽ bị chặn hoàn toàn (khiên của Thư ký Pháp chế).
+var shield_charges: int = 0
+
 var alive: bool:
 	get:
 		return hp > 0.0
@@ -39,11 +48,20 @@ func _init(p_data: UnitData, p_side: int, p_power_scale: float = 1.0) -> void:
 	armor = p_data.giap
 
 
-## Nhận sát thương thô, trừ giáp rồi trừ máu. Trả về sát thương thực tế đã gây.
+## Tốc đánh hiện tại (đòn mỗi giây) sau khi tính buff hoặc làm chậm.
+func current_attack_speed() -> float:
+	return attack_speed * attack_speed_scale
+
+
+## Nhận sát thương thô. Khiên chặn hoàn toàn một đòn; nếu không thì
+## sát thương thực = thô × hệ số nhận đòn × (1 - giáp). Trả về sát thương thực tế đã gây.
 func take_damage(raw_damage: float) -> float:
 	if not alive or raw_damage <= 0.0:
 		return 0.0
-	var dealt := raw_damage * (1.0 - armor)
+	if shield_charges > 0:
+		shield_charges -= 1
+		return 0.0
+	var dealt := raw_damage * damage_taken_scale * (1.0 - armor)
 	hp = maxf(0.0, hp - dealt)
 	return dealt
 
