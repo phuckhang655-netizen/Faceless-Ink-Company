@@ -1,0 +1,20 @@
+# Godot 4
+.godot/
+*.translation
+
+# Android và build
+.android/
+*.apk
+*.aab
+*.idsig
+
+# Khoá ký, tuyệt đối không commit
+*.keystore
+*.jks
+export_credentials.cfg
+
+# Hệ điều hành và IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
