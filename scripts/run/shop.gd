@@ -35,10 +35,15 @@ func roster_capacity() -> int:
 func price(slot: int) -> int:
 	if slot < 0 or slot >= offers.size() or offers[slot] == "":
 		return -1
-	return db.get_unit(offers[slot]).gia
+	var base := db.get_unit(offers[slot]).gia
+	if ContractManager.active(run, "bao_hiem"):
+		return ceili(base * (1.0 + float(ContractManager.cfg(run, "bao_hiem")["price_up"])) - 0.000001)
+	return base
 
 
 func sell_value(unit: BattleUnit) -> int:
+	if unit.injured:
+		return roundi(unit.ink_value * float(ContractManager.cfg(run, "bao_hiem").get("sell_ratio", 0.5)))
 	return roundi(unit.ink_value * run.rules.sell_ratio)
 
 
@@ -52,7 +57,7 @@ func buy(slot: int) -> int:
 	if run.roster.size() >= roster_capacity():
 		return Result.ROSTER_FULL
 	var data := db.get_unit(offers[slot])
-	if not run.spend_ink(data.gia):
+	if not run.spend_ink(price(slot)):
 		return Result.NOT_ENOUGH_INK
 	run.add_unit(BattleUnit.new(data, BattleUnit.Side.PLAYER))
 	offers[slot] = ""
@@ -64,7 +69,7 @@ func buy(slot: int) -> int:
 func sell(unit: BattleUnit) -> int:
 	if unit == null or not run.roster.has(unit):
 		return Result.NOT_OWNED
-	if unit.data.cap >= 3:  # quân cấp 3 không bán lại (GDD)
+	if unit.data.cap >= 3 and not unit.injured:  # quân cấp 3 không bán lại (GDD), trừ khi đã bị thương do Bảo hiểm rủi ro
 		return Result.NOT_SELLABLE
 	var value := sell_value(unit)
 	MaskWorkshop.stash_from_unit(run, unit)  # mặt nạ về kho nếu còn chỗ, hết chỗ thì mất

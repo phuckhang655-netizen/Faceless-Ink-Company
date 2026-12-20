@@ -60,6 +60,7 @@ jobs:
           godot --headless --script res://scripts/tests/test_health_rooms.gd
           godot --headless --script res://scripts/tests/test_masks.gd
           godot --headless --script res://scripts/tests/test_mask_effects.gd
+          godot --headless --script res://scripts/tests/test_contracts.gd
           godot --headless --script res://scripts/tests/test_unit_merge.gd
           godot --headless --script res://scripts/tests/test_synergy.gd
           godot --headless --script res://scripts/tests/test_enemy_generator.gd

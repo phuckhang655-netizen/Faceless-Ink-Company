@@ -198,5 +198,45 @@
         ]
       }
     ]
+  },
+  "contracts": {
+    "offer_size": 3,
+    "max_extra_slots": 2,
+    "thu_viec": {
+      "ink": 200,
+      "enemy_hp": 0.1
+    },
+    "tang_ca": {
+      "wage": 0.25,
+      "drain_ratio": 0.01,
+      "drain_interval": 3.0
+    },
+    "bao_hiem": {
+      "price_up": 0.2,
+      "sell_ratio": 0.5
+    },
+    "bao_mat": {
+      "recovery_min": 0.25,
+      "recovery_max": 0.35
+    },
+    "hoa_hong": {
+      "craft_extra": 30
+    },
+    "mat_mat": {
+      "damage_taken": 0.25
+    },
+    "vay_nong": {
+      "ink": 300,
+      "repay": 450,
+      "hp_penalty": 20
+    },
+    "nhan_su": {
+      "slots": 1,
+      "hp_per_death": 5
+    },
+    "mo_rong": {
+      "price_per_stage": 80,
+      "keep_ratio": 0.5
+    }
   }
 }

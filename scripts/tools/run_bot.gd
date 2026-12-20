@@ -27,6 +27,10 @@ static func play(rules: RunRules, db: UnitDatabase, config: BattleConfig, table:
 	brng.seed = seed ^ 0x5bd1e995
 	while run.alive and not run.completed:
 		var spec: RoomSpec = plan.get_room(run.room_index())
+		if run.room == 1:
+			_contract_phase(run, db, skill, brng)
+		if skill >= 1:
+			_sell_injured(run, db)
 		if skill >= 1 and spec.type == RoomSpec.Type.WATER_MACHINE:
 			var wm := WaterMachine.new(run, spec.index)
 			var want := mini(wm.max_purchasable(), mini(run.max_hp - run.hp, (run.ink / 2) / wm.price))
@@ -81,6 +85,31 @@ static func play(rules: RunRules, db: UnitDatabase, config: BattleConfig, table:
 	out.final_ink = run.ink
 	run.release()
 	return out
+
+
+const CONTRACT_PRIORITY := ["thu_viec", "vay_nong", "bao_mat", "hoa_hong", "bao_hiem", "nhan_su", "mat_mat", "mo_rong", "tang_ca"]
+
+
+static func _contract_phase(run: RunState, db: UnitDatabase, skill: int, rng: RandomNumberGenerator) -> void:
+	if run.stage > 1 and run.expansion_slots > 0:
+		var keep := run.expansion_slots if run.ink >= 3 * ContractManager.expansion_keep_price(run) else 0
+		ContractManager.maintain_expansion(run, keep)
+	var offers := ContractManager.draw_offers(run)
+	var order: Array = offers.duplicate()
+	if skill >= 1:
+		order.sort_custom(func(a, b): return CONTRACT_PRIORITY.find(a) < CONTRACT_PRIORITY.find(b))
+	else:
+		order.shuffle()
+	for id: String in order:
+		if ContractManager.sign(run, id) == ContractManager.Result.OK:
+			return
+
+
+static func _sell_injured(run: RunState, db: UnitDatabase) -> void:
+	var shop := Shop.new(run, db, run.room_index())
+	for u: BattleUnit in run.roster.duplicate():
+		if u.injured:
+			shop.sell(u)
 
 
 static func _shop_phase(run: RunState, db: UnitDatabase, room_index: int, skill: int, rng: RandomNumberGenerator) -> void:

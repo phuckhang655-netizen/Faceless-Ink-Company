@@ -11,7 +11,7 @@ const GROUP_SIZE := 3
 static func matching(run: RunState, id: String, star: int) -> Array:
 	var out: Array = []
 	for u: BattleUnit in run.roster:
-		if u.data.id == id and u.star == star:
+		if u.data.id == id and u.star == star and not u.injured:
 			out.append(u)
 	return out
 
@@ -20,7 +20,7 @@ static func matching(run: RunState, id: String, star: int) -> Array:
 static func find_group(run: RunState) -> Array:
 	var counts: Dictionary = {}
 	for u: BattleUnit in run.roster:
-		if u.star >= run.rules.max_star():
+		if u.star >= run.rules.max_star() or u.injured:
 			continue
 		var key := "%s|%d" % [u.data.id, u.star]
 		counts[key] = int(counts.get(key, 0)) + 1

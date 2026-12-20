@@ -24,6 +24,13 @@ var masks_crafted: int = 0             # đếm số lần chế, làm hạt gi�
 ## Hợp đồng quỷ: chế mặt nạ tốn thêm mực / không làm mòn bản vẽ.
 var craft_extra_cost: int = 0
 var craft_no_wear: bool = false
+## Hợp đồng quỷ đang hiệu lực ("" nếu chưa ký), danh sách đã ký trong ván, ô thêm giữ lại từ Mở rộng biên chế
+## và ô thêm tạm của Điều khoản nhân sự. extra_field_slots = expansion_slots + temp_slots (ContractManager cập nhật).
+var contract_id: String = ""
+var signed_contracts: Array = []
+var expansion_slots: int = 0
+var temp_slots: int = 0
+## Hợp đồng quỷ khác dùng cờ này: Thỏa thuận bảo mật đặt true
 ## Hợp đồng Thỏa thuận bảo mật đặt true: không dùng được ống tiêm trong ải.
 var syringe_banned: bool = false
 ## Đặt true khi vượt qua phòng cuối của ải 5.

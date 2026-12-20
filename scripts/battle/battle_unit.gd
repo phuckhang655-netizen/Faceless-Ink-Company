@@ -9,6 +9,8 @@ const MAX_DODGE := 0.5
 const MAX_REFLECT := 0.5
 
 var data: UnitData
+## Bị thương (hợp đồng Bảo hiểm rủi ro): không ra trận, không gộp, bán lại 50% vốn.
+var injured: bool = false
 ## Mặt nạ đang đeo (Mask) hoặc null; chỉ quân người chơi mới có.
 var mask: Mask = null
 var side: int  # giá trị của enum Side

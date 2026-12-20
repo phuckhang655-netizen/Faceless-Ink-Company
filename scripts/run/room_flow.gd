@@ -34,10 +34,13 @@ var tax_paid: int = 0
 var tax_refunded: int = 0
 var boss_hooks: Array = []
 var mask_effects: MaskEffects = null
+var contract_effects: ContractEffects = null
 var active_synergies: Array = []  # kết quả Synergy.active_for của hai phe, để giao diện hiển thị
 var _synergy_undo: Array = []
 ## Báo cáo hình phạt khi không thắng (RoomPenalty.PenaltyReport); null nếu thắng hoặc chưa tổng kết.
 var penalty: RoomPenalty.PenaltyReport = null
+var staffing_hp_lost: int = 0
+var contract_notes: Array = []
 var syringe_used: bool = false
 var syringe_hp_lost: int = 0
 var syringe_dropped: bool = false  # thắng Elite/Boss và nhận được ống tiêm
@@ -83,7 +86,8 @@ func start_battle(p_enemies: Array, auto_layout: bool = true) -> bool:
 	runner = BattleRunner.new(ctx, field, enemies)
 	boss_hooks = BossRules.make_hooks(run.rules, spec, unit_db, enemies)
 	mask_effects = MaskEffects.new(run.rules)  # sau luật boss để cờ masks_disabled đã được đặt
-	runner.hooks = boss_hooks + [mask_effects]
+	contract_effects = ContractEffects.new(run)
+	runner.hooks = boss_hooks + [mask_effects, contract_effects]
 	var tax := roundi(run.ink * BossRules.tax_ratio(run.rules, spec))
 	if tax > 0 and run.spend_ink(tax):
 		tax_paid = tax
@@ -120,6 +124,8 @@ func poll() -> void:
 		Synergy.revert(_synergy_undo)
 		_synergy_undo = []
 		result = runner.result
+		if contract_effects != null:
+			contract_effects.revert()
 		if mask_effects != null:
 			result.mask_recovery_bonus = mask_effects.recovery_bonus()
 			mask_effects.revert()
@@ -149,7 +155,13 @@ func settle(recovery_ratio_override: float = -1.0) -> bool:
 		penalty = RoomPenalty.apply(run, spec, result)
 	else:
 		syringe_dropped = Syringe.roll_drop(run, spec)
+	# Điều khoản nhân sự: mỗi quân chết làm mất thêm máu (thắng hay thua đều tính).
+	if ContractManager.active(run, "nhan_su"):
+		staffing_hp_lost = run.lose_hp(report.lost_unit_ids.size() * int(ContractManager.cfg(run, "nhan_su")["hp_per_death"]))
 	state = State.DONE
+	# Hết hiệu lực hợp đồng sau khi kết toán xong trận boss.
+	if spec.type == RoomSpec.Type.BOSS:
+		contract_notes = ContractManager.expire(run)
 	return true
 
 
