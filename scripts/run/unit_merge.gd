@@ -42,8 +42,10 @@ static func merge(run: RunState, id: String, star: int) -> BattleUnit:
 	var data: UnitData = group[0].data
 	var first_index := run.roster.find(group[0])
 	# Quân mới giữ mặt nạ tốt nhất (chất lượng cao hơn thắng, bằng nhau lấy quân đứng trước); mặt nạ khác về kho.
+	var any_exemplary := false
 	var best_mask: Mask = null
 	for u: BattleUnit in group:
+		any_exemplary = any_exemplary or u.exemplary
 		if u.mask != null and (best_mask == null or u.mask.quality > best_mask.quality):
 			best_mask = u.mask
 	for u: BattleUnit in group:
@@ -56,6 +58,8 @@ static func merge(run: RunState, id: String, star: int) -> BattleUnit:
 	merged.star = star + 1
 	merged.ink_value = total
 	merged.mask = best_mask
+	if any_exemplary:  # quân gộp giữ thưởng Nhân viên gương mẫu
+		EventRoom.apply_exemplary(merged, run.rules)
 	run.roster.insert(mini(first_index, run.roster.size()), merged)
 	return merged
 

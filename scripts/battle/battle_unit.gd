@@ -9,6 +9,8 @@ const MAX_DODGE := 0.5
 const MAX_REFLECT := 0.5
 
 var data: UnitData
+## Đã nhận thưởng Nhân viên gương mẫu (+% máu và sát thương vĩnh viễn, không cộng dồn).
+var exemplary: bool = false
 ## Bị thương (hợp đồng Bảo hiểm rủi ro): không ra trận, không gộp, bán lại 50% vốn.
 var injured: bool = false
 ## Mặt nạ đang đeo (Mask) hoặc null; chỉ quân người chơi mới có.

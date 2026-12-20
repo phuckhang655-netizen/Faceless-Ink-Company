@@ -35,6 +35,8 @@ var rest_room: Dictionary = {"rate_min": 1, "rate_max": 5, "max_hp_per_visit": 2
 var masks: Dictionary = {"craft_cost": 50, "wear_add": [10, 20, 35], "power": [1.0, 1.5, 2.2], "repair_cost_per_10": 6, "inventory_max": 6, "swap_cost": 10, "quality_bands": []}
 ## Hợp đồng quỷ (mục 9, 18 GDD): số hợp đồng rút, trần ô thêm, và tham số từng hợp đồng.
 var contracts: Dictionary = {}
+## Sự kiện (mục 15 GDD): tham số từng sự kiện.
+var events: Dictionary = {}
 var stages: Array = []              # mỗi phần tử là Dictionary của một ải
 var valid: bool = false
 
@@ -76,6 +78,7 @@ static func from_dict(d: Dictionary) -> RunRules:
 	r.rest_room = d.get("rest_room", r.rest_room)
 	r.masks = d.get("masks", r.masks)
 	r.contracts = d.get("contracts", {})
+	r.events = d.get("events", {})
 	r.stages = d.get("stages", [])
 	r.valid = r.stages.size() == STAGE_COUNT and not r.room3_weights.is_empty() and not r.room4_weights.is_empty()
 	if not r.valid:

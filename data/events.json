@@ -1,0 +1,87 @@
+{
+  "events": [
+    {
+      "id": "hop_bat_tan",
+      "ten": "Cuộc họp bất tận",
+      "lua_chon": [
+        "Ở lại họp",
+        "Bỏ đi"
+      ]
+    },
+    {
+      "id": "photocopy",
+      "ten": "Máy photocopy ma",
+      "lua_chon": [
+        "Photocopy 1 quân",
+        "Bỏ đi"
+      ]
+    },
+    {
+      "id": "phong_bi",
+      "ten": "Phong bì của sếp",
+      "lua_chon": [
+        "Mở phong bì",
+        "Bỏ đi"
+      ]
+    },
+    {
+      "id": "tu_thuoc",
+      "ten": "Tủ thuốc văn phòng",
+      "lua_chon": [
+        "Lấy ống tiêm",
+        "Uống thuốc",
+        "Bỏ đi"
+      ]
+    },
+    {
+      "id": "ca_cuoc",
+      "ten": "Bàn cá cược nhân viên",
+      "lua_chon": [
+        "Cược 50",
+        "Cược 100",
+        "Cược 200",
+        "Bỏ đi"
+      ]
+    },
+    {
+      "id": "kho_do_cu",
+      "ten": "Kho đồ cũ",
+      "lua_chon": [
+        "Lục kho",
+        "Bỏ đi"
+      ]
+    },
+    {
+      "id": "soat_so",
+      "ten": "Kế toán soát sổ",
+      "lua_chon": [
+        "Soát sổ",
+        "Bỏ đi"
+      ]
+    },
+    {
+      "id": "nghi_phep",
+      "ten": "Đơn xin nghỉ phép",
+      "lua_chon": [
+        "Cho 1 quân nghỉ việc",
+        "Bỏ đi"
+      ]
+    },
+    {
+      "id": "guong_mau",
+      "ten": "Cuộc thi nhân viên gương mẫu",
+      "lua_chon": [
+        "Thưởng 1 quân",
+        "Bỏ đi"
+      ]
+    },
+    {
+      "id": "quy_den",
+      "ten": "Quỹ đen của sếp",
+      "lua_chon": [
+        "Lấy 150 mực",
+        "Bỏ đi"
+      ]
+    }
+  ]
+}

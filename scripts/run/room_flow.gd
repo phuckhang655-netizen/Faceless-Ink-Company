@@ -83,6 +83,11 @@ func start_battle(p_enemies: Array, auto_layout: bool = true) -> bool:
 		FormationGrid.auto_layout(field, BattleUnit.Side.PLAYER)
 		FormationGrid.auto_layout(enemies, BattleUnit.Side.ENEMY)
 	var ctx := BattleContext.new(config, spec.seed)
+	if run.next_battle_enemy_hp > 0.0:  # Quỹ đen của sếp: kẻ địch trận kế tiếp +% máu
+		for e: BattleUnit in enemies:
+			e.max_hp *= 1.0 + run.next_battle_enemy_hp
+			e.hp = e.max_hp
+		run.next_battle_enemy_hp = 0.0
 	runner = BattleRunner.new(ctx, field, enemies)
 	boss_hooks = BossRules.make_hooks(run.rules, spec, unit_db, enemies)
 	mask_effects = MaskEffects.new(run.rules)  # sau luật boss để cờ masks_disabled đã được đặt

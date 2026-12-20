@@ -238,5 +238,48 @@
       "price_per_stage": 80,
       "keep_ratio": 0.5
     }
+  },
+  "events": {
+    "hop_bat_tan": {
+      "hp": 8
+    },
+    "photocopy": {
+      "cost": 60,
+      "success": 0.6
+    },
+    "phong_bi": {
+      "ink_min": 40,
+      "ink_max": 120,
+      "fake": 0.25,
+      "hp": 8
+    },
+    "tu_thuoc": {
+      "heal": 12
+    },
+    "ca_cuoc": {
+      "bets": [
+        50,
+        100,
+        200
+      ],
+      "win": 0.45
+    },
+    "kho_do_cu": {
+      "fail": 0.25,
+      "hp": 6
+    },
+    "soat_so": {
+      "base": 40,
+      "per_unit": 40,
+      "cap": 160
+    },
+    "guong_mau": {
+      "cost": 80,
+      "bonus": 0.1
+    },
+    "quy_den": {
+      "ink": 150,
+      "enemy_hp": 0.15
+    }
   }
 }

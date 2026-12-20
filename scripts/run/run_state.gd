@@ -26,6 +26,9 @@ var craft_extra_cost: int = 0
 var craft_no_wear: bool = false
 ## Hợp đồng quỷ đang hiệu lực ("" nếu chưa ký), danh sách đã ký trong ván, ô thêm giữ lại từ Mở rộng biên chế
 ## và ô thêm tạm của Điều khoản nhân sự. extra_field_slots = expansion_slots + temp_slots (ContractManager cập nhật).
+## Sự kiện đã gặp trong ván và hệ số máu địch cộng thêm ở trận kế tiếp (Quỹ đen của sếp).
+var seen_events: Array = []
+var next_battle_enemy_hp: float = 0.0
 var contract_id: String = ""
 var signed_contracts: Array = []
 var expansion_slots: int = 0
