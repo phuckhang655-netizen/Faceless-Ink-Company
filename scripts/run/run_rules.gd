@@ -37,6 +37,9 @@ var masks: Dictionary = {"craft_cost": 50, "wear_add": [10, 20, 35], "power": [1
 var contracts: Dictionary = {}
 ## Sự kiện (mục 15 GDD): tham số từng sự kiện.
 var events: Dictionary = {}
+## Phần thưởng Elite/Boss (mục 16) và Chợ đen.
+var rewards: Dictionary = {"elite_blueprint": 0.7, "offer_size": 3, "fallback_ink": 80}
+var black_market: Dictionary = {"unit_slots": 3, "unit_discount": 0.3, "blueprint_price": 150, "syringe_price": 120}
 var stages: Array = []              # mỗi phần tử là Dictionary của một ải
 var valid: bool = false
 
@@ -79,6 +82,8 @@ static func from_dict(d: Dictionary) -> RunRules:
 	r.masks = d.get("masks", r.masks)
 	r.contracts = d.get("contracts", {})
 	r.events = d.get("events", {})
+	r.rewards = d.get("rewards", r.rewards)
+	r.black_market = d.get("black_market", r.black_market)
 	r.stages = d.get("stages", [])
 	r.valid = r.stages.size() == STAGE_COUNT and not r.room3_weights.is_empty() and not r.room4_weights.is_empty()
 	if not r.valid:

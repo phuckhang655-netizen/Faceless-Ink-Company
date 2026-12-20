@@ -35,6 +35,9 @@ var tax_refunded: int = 0
 var boss_hooks: Array = []
 var mask_effects: MaskEffects = null
 var contract_effects: ContractEffects = null
+## Có đủ catalog mặt nạ và unit_db thì thắng Elite/Boss sẽ tạo phần thưởng (RoomRewards.Reward) ở flow.reward.
+var mask_catalog: MaskCatalog = null
+var reward: RoomRewards.Reward = null
 var active_synergies: Array = []  # kết quả Synergy.active_for của hai phe, để giao diện hiển thị
 var _synergy_undo: Array = []
 ## Báo cáo hình phạt khi không thắng (RoomPenalty.PenaltyReport); null nếu thắng hoặc chưa tổng kết.
@@ -160,6 +163,8 @@ func settle(recovery_ratio_override: float = -1.0) -> bool:
 		penalty = RoomPenalty.apply(run, spec, result)
 	else:
 		syringe_dropped = Syringe.roll_drop(run, spec)
+		if mask_catalog != null and unit_db != null:
+			reward = RoomRewards.generate(run, mask_catalog, unit_db, spec)
 	# Điều khoản nhân sự: mỗi quân chết làm mất thêm máu (thắng hay thua đều tính).
 	if ContractManager.active(run, "nhan_su"):
 		staffing_hp_lost = run.lose_hp(report.lost_unit_ids.size() * int(ContractManager.cfg(run, "nhan_su")["hp_per_death"]))

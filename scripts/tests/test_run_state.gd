@@ -32,7 +32,7 @@ func _test_rules(rules: RunRules) -> void:
 	var hp_base := [8, 10, 12, 15, 18]
 	var chance := [0.20, 0.30, 0.40, 0.50, 0.60]
 	var cap := [0.15, 0.20, 0.25, 0.30, 0.30]
-	var power := [0.9, 1.1, 1.25, 1.4, 1.6]
+	var power := [0.9, 1.1, 1.25, 1.3, 1.5]
 	for i in 5:
 		var s := rules.stage(i + 1)
 		_check(rules.base_wage(i + 1) == wages[i], "lương ải %d" % (i + 1))

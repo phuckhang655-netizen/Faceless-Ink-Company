@@ -23,6 +23,7 @@ static func play(rules: RunRules, db: UnitDatabase, config: BattleConfig, table:
 	var out := Outcome.new()
 	var run := RunState.new(rules, seed)
 	var plan := RunPlan.generate(rules, seed)
+	var catalog := MaskCatalog.load_from_file()
 	var brng := RandomNumberGenerator.new()
 	brng.seed = seed ^ 0x5bd1e995
 	while run.alive and not run.completed:
@@ -36,15 +37,17 @@ static func play(rules: RunRules, db: UnitDatabase, config: BattleConfig, table:
 			var want := mini(wm.max_purchasable(), mini(run.max_hp - run.hp, (run.ink / 2) / wm.price))
 			if run.hp <= 70 and want > 0:
 				wm.buy(want)
+		var director := RoomDirector.new(run, db, catalog, config, table)
+		var handler: Object = director.open(spec)
+		if skill >= 1 and not (handler is RoomFlow):
+			_use_special_room(run, db, catalog, spec, handler, brng)
 		_shop_phase(run, db, spec.index, skill, brng)
-		var flow := RoomFlow.new(run, spec, config)
-		flow.synergy_table = table
-		flow.unit_db = db
-		if not spec.has_battle():
-			flow.complete_non_battle()
-			flow.release()
+		if skill >= 1:
+			_mask_phase(run, catalog)
+		if not (handler is RoomFlow):
 			run.advance_room()
 			continue
+		var flow: RoomFlow = handler
 		var alive_units: Array = []
 		for u: BattleUnit in run.roster:
 			if u.alive:
@@ -67,6 +70,8 @@ static func play(rules: RunRules, db: UnitDatabase, config: BattleConfig, table:
 			Syringe.use(flow)
 		else:
 			flow.settle()
+		if skill >= 1 and flow.player_won() and flow.reward != null:
+			_claim_reward(run, db, catalog, flow.reward, brng)
 		out.battles += 1
 		out.played_by_type[key] = int(out.played_by_type.get(key, 0)) + 1
 		out.stage_log.append([spec.stage, key, flow.player_won(), ink_before, flow.field.size(), field_value])
@@ -151,3 +156,102 @@ static func _shop_phase(run: RunState, db: UnitDatabase, room_index: int, skill:
 			shop.sell(weakest)
 		if shop.buy(best) != Shop.Result.OK:
 			break
+
+
+## Phòng không có trận (skill 1): dùng máy nước, sự kiện, Chợ đen, phòng nghỉ theo luật đơn giản.
+static func _use_special_room(run: RunState, db: UnitDatabase, catalog: MaskCatalog, spec: RoomSpec, handler: Object, rng: RandomNumberGenerator) -> void:
+	if handler is WaterMachine:
+		var want: int = mini(handler.max_purchasable(), mini(run.max_hp - run.hp, (run.ink / 2) / handler.price))
+		if run.hp <= 70 and want > 0:
+			handler.buy(want)
+	elif handler is RestRoom:
+		if run.hp >= 85:
+			handler.sell(mini(handler.max_sellable(), run.hp - 80))
+	elif handler is BlackMarket:
+		if handler.price(3) <= run.ink - 50:
+			handler.buy(3)
+		if run.syringes < 1 and handler.price(4) <= run.ink - 50:
+			handler.buy(4)
+		for i in 3:
+			if not handler.slots[i]["sold"] and handler.price(i) <= run.ink - 20 and run.roster.size() < run.field_slots() + run.rules.bench_size:
+				handler.buy(i)
+	elif handler is EventRoom:
+		_resolve_event(run, handler)
+
+
+static func _resolve_event(run: RunState, e: EventRoom) -> void:
+	var pick := "leave"
+	var unit: BattleUnit = null
+	match e.event_id:
+		"hop_bat_tan":
+			if run.hp > 50 and e.is_available("stay"):
+				pick = "stay"
+		"phong_bi":
+			pick = "open"
+		"tu_thuoc":
+			if run.hp < 80:
+				pick = "drink"
+			elif e.is_available("syringe"):
+				pick = "syringe"
+		"ca_cuoc":
+			pass
+		"kho_do_cu":
+			if run.hp > 40 and e.is_available("search"):
+				pick = "search"
+		"soat_so":
+			if e.is_available("audit"):
+				pick = "audit"
+		"guong_mau":
+			var best: BattleUnit = null
+			for u: BattleUnit in run.roster:
+				if e.is_available("reward", u) and (best == null or u.ink_value > best.ink_value):
+					best = u
+			if best != null and run.ink >= 150:
+				pick = "reward"
+				unit = best
+		"quy_den":
+			if run.stage <= 3:
+				pick = "take"
+		"photocopy":
+			var cand: BattleUnit = null
+			for u: BattleUnit in run.roster:
+				if e.is_available("copy", u) and (cand == null or u.ink_value > cand.ink_value):
+					cand = u
+			if cand != null and run.ink >= 200:
+				pick = "copy"
+				unit = cand
+	e.choose(pick, unit)
+
+
+## Chế mặt nạ khi dư mực rồi gắn cho các quân mạnh nhất chưa đeo.
+static func _mask_phase(run: RunState, catalog: MaskCatalog) -> void:
+	for id: String in run.blueprint_wear.keys():
+		while run.ink >= MaskWorkshop.craft_cost(run) + 120 and run.mask_inventory.size() < int(run.rules.masks["inventory_max"]) \
+				and run.blueprint_wear.has(id) and run.blueprint_wear[id] < 60:
+			MaskWorkshop.craft(run, id)
+	var units: Array = run.roster.filter(func(u): return u.alive and u.mask == null)
+	units.sort_custom(func(a, b): return a.ink_value > b.ink_value)
+	var masks: Array = run.mask_inventory.duplicate()
+	masks.sort_custom(func(a, b): return a.quality > b.quality)
+	for m: Mask in masks:
+		if units.is_empty():
+			break
+		MaskWorkshop.attach(run, m, units.pop_front())
+
+
+static func _claim_reward(run: RunState, db: UnitDatabase, catalog: MaskCatalog, rw: RoomRewards.Reward, rng: RandomNumberGenerator) -> void:
+	if rw.kind == RoomRewards.Kind.NONE:
+		return
+	if rw.kind == RoomRewards.Kind.INK:
+		RoomRewards.claim(run, catalog, db, rw)
+		return
+	var choice: String = rw.options[rng.randi_range(0, rw.options.size() - 1)]
+	if RoomRewards.claim(run, catalog, db, rw, choice) == RoomRewards.Result.NEEDS_SPACE:
+		var shop := Shop.new(run, db, run.room_index())
+		var weakest: BattleUnit = null
+		for u: BattleUnit in run.roster:
+			if u.data.cap < 3 and (weakest == null or u.ink_value < weakest.ink_value):
+				weakest = u
+		if weakest != null:
+			shop.sell(weakest)
+			RoomRewards.claim(run, catalog, db, rw, choice)
