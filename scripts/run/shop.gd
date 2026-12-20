@@ -5,7 +5,7 @@ extends RefCounted
 ## (cộng muối) nên mở lại cùng phòng thì thấy cùng hàng.
 ## Kết quả mua/bán là mã lỗi để giao diện báo đúng lý do.
 
-enum Result { OK, INVALID_SLOT, SOLD_OUT, NOT_ENOUGH_INK, ROSTER_FULL, NOT_OWNED }
+enum Result { OK, INVALID_SLOT, SOLD_OUT, NOT_ENOUGH_INK, ROSTER_FULL, NOT_OWNED, NOT_SELLABLE }
 
 const SHOP_SALT := 4
 
@@ -64,6 +64,8 @@ func buy(slot: int) -> int:
 func sell(unit: BattleUnit) -> int:
 	if unit == null or not run.roster.has(unit):
 		return Result.NOT_OWNED
+	if unit.data.cap >= 3:  # quân cấp 3 không bán lại (GDD)
+		return Result.NOT_SELLABLE
 	var value := sell_value(unit)
 	run.remove_unit(unit)
 	unit.release_refs()

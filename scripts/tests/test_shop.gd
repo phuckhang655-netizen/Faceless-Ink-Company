@@ -106,6 +106,10 @@ func _test_sell() -> void:
 	_check(shop.sell(null) == Shop.Result.NOT_OWNED, "bán null bị từ chối")
 	var stranger := BattleUnit.new(_db.get_unit("ke_toan_vien"), BattleUnit.Side.PLAYER)
 	_check(shop.sell(stranger) == Shop.Result.NOT_OWNED and run.ink == 206, "quân ngoài đội hình không bán được")
+	var t3 := BattleUnit.new(_db.get_unit("ke_toan_truong"), BattleUnit.Side.PLAYER)
+	run.add_unit(t3)
+	_check(shop.sell(t3) == Shop.Result.NOT_SELLABLE and run.roster.has(t3) and run.ink == 206, "quân cấp 3 không bán được")
+	run.remove_unit(t3)
 	var a := BattleUnit.new(_db.get_unit("ke_toan_vien"), BattleUnit.Side.PLAYER)  # 25 -> 17.5 -> 18
 	run.add_unit(a)
 	_check(shop.sell_value(a) == 18, "làm tròn 17.5 thành 18")
