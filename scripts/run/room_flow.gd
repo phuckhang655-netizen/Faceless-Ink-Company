@@ -25,6 +25,8 @@ var runner: BattleRunner = null
 var result: BattleRunner.BattleResult = null
 ## Báo cáo tổng kết (RoomEconomy.SettlementReport) sau settle(); null khi chưa tổng kết.
 var report: RoomEconomy.SettlementReport = null
+## Báo cáo hình phạt khi không thắng (RoomPenalty.PenaltyReport); null nếu thắng hoặc chưa tổng kết.
+var penalty: RoomPenalty.PenaltyReport = null
 
 
 func _init(p_run: RunState, p_spec: RoomSpec, p_config: BattleConfig) -> void:
@@ -107,6 +109,8 @@ func settle(recovery_ratio_override: float = -1.0) -> bool:
 	if state != State.SETTLEMENT:
 		return false
 	report = RoomEconomy.settle(run, spec, result, recovery_ratio_override)
+	if not report.won:
+		penalty = RoomPenalty.apply(run, spec, result)
 	state = State.DONE
 	return true
 

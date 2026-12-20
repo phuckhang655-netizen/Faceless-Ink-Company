@@ -194,7 +194,7 @@ func _test_through_flow() -> void:
 	flow2.run_battle_to_end()
 	flow2.settle()
 	_check(not flow2.player_won(), "một thư ký thua ba quân cấp 2")
-	_check(flow2.report.wage == 0 and run2.ink == 150, "thua thì ví nguyên")
+	_check(flow2.report.wage == 0 and flow2.report.recovery == 0 and run2.ink == 150 - flow2.penalty.ink_lost, "thua thì không lương; ví chỉ giảm do hình phạt mất mực (việc 2.5)")
 	_check(run2.roster.is_empty() and flow2.report.lost_value == 20, "thư ký chết mất vốn 20")
 	flow2.release()
 	run2.release()

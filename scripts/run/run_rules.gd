@@ -17,6 +17,8 @@ var recovery_max: float = 0.25
 var elite_wage_mult: float = 1.5
 var boss_wage_mult: float = 2.0
 var lose_hp_per_surviving_enemy: int = 2
+## Khi mất mực, tỉ lệ mất lấy ngẫu nhiên đều trong [min_fraction × trần, trần] của ải (giả định, GDD chỉ ghi trần).
+var ink_loss_min_fraction: float = 0.5
 var room3_weights: Dictionary = {}  # tên loại phòng -> trọng số
 var room4_weights: Dictionary = {}
 var stages: Array = []              # mỗi phần tử là Dictionary của một ải
@@ -48,6 +50,7 @@ static func from_dict(d: Dictionary) -> RunRules:
 	r.elite_wage_mult = float(d.get("elite_wage_mult", r.elite_wage_mult))
 	r.boss_wage_mult = float(d.get("boss_wage_mult", r.boss_wage_mult))
 	r.lose_hp_per_surviving_enemy = int(d.get("lose_hp_per_surviving_enemy", r.lose_hp_per_surviving_enemy))
+	r.ink_loss_min_fraction = float(d.get("ink_loss_min_fraction", r.ink_loss_min_fraction))
 	r.room3_weights = d.get("room3_weights", {})
 	r.room4_weights = d.get("room4_weights", {})
 	r.stages = d.get("stages", [])

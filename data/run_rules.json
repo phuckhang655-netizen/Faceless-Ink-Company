@@ -11,6 +11,7 @@
   "elite_wage_mult": 1.5,
   "boss_wage_mult": 2.0,
   "lose_hp_per_surviving_enemy": 2,
+  "ink_loss_min_fraction": 0.5,
   "room3_weights": { "water_machine": 35, "event": 40, "special_shop": 25 },
   "room4_weights": { "battle": 50, "rest": 50 },
   "stages": [
