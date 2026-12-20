@@ -11,3 +11,8 @@ func on_start(_runner: BattleRunner) -> void:
 ## Gọi mỗi bước, sau khi đồng hồ trận tiến và trước khi quân hành động.
 func on_step(_runner: BattleRunner, _dt: float) -> void:
 	pass
+
+
+## Gọi sau mỗi lượt đánh (đòn thường hoặc chiêu cuối) trong bước hiện tại.
+func on_attack(_runner: BattleRunner, _result: BattleCombat.AttackResult) -> void:
+	pass

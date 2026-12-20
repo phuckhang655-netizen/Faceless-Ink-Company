@@ -11,6 +11,7 @@ class AttackResult:
 	var dealt_damage: float = 0.0
 	var blocked: bool = false     # bị khiên chặn hoàn toàn
 	var killed: bool = false      # mục tiêu chết vì đòn này
+	var dodged: bool = false      # mục tiêu né hoàn toàn (mặt nạ Bóng tối)
 	var is_ability: bool = false  # lượt này là chiêu cuối, không phải đòn thường
 
 
@@ -34,13 +35,13 @@ static func tick_attack(unit: BattleUnit, dt: float, damage_multiplier: float = 
 	if ctx != null:
 		if unit.energy >= ctx.config.energy_max and AbilityRegistry.has_ability(unit.data.id) and not ctx.ultimates_locked(unit):
 			return cast_ultimate(unit, ctx)
-		return strike(unit, unit.target, damage_multiplier * ctx.damage_multiplier, ctx.config)
+		return strike(unit, unit.target, damage_multiplier * ctx.damage_multiplier, ctx.config, ctx.rng)
 	return strike(unit, unit.target, damage_multiplier)
 
 
 ## Gây một đòn đánh thường, không xét hồi đánh hay tầm. Người đánh được cộng năng lượng,
 ## mục tiêu cũng được cộng nếu thực sự bị mất máu (khiên chặn thì không).
-static func strike(attacker: BattleUnit, target: BattleUnit, damage_multiplier: float = 1.0, config: BattleConfig = null) -> AttackResult:
+static func strike(attacker: BattleUnit, target: BattleUnit, damage_multiplier: float = 1.0, config: BattleConfig = null, rng: RandomNumberGenerator = null) -> AttackResult:
 	var energy_max := config.energy_max if config != null else BattleConfig.DEFAULT_ENERGY_MAX
 	var per_attack := config.energy_per_attack if config != null else BattleConfig.DEFAULT_ENERGY_PER_ATTACK
 	var per_hit := config.energy_per_hit_taken if config != null else BattleConfig.DEFAULT_ENERGY_PER_HIT_TAKEN
@@ -48,8 +49,16 @@ static func strike(attacker: BattleUnit, target: BattleUnit, damage_multiplier: 
 	result.attacker = attacker
 	result.target = target
 	result.raw_damage = attacker.attack * damage_multiplier
+	# Né chỉ tung số ngẫu nhiên khi mục tiêu thực sự có tỉ lệ né, để không đổi dòng số của các trận không dùng mặt nạ.
+	if rng != null and target.dodge_chance > 0.0 and rng.randf() < minf(target.dodge_chance, BattleUnit.MAX_DODGE):
+		result.dodged = true
+		attacker.add_energy(per_attack, energy_max)
+		return result
 	var was_shielded := target.shield_charges > 0
 	result.dealt_damage = target.take_damage(result.raw_damage)
+	if result.dealt_damage > 0.0 and target.reflect_ratio > 0.0 and attacker.alive:
+		# Phản sát thương thẳng vào máu kẻ đánh (không qua giáp và khiên), không gây phản tiếp.
+		attacker.hp = maxf(0.0, attacker.hp - result.dealt_damage * minf(target.reflect_ratio, BattleUnit.MAX_REFLECT))
 	result.blocked = was_shielded and result.dealt_damage == 0.0
 	result.killed = not target.alive
 	attacker.add_energy(per_attack, energy_max)

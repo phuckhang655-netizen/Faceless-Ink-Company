@@ -33,6 +33,7 @@ var unit_db: UnitDatabase = null
 var tax_paid: int = 0
 var tax_refunded: int = 0
 var boss_hooks: Array = []
+var mask_effects: MaskEffects = null
 var active_synergies: Array = []  # kết quả Synergy.active_for của hai phe, để giao diện hiển thị
 var _synergy_undo: Array = []
 ## Báo cáo hình phạt khi không thắng (RoomPenalty.PenaltyReport); null nếu thắng hoặc chưa tổng kết.
@@ -81,7 +82,8 @@ func start_battle(p_enemies: Array, auto_layout: bool = true) -> bool:
 	var ctx := BattleContext.new(config, spec.seed)
 	runner = BattleRunner.new(ctx, field, enemies)
 	boss_hooks = BossRules.make_hooks(run.rules, spec, unit_db, enemies)
-	runner.hooks = boss_hooks
+	mask_effects = MaskEffects.new(run.rules)  # sau luật boss để cờ masks_disabled đã được đặt
+	runner.hooks = boss_hooks + [mask_effects]
 	var tax := roundi(run.ink * BossRules.tax_ratio(run.rules, spec))
 	if tax > 0 and run.spend_ink(tax):
 		tax_paid = tax
@@ -118,6 +120,9 @@ func poll() -> void:
 		Synergy.revert(_synergy_undo)
 		_synergy_undo = []
 		result = runner.result
+		if mask_effects != null:
+			result.mask_recovery_bonus = mask_effects.recovery_bonus()
+			mask_effects.revert()
 		state = State.SETTLEMENT
 
 

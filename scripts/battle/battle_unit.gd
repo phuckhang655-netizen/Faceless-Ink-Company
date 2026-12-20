@@ -4,6 +4,10 @@ extends RefCounted
 
 enum Side { PLAYER, ENEMY }
 
+const MAX_DAMAGE_REDUCTION_FLOOR := 0.4
+const MAX_DODGE := 0.5
+const MAX_REFLECT := 0.5
+
 var data: UnitData
 ## Mặt nạ đang đeo (Mask) hoặc null; chỉ quân người chơi mới có.
 var mask: Mask = null
@@ -39,6 +43,14 @@ var attack_cooldown: float = 0.0
 var attack_speed_scale: float = 1.0
 ## Hệ số sát thương nhận vào (ví dụ giảm 40% thì còn 0.6).
 var damage_taken_scale: float = 1.0
+## Né hoàn toàn một phần đòn đánh thường nhận vào (mặt nạ Bóng tối), tối đa 0.5.
+var dodge_chance: float = 0.0
+## Phản lại một phần sát thương đã nhận về kẻ vừa đánh (mặt nạ Gương), tối đa 0.5.
+var reflect_ratio: float = 0.0
+## Hệ số năng lượng chiêu cuối nhận vào (mặt nạ Ông chủ).
+var energy_gain_scale: float = 1.0
+## Đang ngủ: không di chuyển, không đánh (mặt nạ Ngủ gật).
+var sleeping: bool = false
 ## Số đòn đánh sẽ bị chặn hoàn toàn (khiên của Thư ký Pháp chế).
 var shield_charges: int = 0
 ## Các hiệu ứng có thời hạn đang tác dụng lên quân này (StatusEffect).
@@ -75,7 +87,8 @@ func take_damage(raw_damage: float) -> float:
 	if shield_charges > 0:
 		shield_charges -= 1
 		return 0.0
-	var dealt := raw_damage * damage_taken_scale * (1.0 - armor)
+	# Mọi hiệu ứng giảm sát thương nhận vào cộng dồn tối đa 60%.
+	var dealt := raw_damage * maxf(damage_taken_scale, MAX_DAMAGE_REDUCTION_FLOOR) * (1.0 - armor)
 	hp = maxf(0.0, hp - dealt)
 	return dealt
 
@@ -112,7 +125,7 @@ func end_battle() -> void:
 
 ## Cộng năng lượng chiêu cuối, không vượt mức tối đa.
 func add_energy(amount: float, max_energy: float) -> void:
-	energy = minf(max_energy, energy + amount)
+	energy = minf(max_energy, energy + amount * energy_gain_scale)
 
 
 func has_effect(effect_id: String) -> bool:
@@ -170,7 +183,6 @@ func _revert_effect(effect: StatusEffect) -> void:
 ## Gỡ mọi tham chiếu tới quân khác và hoàn lại hiệu ứng. Phải gọi cho từng quân khi trận kết thúc,
 ## vì hai quân nhắm vào nhau tạo vòng tham chiếu mà GDScript không tự giải phóng.
 func release_refs() -> void:
-	mask = null
 	clear_effects()
 	target = null
 	forced_target = null

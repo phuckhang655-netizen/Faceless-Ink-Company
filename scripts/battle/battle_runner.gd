@@ -37,6 +37,7 @@ class BattleResult:
 	var player_hp_left: float = 0.0
 	var enemy_hp_left: float = 0.0
 	var ability_casts: Dictionary = {}  # id quân -> số lần thi triển chiêu cuối
+	var mask_recovery_bonus: float = 0.0  # điểm cộng vào tỉ lệ thu hồi từ mặt nạ Kẻ trộm (RoomFlow đặt)
 
 
 var ctx: BattleContext
@@ -117,13 +118,16 @@ func step(dt: float = DEFAULT_STEP) -> bool:
 	for h: BattleHook in hooks:
 		h.on_step(self, dt)
 	for u: BattleUnit in ctx.units:
-		if not u.alive:
+		if not u.alive or u.sleeping:
 			continue
 		BattleMovement.update_target(u, ctx.enemies_of(u))
 		if BattleMovement.step(u, dt):
 			var r := BattleCombat.tick_attack(u, dt, 1.0, ctx)
 			if r != null and r.is_ability:
 				_casts[u.data.id] = int(_casts.get(u.data.id, 0)) + 1
+			if r != null:
+				for h: BattleHook in hooks:
+					h.on_attack(self, r)
 	_check_end()
 	return not finished
 
