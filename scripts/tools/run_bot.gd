@@ -99,7 +99,11 @@ static func _contract_phase(run: RunState, db: UnitDatabase, skill: int, rng: Ra
 	if skill >= 1:
 		order.sort_custom(func(a, b): return CONTRACT_PRIORITY.find(a) < CONTRACT_PRIORITY.find(b))
 	else:
-		order.shuffle()
+		for i in range(order.size() - 1, 0, -1):  # xáo bằng rng của ván (shuffle() dùng rng toàn cục nên không tất định)
+			var j := rng.randi_range(0, i)
+			var tmp = order[i]
+			order[i] = order[j]
+			order[j] = tmp
 	for id: String in order:
 		if ContractManager.sign(run, id) == ContractManager.Result.OK:
 			return
