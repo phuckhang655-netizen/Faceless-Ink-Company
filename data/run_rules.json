@@ -148,5 +148,55 @@
     "rate_max": 5,
     "max_hp_per_visit": 20,
     "hp_floor": 10
+  },
+  "masks": {
+    "craft_cost": 50,
+    "wear_add": [
+      10,
+      20,
+      35
+    ],
+    "power": [
+      1.0,
+      1.5,
+      2.2
+    ],
+    "repair_cost_per_10": 6,
+    "inventory_max": 6,
+    "swap_cost": 10,
+    "quality_bands": [
+      {
+        "max_wear": 25,
+        "chance": [
+          50,
+          35,
+          15
+        ]
+      },
+      {
+        "max_wear": 50,
+        "chance": [
+          65,
+          28,
+          7
+        ]
+      },
+      {
+        "max_wear": 75,
+        "chance": [
+          80,
+          18,
+          2
+        ]
+      },
+      {
+        "max_wear": 99,
+        "chance": [
+          92,
+          8,
+          0
+        ]
+      }
+    ]
   }
 }

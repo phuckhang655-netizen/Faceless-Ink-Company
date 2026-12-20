@@ -16,6 +16,14 @@ var extra_field_slots: int = 0
 ## Số ống tiêm đang giữ và số ống đã nhận trong ải hiện tại.
 var syringes: int = 0
 var syringes_gained_this_stage: int = 0
+## Bản vẽ: id mặt nạ -> độ mòn (0 đến 99, phần trăm nguyên). Bản vẽ hỏng (100) bị xóa khỏi đây nhưng vẫn nằm trong blueprints_collected.
+var blueprint_wear: Dictionary = {}
+var blueprints_collected: Array = []  # id mọi bản vẽ đã từng nhặt (mỗi loại chỉ nhặt 1 lần mỗi ván)
+var mask_inventory: Array = []         # Mask chưa đeo lên quân nào (tối đa inventory_max)
+var masks_crafted: int = 0             # đếm số lần chế, làm hạt giống tung chất lượng
+## Hợp đồng quỷ: chế mặt nạ tốn thêm mực / không làm mòn bản vẽ.
+var craft_extra_cost: int = 0
+var craft_no_wear: bool = false
 ## Hợp đồng Thỏa thuận bảo mật đặt true: không dùng được ống tiêm trong ải.
 var syringe_banned: bool = false
 ## Đặt true khi vượt qua phòng cuối của ải 5.

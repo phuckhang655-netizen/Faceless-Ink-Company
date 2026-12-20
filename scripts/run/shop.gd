@@ -67,6 +67,7 @@ func sell(unit: BattleUnit) -> int:
 	if unit.data.cap >= 3:  # quân cấp 3 không bán lại (GDD)
 		return Result.NOT_SELLABLE
 	var value := sell_value(unit)
+	MaskWorkshop.stash_from_unit(run, unit)  # mặt nạ về kho nếu còn chỗ, hết chỗ thì mất
 	run.remove_unit(unit)
 	unit.release_refs()
 	run.add_ink(value)

@@ -41,13 +41,21 @@ static func merge(run: RunState, id: String, star: int) -> BattleUnit:
 	var side: int = group[0].side
 	var data: UnitData = group[0].data
 	var first_index := run.roster.find(group[0])
+	# Quân mới giữ mặt nạ tốt nhất (chất lượng cao hơn thắng, bằng nhau lấy quân đứng trước); mặt nạ khác về kho.
+	var best_mask: Mask = null
 	for u: BattleUnit in group:
+		if u.mask != null and (best_mask == null or u.mask.quality > best_mask.quality):
+			best_mask = u.mask
+	for u: BattleUnit in group:
+		if u.mask != null and u.mask != best_mask:
+			MaskWorkshop.stash_from_unit(run, u)
 		total += u.ink_value
 		run.remove_unit(u)
 		u.release_refs()
 	var merged := BattleUnit.new(data, side, run.rules.star_multiplier(star + 1))
 	merged.star = star + 1
 	merged.ink_value = total
+	merged.mask = best_mask
 	run.roster.insert(mini(first_index, run.roster.size()), merged)
 	return merged
 

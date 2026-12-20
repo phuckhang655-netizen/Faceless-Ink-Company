@@ -31,6 +31,8 @@ var room4_weights: Dictionary = {}
 var syringe: Dictionary = {"recovery": 0.45, "hp_loss_min": 0.05, "hp_loss_max": 0.15, "per_stage_gain": 1, "hold_max": 2, "excess_ink": 40, "drop_elite": 0.4, "drop_boss": 0.5}
 var water_machine: Dictionary = {"price_min": 8, "price_max": 10, "max_hp_per_visit": 25}
 var rest_room: Dictionary = {"rate_min": 1, "rate_max": 5, "max_hp_per_visit": 20, "hp_floor": 10}
+## Bản vẽ và mặt nạ (mục 8 GDD). quality_bands: độ mòn tối đa của dải và xác suất [Thường, Hiếm, Truyền thuyết] (tổng 100).
+var masks: Dictionary = {"craft_cost": 50, "wear_add": [10, 20, 35], "power": [1.0, 1.5, 2.2], "repair_cost_per_10": 6, "inventory_max": 6, "swap_cost": 10, "quality_bands": []}
 var stages: Array = []              # mỗi phần tử là Dictionary của một ải
 var valid: bool = false
 
@@ -70,6 +72,7 @@ static func from_dict(d: Dictionary) -> RunRules:
 	r.syringe = d.get("syringe", r.syringe)
 	r.water_machine = d.get("water_machine", r.water_machine)
 	r.rest_room = d.get("rest_room", r.rest_room)
+	r.masks = d.get("masks", r.masks)
 	r.stages = d.get("stages", [])
 	r.valid = r.stages.size() == STAGE_COUNT and not r.room3_weights.is_empty() and not r.room4_weights.is_empty()
 	if not r.valid:

@@ -5,6 +5,8 @@ extends RefCounted
 enum Side { PLAYER, ENEMY }
 
 var data: UnitData
+## Mặt nạ đang đeo (Mask) hoặc null; chỉ quân người chơi mới có.
+var mask: Mask = null
 var side: int  # giá trị của enum Side
 var max_hp: float
 var hp: float
@@ -168,6 +170,7 @@ func _revert_effect(effect: StatusEffect) -> void:
 ## Gỡ mọi tham chiếu tới quân khác và hoàn lại hiệu ứng. Phải gọi cho từng quân khi trận kết thúc,
 ## vì hai quân nhắm vào nhau tạo vòng tham chiếu mà GDScript không tự giải phóng.
 func release_refs() -> void:
+	mask = null
 	clear_effects()
 	target = null
 	forced_target = null

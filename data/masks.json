@@ -1,0 +1,64 @@
+{
+  "masks": [
+    {
+      "id": "nu_cuoi",
+      "ten": "Nụ cười",
+      "mo_ta": "Sát thương +15%"
+    },
+    {
+      "id": "nuoc_mat",
+      "ten": "Nước mắt",
+      "mo_ta": "Hồi 1% máu tối đa mỗi giây"
+    },
+    {
+      "id": "gian_du",
+      "ten": "Giận dữ",
+      "mo_ta": "Tốc đánh +15%"
+    },
+    {
+      "id": "so_hai",
+      "ten": "Sợ hãi",
+      "mo_ta": "Sát thương nhận vào -15%"
+    },
+    {
+      "id": "ngu_gat",
+      "ten": "Ngủ gật",
+      "mo_ta": "Ngủ 3 giây đầu trận, sau đó sát thương +35%"
+    },
+    {
+      "id": "ke_trom",
+      "ten": "Kẻ trộm",
+      "mo_ta": "Mỗi lần hạ gục tăng 3% tỉ lệ thu hồi mực của trận"
+    },
+    {
+      "id": "quan_chuc",
+      "ten": "Quan chức",
+      "mo_ta": "Đồng minh liền kề +10% giáp"
+    },
+    {
+      "id": "bong_toi",
+      "ten": "Bóng tối",
+      "mo_ta": "Né 15% đòn đánh"
+    },
+    {
+      "id": "guong",
+      "ten": "Gương",
+      "mo_ta": "Phản lại 15% sát thương nhận vào"
+    },
+    {
+      "id": "ong_chu",
+      "ten": "Ông chủ",
+      "mo_ta": "Thanh chiêu cuối đầy nhanh hơn 20%"
+    },
+    {
+      "id": "tho_in",
+      "ten": "Thợ in",
+      "mo_ta": "Đòn đánh để lại vệt mực, đồng minh trên đó +10% tốc đánh"
+    },
+    {
+      "id": "trang",
+      "ten": "Trắng",
+      "mo_ta": "Mọi chỉ số +8%"
+    }
+  ]
+}
