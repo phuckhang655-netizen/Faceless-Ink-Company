@@ -16,6 +16,8 @@ var energy: float = 0.0
 ## Vốn mực của quân: mất khi quân chết, và là cơ sở tính phần thu hồi từ quân địch chết.
 ## Mặc định bằng giá gốc; về sau có thể cộng thêm (nâng ★, mặt nạ...).
 var ink_value: int = 0
+## Số sao (1 đến 3). Chỉ số đã được nhân hệ số sao lúc tạo quân.
+var star: int = 1
 
 ## Vị trí trên mặt sàn: x là chiều ngang sân, y là chiều sâu cảnh (trục z của 3D).
 var position: Vector2 = Vector2.ZERO

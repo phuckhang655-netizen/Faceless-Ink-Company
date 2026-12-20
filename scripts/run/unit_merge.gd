@@ -1,0 +1,65 @@
+class_name UnitMerge
+extends RefCounted
+## Gộp quân: 3 quân cùng loại và cùng số sao gộp thành 1 quân sao kế tiếp (tối đa ★3).
+## Chỉ số của quân mới = chỉ số gốc × hệ số sao (★2 ×1.8, ★3 ×3.24). Vốn mực = tổng vốn ba quân thành phần.
+## Quân thành phần là 3 quân đầu tiên theo thứ tự trong đội hình. Gộp được nối tiếp (3 quân ★2 mới sinh ra gộp tiếp).
+
+const GROUP_SIZE := 3
+
+
+## Các quân của đội hình khớp loại và sao, theo thứ tự đội hình.
+static func matching(run: RunState, id: String, star: int) -> Array:
+	var out: Array = []
+	for u: BattleUnit in run.roster:
+		if u.data.id == id and u.star == star:
+			out.append(u)
+	return out
+
+
+## Có nhóm nào gộp được không: trả về [id, sao] của nhóm đầu tiên, hoặc mảng rỗng.
+static func find_group(run: RunState) -> Array:
+	var counts: Dictionary = {}
+	for u: BattleUnit in run.roster:
+		if u.star >= run.rules.max_star():
+			continue
+		var key := "%s|%d" % [u.data.id, u.star]
+		counts[key] = int(counts.get(key, 0)) + 1
+		if counts[key] >= GROUP_SIZE:
+			return [u.data.id, u.star]
+	return []
+
+
+## Gộp 3 quân đầu tiên của nhóm. Trả về quân mới, hoặc null nếu không gộp được.
+static func merge(run: RunState, id: String, star: int) -> BattleUnit:
+	if star < 1 or star >= run.rules.max_star():
+		return null
+	var group := matching(run, id, star)
+	if group.size() < GROUP_SIZE:
+		return null
+	group = group.slice(0, GROUP_SIZE)
+	var total := 0
+	var side: int = group[0].side
+	var data: UnitData = group[0].data
+	var first_index := run.roster.find(group[0])
+	for u: BattleUnit in group:
+		total += u.ink_value
+		run.remove_unit(u)
+		u.release_refs()
+	var merged := BattleUnit.new(data, side, run.rules.star_multiplier(star + 1))
+	merged.star = star + 1
+	merged.ink_value = total
+	run.roster.insert(mini(first_index, run.roster.size()), merged)
+	return merged
+
+
+## Gộp liên tục tới khi không còn nhóm nào. Trả về danh sách các lần gộp {"id", "star"} (sao của quân mới).
+static func auto_merge(run: RunState) -> Array:
+	var done: Array = []
+	var group := find_group(run)
+	while not group.is_empty():
+		var merged := merge(run, group[0], group[1])
+		if merged == null:
+			break
+		done.append({"id": group[0], "star": merged.star})
+		group = find_group(run)
+	return done

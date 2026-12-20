@@ -11,6 +11,8 @@ const SHOP_SALT := 4
 
 var run: RunState
 var db: UnitDatabase
+## Các lần gộp xảy ra sau lần mua gần nhất: mỗi phần tử {"id": String, "star": int}.
+var last_merges: Array = []
 var offers: Array = []  # id quân ở mỗi ô; "" nếu đã bán hết ô đó
 
 
@@ -42,6 +44,7 @@ func sell_value(unit: BattleUnit) -> int:
 
 ## Mua quân ở ô `slot`. Thành công thì quân mới (phe người chơi) nằm trong đội hình và ô đó hết hàng.
 func buy(slot: int) -> int:
+	last_merges = []
 	if slot < 0 or slot >= offers.size():
 		return Result.INVALID_SLOT
 	if offers[slot] == "":
@@ -53,6 +56,7 @@ func buy(slot: int) -> int:
 		return Result.NOT_ENOUGH_INK
 	run.add_unit(BattleUnit.new(data, BattleUnit.Side.PLAYER))
 	offers[slot] = ""
+	last_merges = UnitMerge.auto_merge(run)
 	return Result.OK
 
 

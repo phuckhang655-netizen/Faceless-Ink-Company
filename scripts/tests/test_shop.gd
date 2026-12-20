@@ -70,18 +70,17 @@ func _test_capacity() -> void:
 	var run := RunState.new(_rules, 3)
 	run.add_ink(10000)
 	_check(Shop.new(run, _db, 0).roster_capacity() == 4 + 5, "ải 1: 4 ô + 5 ghế dự bị = 9")
+	var ids: Array = _db.ids()
 	var bought := 0
 	var last := -1
-	for r in 3:
-		var shop := Shop.new(run, _db, r)
-		for i in 5:
-			last = shop.buy(i)
-			if last == Shop.Result.OK:
-				bought += 1
-			else:
-				break
+	# mỗi loại tối đa 2 quân để việc gộp quân (3 quân thành 1) không làm đội hình co lại
+	for i in 12:
+		var shop := Shop.new(run, _db, i)
+		shop.offers = [ids[i % 8]]
+		last = shop.buy(0)
 		if last != Shop.Result.OK:
 			break
+		bought += 1
 	_check(bought == 9 and run.roster.size() == 9, "mua được đúng 9 quân (được %d)" % bought)
 	_check(last == Shop.Result.ROSTER_FULL, "đầy đội hình thì báo ROSTER_FULL")
 	var ink := run.ink

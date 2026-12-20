@@ -13,6 +13,8 @@ var bench_size: int = 5
 var shop_offer_size: int = 5
 var field_slots_max: int = 8
 var sell_ratio: float = 0.7
+## Hệ số máu và sát thương theo sao: chỉ số 0 là ★1, 1 là ★2, 2 là ★3 (★3 = 1.8² là giả định).
+var star_multipliers: Array = [1.0, 1.8, 3.24]
 var recovery_min: float = 0.15
 var recovery_max: float = 0.25
 var elite_wage_mult: float = 1.5
@@ -47,6 +49,7 @@ static func from_dict(d: Dictionary) -> RunRules:
 	r.shop_offer_size = int(d.get("shop_offer_size", r.shop_offer_size))
 	r.field_slots_max = int(d.get("field_slots_max", r.field_slots_max))
 	r.sell_ratio = float(d.get("sell_ratio", r.sell_ratio))
+	r.star_multipliers = d.get("star_multipliers", r.star_multipliers)
 	r.recovery_min = float(d.get("recovery_min", r.recovery_min))
 	r.recovery_max = float(d.get("recovery_max", r.recovery_max))
 	r.elite_wage_mult = float(d.get("elite_wage_mult", r.elite_wage_mult))
@@ -78,3 +81,11 @@ func enemy_power(stage_n: int) -> float:
 ## Số ô ra trận: 4 ở ải 1, mỗi ải thêm 1, tối đa field_slots_max.
 func field_slots(stage_n: int, extra: int = 0) -> int:
 	return mini(3 + clampi(stage_n, 1, STAGE_COUNT) + maxi(extra, 0), field_slots_max)
+
+
+func max_star() -> int:
+	return star_multipliers.size()
+
+
+func star_multiplier(star: int) -> float:
+	return float(star_multipliers[clampi(star, 1, max_star()) - 1])
