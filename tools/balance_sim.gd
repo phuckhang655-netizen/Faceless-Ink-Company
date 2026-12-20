@@ -5,6 +5,7 @@ extends SceneTree
 ## Tuỳ chọn:
 ##   --n N        số trận mỗi đợt (mặc định 1000)
 ##   --seed S     hạt giống (mặc định 1)
+##   --tune-tier T  chỉ chỉnh các quân cấp T (dùng cùng --tune)
 ##   --tune R     chỉnh chỉ số R vòng trong bộ nhớ rồi in bảng chỉ số mới (không ghi vào file)
 ## Mã thoát 1 nếu có quân ngoài khoảng tỉ lệ thắng cho phép (44% đến 56%), ngược lại 0.
 
@@ -16,6 +17,7 @@ func _init() -> void:
 	var n := 1000
 	var p_seed := 1
 	var tune_rounds := 0
+	var tune_tier := 0
 	var args := OS.get_cmdline_user_args()
 	for i in args.size():
 		match args[i]:
@@ -25,11 +27,13 @@ func _init() -> void:
 				p_seed = int(args[i + 1])
 			"--tune":
 				tune_rounds = int(args[i + 1])
+			"--tune-tier":
+				tune_tier = int(args[i + 1])
 	AbilityLibrary.register_all()
 	var db := UnitDatabase.load_from_file()
 	if tune_rounds > 0:
 		print("Chỉnh %d vòng, mỗi vòng %d trận..." % [tune_rounds, n])
-		BalanceHarness.tune(db, tune_rounds, n, p_seed)
+		BalanceHarness.tune(db, tune_rounds, n, p_seed, 0.9, tune_tier)
 	var report := BalanceHarness.run(db, n, p_seed + 100000)
 	_print_report(db, report)
 	if tune_rounds > 0:

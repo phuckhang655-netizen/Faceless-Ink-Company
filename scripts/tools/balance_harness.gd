@@ -83,12 +83,14 @@ static func run(db: UnitDatabase, battles: int, p_seed: int) -> Report:
 
 
 ## Chỉnh máu và sát thương của từng quân theo tỉ lệ thắng (quân thắng nhiều thì giảm, thắng ít thì tăng),
-## lặp `rounds` vòng. Chỉ sửa trong bộ nhớ; người gọi tự ghi lại ra file nếu hài lòng.
-static func tune(db: UnitDatabase, rounds: int, battles: int, p_seed: int, strength: float = 0.9) -> void:
+## lặp `rounds` vòng. only_tier > 0 thì chỉ chỉnh các quân thuộc cấp đó (các quân khác chỉ dùng để đối chiếu). Chỉ sửa trong bộ nhớ; người gọi tự ghi lại ra file nếu hài lòng.
+static func tune(db: UnitDatabase, rounds: int, battles: int, p_seed: int, strength: float = 0.9, only_tier: int = 0) -> void:
 	for r in rounds:
 		var report := run(db, battles, p_seed + r * 7919)
 		for id: String in db.ids():
 			var u: UnitData = db.get_unit(id)
+			if only_tier > 0 and u.cap != only_tier:
+				continue
 			var factor := clampf(1.0 + strength * (0.5 - report.win_rate[id]), 0.94, 1.08)
 			var s := sqrt(factor)
 			u.mau *= s

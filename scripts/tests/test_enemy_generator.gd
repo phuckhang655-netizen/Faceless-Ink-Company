@@ -70,22 +70,35 @@ func _test_power() -> void:
 
 
 func _test_tiers() -> void:
-	# tỉ lệ cấp 2 qua nhiều hạt giống phải xấp xỉ trọng số của ải
-	var want := [0.15, 0.45, 0.65, 0.80, 0.90]
+	# tỉ lệ từng cấp qua nhiều hạt giống phải xấp xỉ trọng số của ải
+	var want := [[0.85, 0.15, 0.0], [0.50, 0.45, 0.05], [0.30, 0.58, 0.12], [0.15, 0.60, 0.25], [0.05, 0.55, 0.40]]
 	for st in range(1, 6):
-		var tier2 := 0
+		var counts := [0, 0, 0]
 		var total := 0
-		for s in 150:
+		for s in 200:
 			var plan := RunPlan.generate(_rules, s * 7 + st)
 			var enemies := EnemyGenerator.generate(_rules, _db, plan.get_room_at(st, 1))
 			for u: BattleUnit in enemies:
 				total += 1
-				if u.data.cap == 2:
-					tier2 += 1
-				_check(u.data.cap <= 2, "quân địch không có cấp 3")
+				counts[u.data.cap - 1] += 1
 			_release(enemies)
-		var frac := float(tier2) / total
-		_check(absf(frac - want[st - 1]) < 0.06, "ải %d: tỉ lệ cấp 2 khoảng %.2f (được %.3f)" % [st, want[st - 1], frac])
+		for t in 3:
+			var frac := float(counts[t]) / total
+			_check(absf(frac - want[st - 1][t]) < 0.06, "ải %d: tỉ lệ cấp %d khoảng %.2f (được %.3f)" % [st, t + 1, want[st - 1][t], frac])
+		if st == 1:
+			_check(counts[2] == 0, "ải 1 không có quân cấp 3")
+	# quân cấp 3 xuất hiện thật ở ải 5 và mang hệ số sức mạnh
+	var plan5 := RunPlan.generate(_rules, 1)
+	var found := false
+	for s in 30:
+		var e := EnemyGenerator.generate(_rules, _db, RunPlan.generate(_rules, s).get_room_at(5, 5))
+		for u: BattleUnit in e:
+			if u.data.cap == 3:
+				found = true
+				_check(absf(u.max_hp - u.data.mau * 2.1) < 0.01, "quân cấp 3 ở ải 5 nhân máu ×2.1")
+				_check(u.ink_value == u.data.gia, "quân cấp 3 có vốn bằng giá gốc")
+		_release(e)
+	_check(found, "ải 5 có quân cấp 3")
 
 
 func _test_determinism() -> void:

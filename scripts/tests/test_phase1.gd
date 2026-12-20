@@ -28,15 +28,15 @@ func _near(a: float, b: float) -> bool:
 
 func _test_database() -> void:
 	var db := UnitDatabase.load_from_file()
-	_check(db.units.size() == 8, "phải nạp đủ 8 quân, thực tế %d" % db.units.size())
+	_check(db.units.size() == 12, "phải nạp đủ 12 quân, thực tế %d" % db.units.size())
 	_check(db.has_unit("ke_toan_vien"), "thiếu ke_toan_vien")
 	var kt := db.get_unit("ke_toan_vien")
 	_check(kt != null and kt.mau == 395.0, "máu Kế toán viên phải là 395")
 	_check(kt != null and kt.tam_danh == 1 and _near(kt.giap, 0.15), "tầm/giáp Kế toán viên sai")
 	_check(db.by_tier(1).size() == 4, "phải có 4 quân cấp 1")
 	_check(db.by_tier(2).size() == 4, "phải có 4 quân cấp 2")
-	_check(db.by_tier(3).size() == 0, "chưa có quân cấp 3")
-	_check(db.purchasable().size() == 8, "cả 8 quân hiện đều mua được")
+	_check(db.by_tier(3).size() == 4, "phải có 4 quân cấp 3")
+	_check(db.purchasable().size() == 8, "chỉ 8 quân cấp 1 và 2 mua được, cấp 3 không bán")
 	_check(int(db.config.get("energy_max", 0)) == 100, "energy_max phải là 100")
 	_check(db.get_unit("khong_ton_tai") == null, "id lạ phải trả về null")
 	var bad := UnitData.from_dict({"id": "x"})

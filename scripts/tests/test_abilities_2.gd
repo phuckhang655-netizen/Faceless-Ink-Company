@@ -55,7 +55,7 @@ func _ctx(units: Array, p_seed: int = 1) -> BattleContext:
 func _test_registration() -> void:
 	for id in _db.ids():
 		_check(AbilityRegistry.has_ability(id), "%s phải có chiêu đã đăng ký" % id)
-	_check(_db.ids().size() == 8, "phải có đủ 8 quân")
+	_check(_db.ids().size() == 12, "phải có đủ 12 quân")
 
 
 func _test_tuan_tra() -> void:

@@ -5,7 +5,7 @@
   "energy_per_hit_taken": 5,
   "overtime_start_s": 40,
   "overtime_step_s": 5,
-  "overtime_damage_step": 0.10,
+  "overtime_damage_step": 0.1,
   "match_time_limit_s": 60,
   "units": [
     {
@@ -17,9 +17,9 @@
       "gia": 20,
       "mau": 430,
       "sat_thuong": 17,
-      "toc_danh": 0.80,
+      "toc_danh": 0.8,
       "tam_danh": 2,
-      "giap": 0.00,
+      "giap": 0.0,
       "chieu_cuoi": "Công chứng: cho đồng minh một lớp khiên chặn 1 đòn"
     },
     {
@@ -31,7 +31,7 @@
       "gia": 25,
       "mau": 395,
       "sat_thuong": 15,
-      "toc_danh": 0.80,
+      "toc_danh": 0.8,
       "tam_danh": 1,
       "giap": 0.15,
       "chieu_cuoi": "Chốt sổ: giảm 40% sát thương nhận trong 4 giây"
@@ -45,9 +45,9 @@
       "gia": 30,
       "mau": 295,
       "sat_thuong": 33,
-      "toc_danh": 1.10,
+      "toc_danh": 1.1,
       "tam_danh": 1,
-      "giap": 0.00,
+      "giap": 0.0,
       "chieu_cuoi": "Chiến dịch: tăng 30% tốc đánh cho 2 đồng minh cạnh bên trong 4 giây"
     },
     {
@@ -61,7 +61,7 @@
       "sat_thuong": 16,
       "toc_danh": 0.75,
       "tam_danh": 1,
-      "giap": 0.20,
+      "giap": 0.2,
       "chieu_cuoi": "Chốt cổng: buộc mọi kẻ địch nhắm vào mình trong 3 giây"
     },
     {
@@ -73,9 +73,9 @@
       "gia": 55,
       "mau": 540,
       "sat_thuong": 22,
-      "toc_danh": 0.80,
+      "toc_danh": 0.8,
       "tam_danh": 3,
-      "giap": 0.00,
+      "giap": 0.0,
       "chieu_cuoi": "Hoàn ứng: hồi 30% máu tối đa cho đồng minh yếu nhất"
     },
     {
@@ -87,9 +87,9 @@
       "gia": 60,
       "mau": 440,
       "sat_thuong": 35,
-      "toc_danh": 0.90,
+      "toc_danh": 0.9,
       "tam_danh": 1,
-      "giap": 0.10,
+      "giap": 0.1,
       "chieu_cuoi": "Tuần tra: lao vào mục tiêu xa nhất, gây 3 lần sát thương"
     },
     {
@@ -101,9 +101,9 @@
       "gia": 70,
       "mau": 245,
       "sat_thuong": 33,
-      "toc_danh": 1.00,
+      "toc_danh": 1.0,
       "tam_danh": 3,
-      "giap": 0.00,
+      "giap": 0.0,
       "chieu_cuoi": "Phủ sóng: bắn 3 mục tiêu gần nhất, mỗi mục tiêu 1,5 lần sát thương"
     },
     {
@@ -115,10 +115,66 @@
       "gia": 80,
       "mau": 500,
       "sat_thuong": 35,
-      "toc_danh": 0.90,
+      "toc_danh": 0.9,
       "tam_danh": 3,
-      "giap": 0.00,
+      "giap": 0.0,
       "chieu_cuoi": "Điều khoản phụ: làm chậm 30% mọi kẻ địch trong 3 giây"
+    },
+    {
+      "id": "ke_toan_truong",
+      "ten": "Kế toán trưởng",
+      "phong_ban": "Kế toán",
+      "cap": 3,
+      "vai_tro": "Tank",
+      "gia": 130,
+      "mau": 872,
+      "sat_thuong": 23,
+      "toc_danh": 0.75,
+      "tam_danh": 1,
+      "giap": 0.25,
+      "chieu_cuoi": "Quyết toán: hồi 15% máu tối đa cho mọi đồng minh còn sống, kể cả mình"
+    },
+    {
+      "id": "doi_truong_bao_ve",
+      "ten": "Đội trưởng Bảo vệ",
+      "phong_ban": "Bảo vệ",
+      "cap": 3,
+      "vai_tro": "Cận chiến",
+      "gia": 140,
+      "mau": 685,
+      "sat_thuong": 46,
+      "toc_danh": 0.95,
+      "tam_danh": 1,
+      "giap": 0.15,
+      "chieu_cuoi": "Trấn áp: tăng 50% tốc đánh và giảm 20% sát thương nhận vào trong 5 giây"
+    },
+    {
+      "id": "giam_doc_marketing",
+      "ten": "Giám đốc Marketing",
+      "phong_ban": "Marketing",
+      "cap": 3,
+      "vai_tro": "Xạ thủ tầm xa",
+      "gia": 160,
+      "mau": 465,
+      "sat_thuong": 55,
+      "toc_danh": 1.0,
+      "tam_danh": 3,
+      "giap": 0.0,
+      "chieu_cuoi": "Bão quảng cáo: bắn mọi kẻ địch, mỗi mục tiêu 1 lần sát thương"
+    },
+    {
+      "id": "truong_phong_phap_che",
+      "ten": "Trưởng phòng Pháp chế",
+      "phong_ban": "Pháp chế",
+      "cap": 3,
+      "vai_tro": "Khống chế",
+      "gia": 170,
+      "mau": 835,
+      "sat_thuong": 49,
+      "toc_danh": 0.9,
+      "tam_danh": 3,
+      "giap": 0.05,
+      "chieu_cuoi": "Lệnh cấm: 2 kẻ địch có sát thương cao nhất bị giảm 60% tốc đánh trong 4 giây"
     }
   ]
 }

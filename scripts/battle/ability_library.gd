@@ -31,6 +31,16 @@ const PHU_SONG_TARGETS := 3
 const DIEU_KHOAN_PHU_SLOW := 0.7  # chậm 30%, áp cho cả di chuyển lẫn tốc đánh
 const DIEU_KHOAN_PHU_DURATION := 3.0
 
+# --- Quân cấp 3 ---
+const QUYET_TOAN_HEAL_RATIO := 0.15
+const TRAN_AP_ATTACK_SPEED := 1.5
+const TRAN_AP_DAMAGE_TAKEN := 0.8
+const TRAN_AP_DURATION := 5.0
+const BAO_QUANG_CAO_DAMAGE_MULTIPLIER := 1.0
+const LENH_CAM_ATTACK_SPEED := 0.4  # giảm 60% tốc đánh
+const LENH_CAM_DURATION := 4.0
+const LENH_CAM_TARGETS := 2
+
 
 ## Đăng ký mọi chiêu đã cài vào AbilityRegistry.
 static func register_all() -> void:
@@ -42,6 +52,10 @@ static func register_all() -> void:
 	AbilityRegistry.register("chuyen_vien_truyen_thong", phu_song)
 	AbilityRegistry.register("luat_su", dieu_khoan_phu)
 	AbilityRegistry.register("thu_ky_phap_che", cong_chung)
+	AbilityRegistry.register("ke_toan_truong", quyet_toan)
+	AbilityRegistry.register("doi_truong_bao_ve", tran_ap)
+	AbilityRegistry.register("giam_doc_marketing", bao_quang_cao)
+	AbilityRegistry.register("truong_phong_phap_che", lenh_cam)
 
 
 ## Chốt sổ: tự giảm 40% sát thương nhận vào trong 4 giây.
@@ -120,6 +134,39 @@ static func cong_chung(caster: BattleUnit, ctx: BattleContext) -> void:
 		return
 	var pick: BattleUnit = allies[ctx.rng.randi_range(0, allies.size() - 1)]
 	pick.shield_charges = maxi(pick.shield_charges, 1)
+
+
+## Quyết toán: hồi 15% máu tối đa cho mọi đồng minh còn sống, kể cả người thi triển.
+static func quyet_toan(caster: BattleUnit, ctx: BattleContext) -> void:
+	for a: BattleUnit in ctx.allies_of(caster):
+		a.heal(a.max_hp * QUYET_TOAN_HEAL_RATIO)
+
+
+## Trấn áp: tự tăng 50% tốc đánh và giảm 20% sát thương nhận vào trong 5 giây.
+static func tran_ap(caster: BattleUnit, _ctx: BattleContext) -> void:
+	caster.add_effect(StatusEffect.stat_mod("tran_ap_danh", "attack_speed_scale", TRAN_AP_ATTACK_SPEED, TRAN_AP_DURATION))
+	caster.add_effect(StatusEffect.stat_mod("tran_ap_giap", "damage_taken_scale", TRAN_AP_DAMAGE_TAKEN, TRAN_AP_DURATION))
+
+
+## Bão quảng cáo: bắn mọi kẻ địch còn sống, mỗi mục tiêu 1 lần sát thương.
+static func bao_quang_cao(caster: BattleUnit, ctx: BattleContext) -> void:
+	for e: BattleUnit in ctx.enemies_of(caster):
+		BattleCombat.ability_damage(e, caster.attack * BAO_QUANG_CAO_DAMAGE_MULTIPLIER, ctx)
+
+
+## Lệnh cấm: 2 kẻ địch có sát thương cao nhất bị giảm 60% tốc đánh trong 4 giây.
+## Bằng sát thương thì chọn kẻ đứng trước trong danh sách (kết quả luôn lặp lại được).
+static func lenh_cam(caster: BattleUnit, ctx: BattleContext) -> void:
+	var pool := ctx.enemies_of(caster)
+	for _i in LENH_CAM_TARGETS:
+		var best: BattleUnit = null
+		for e: BattleUnit in pool:
+			if best == null or e.attack > best.attack:
+				best = e
+		if best == null:
+			return
+		best.add_effect(StatusEffect.stat_mod("lenh_cam", "attack_speed_scale", LENH_CAM_ATTACK_SPEED, LENH_CAM_DURATION))
+		pool.erase(best)
 
 
 ## Lấy tối đa n quân gần origin nhất. Bằng khoảng cách thì giữ thứ tự trong danh sách,
