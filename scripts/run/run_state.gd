@@ -13,6 +13,11 @@ var room: int = 1   # 1 đến 5
 var roster: Array = []
 ## Ô ra trận thêm từ hợp đồng quỷ (cộng vào số ô theo ải).
 var extra_field_slots: int = 0
+## Số ống tiêm đang giữ và số ống đã nhận trong ải hiện tại.
+var syringes: int = 0
+var syringes_gained_this_stage: int = 0
+## Hợp đồng Thỏa thuận bảo mật đặt true: không dùng được ống tiêm trong ải.
+var syringe_banned: bool = false
 ## Đặt true khi vượt qua phòng cuối của ải 5.
 var completed: bool = false
 
@@ -82,6 +87,17 @@ func heal(amount: int) -> int:
 	return gained
 
 
+## Nhận 1 ống tiêm. Vượt giới hạn mỗi ải hoặc giới hạn giữ thì đổi thành mực. Trả về true nếu nhận được ống.
+func grant_syringe() -> bool:
+	var cfg := rules.syringe
+	if syringes_gained_this_stage >= int(cfg["per_stage_gain"]) or syringes >= int(cfg["hold_max"]):
+		add_ink(int(cfg["excess_ink"]))
+		return false
+	syringes += 1
+	syringes_gained_this_stage += 1
+	return true
+
+
 func add_unit(unit: BattleUnit) -> void:
 	if not roster.has(unit):
 		roster.append(unit)
@@ -105,6 +121,7 @@ func advance_room() -> bool:
 	if stage < RunRules.STAGE_COUNT:
 		stage += 1
 		room = 1
+		syringes_gained_this_stage = 0
 		return true
 	completed = true
 	return false

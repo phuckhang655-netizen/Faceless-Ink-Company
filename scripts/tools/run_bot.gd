@@ -2,7 +2,7 @@ class_name RunBot
 extends RefCounted
 ## Bot chơi trọn một ván (25 phòng) để đo độ khó. Giả định (chưa có trong game):
 ##   - Có cửa hàng ở mọi phòng trước khi vào trận; phòng không có trận chỉ bỏ qua (chưa có máy nước, sự kiện...).
-##   - Chưa có ống tiêm, mặt nạ, hợp đồng quỷ.
+##   - Đã có ống tiêm (skill 1 dùng khi máu > 40) và máy nước (skill 1 mua máu khi máu <= 70); chưa có mặt nạ, hợp đồng quỷ, sự kiện, bán máu ở phòng nghỉ.
 ## skill: 0 = mua ngẫu nhiên cho tới hết mực; 1 = ưu tiên quân trùng (để gộp sao) và cùng phòng ban.
 
 class Outcome:
@@ -27,6 +27,11 @@ static func play(rules: RunRules, db: UnitDatabase, config: BattleConfig, table:
 	brng.seed = seed ^ 0x5bd1e995
 	while run.alive and not run.completed:
 		var spec: RoomSpec = plan.get_room(run.room_index())
+		if skill >= 1 and spec.type == RoomSpec.Type.WATER_MACHINE:
+			var wm := WaterMachine.new(run, spec.index)
+			var want := mini(wm.max_purchasable(), mini(run.max_hp - run.hp, (run.ink / 2) / wm.price))
+			if run.hp <= 70 and want > 0:
+				wm.buy(want)
 		_shop_phase(run, db, spec.index, skill, brng)
 		var flow := RoomFlow.new(run, spec, config)
 		flow.synergy_table = table
@@ -54,7 +59,10 @@ static func play(rules: RunRules, db: UnitDatabase, config: BattleConfig, table:
 		for fu: BattleUnit in flow.field:
 			field_value += fu.ink_value
 		flow.run_battle_to_end()
-		flow.settle()
+		if skill >= 1 and flow.player_won() and run.syringes > 0 and run.hp > 40:
+			Syringe.use(flow)
+		else:
+			flow.settle()
 		out.battles += 1
 		out.played_by_type[key] = int(out.played_by_type.get(key, 0)) + 1
 		out.stage_log.append([spec.stage, key, flow.player_won(), ink_before, flow.field.size(), field_value])

@@ -57,6 +57,7 @@ jobs:
           godot --headless --script res://scripts/tests/test_room_penalty.gd
           godot --headless --script res://scripts/tests/test_shop.gd
           godot --headless --script res://scripts/tests/test_run_bot.gd
+          godot --headless --script res://scripts/tests/test_health_rooms.gd
           godot --headless --script res://scripts/tests/test_unit_merge.gd
           godot --headless --script res://scripts/tests/test_synergy.gd
           godot --headless --script res://scripts/tests/test_enemy_generator.gd

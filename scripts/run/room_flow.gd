@@ -37,6 +37,9 @@ var active_synergies: Array = []  # kết quả Synergy.active_for của hai phe
 var _synergy_undo: Array = []
 ## Báo cáo hình phạt khi không thắng (RoomPenalty.PenaltyReport); null nếu thắng hoặc chưa tổng kết.
 var penalty: RoomPenalty.PenaltyReport = null
+var syringe_used: bool = false
+var syringe_hp_lost: int = 0
+var syringe_dropped: bool = false  # thắng Elite/Boss và nhận được ống tiêm
 
 
 func _init(p_run: RunState, p_spec: RoomSpec, p_config: BattleConfig) -> void:
@@ -139,6 +142,8 @@ func settle(recovery_ratio_override: float = -1.0) -> bool:
 	report = RoomEconomy.settle(run, spec, result, recovery_ratio_override)
 	if not report.won:
 		penalty = RoomPenalty.apply(run, spec, result)
+	else:
+		syringe_dropped = Syringe.roll_drop(run, spec)
 	state = State.DONE
 	return true
 
