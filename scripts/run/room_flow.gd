@@ -27,6 +27,12 @@ var result: BattleRunner.BattleResult = null
 var report: RoomEconomy.SettlementReport = null
 ## Bảng hiệp lực (SynergyTable). null thì không có hiệp lực. Chủ tịch (boss ải 5) vô hiệu hóa hiệp lực cả hai phe.
 var synergy_table: SynergyTable = null
+## Kho quân, cần cho luật triệu hồi của Chủ tịch (null thì bỏ qua triệu hồi).
+var unit_db: UnitDatabase = null
+## Thuế boss đã thu khi vào phòng (Giám đốc Tài chính); hoàn lại nếu thắng.
+var tax_paid: int = 0
+var tax_refunded: int = 0
+var boss_hooks: Array = []
 var active_synergies: Array = []  # kết quả Synergy.active_for của hai phe, để giao diện hiển thị
 var _synergy_undo: Array = []
 ## Báo cáo hình phạt khi không thắng (RoomPenalty.PenaltyReport); null nếu thắng hoặc chưa tổng kết.
@@ -71,6 +77,11 @@ func start_battle(p_enemies: Array, auto_layout: bool = true) -> bool:
 		FormationGrid.auto_layout(enemies, BattleUnit.Side.ENEMY)
 	var ctx := BattleContext.new(config, spec.seed)
 	runner = BattleRunner.new(ctx, field, enemies)
+	boss_hooks = BossRules.make_hooks(run.rules, spec, unit_db, enemies)
+	runner.hooks = boss_hooks
+	var tax := roundi(run.ink * BossRules.tax_ratio(run.rules, spec))
+	if tax > 0 and run.spend_ink(tax):
+		tax_paid = tax
 	runner.start()
 	if synergy_table != null and not synergies_disabled():
 		_synergy_undo = Synergy.apply(field, synergy_table) + Synergy.apply(enemies, synergy_table)
@@ -122,6 +133,9 @@ func player_won() -> bool:
 func settle(recovery_ratio_override: float = -1.0) -> bool:
 	if state != State.SETTLEMENT:
 		return false
+	if tax_paid > 0 and result.winner == BattleUnit.Side.PLAYER:
+		run.add_ink(tax_paid)
+		tax_refunded = tax_paid
 	report = RoomEconomy.settle(run, spec, result, recovery_ratio_override)
 	if not report.won:
 		penalty = RoomPenalty.apply(run, spec, result)

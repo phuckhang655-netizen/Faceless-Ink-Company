@@ -32,7 +32,7 @@ static func tick_attack(unit: BattleUnit, dt: float, damage_multiplier: float = 
 		return null
 	unit.attack_cooldown += 1.0 / speed
 	if ctx != null:
-		if unit.energy >= ctx.config.energy_max and AbilityRegistry.has_ability(unit.data.id):
+		if unit.energy >= ctx.config.energy_max and AbilityRegistry.has_ability(unit.data.id) and not ctx.ultimates_locked(unit):
 			return cast_ultimate(unit, ctx)
 		return strike(unit, unit.target, damage_multiplier * ctx.damage_multiplier, ctx.config)
 	return strike(unit, unit.target, damage_multiplier)

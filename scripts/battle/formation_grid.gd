@@ -101,7 +101,8 @@ func place_units_on_ground() -> void:
 	for i in _cells.size():
 		var u: BattleUnit = _cells[i]
 		if u != null:
-			u.position = cell_to_ground(floori(float(i) / COLS), i % COLS)
+			u.grid_row = floori(float(i) / COLS)
+			u.position = cell_to_ground(u.grid_row, i % COLS)
 
 
 ## Xếp tự động: quân tầm đánh ngắn đứng hàng trước, quân tầm xa đứng sau (cùng tầm thì giữ thứ tự cũ),

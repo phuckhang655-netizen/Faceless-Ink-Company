@@ -1,11 +1,11 @@
 class_name EnemyGenerator
 extends RefCounted
 ## Sinh đội quân địch cho một phòng có trận.
-##   Số quân = số ô ra trận của ải trừ 1 (ải 1: 3 quân ... ải 5: 7 quân); tinh nhuệ thêm 1, boss thêm 2.
+##   Số quân = số ô ra trận của ải trừ 1 (ải 1: 3 quân ... ải 5: 7 quân); tinh nhuệ thêm 1.
+##   Phòng boss: đúng số quân thường như phòng thường làm hộ tống, cộng chính boss của ải (đứng đầu danh sách).
 ##   Cấp quân lấy theo trọng số của ải (ải đầu chủ yếu cấp 1, ải cuối chủ yếu cấp 2).
 ##   Máu và sát thương nhân hệ số sức mạnh của ải (×1.0 / 1.2 / 1.45 / 1.75 / 2.1).
 ## Hạt giống lấy từ hạt giống phòng nên cùng ván và cùng phòng luôn ra cùng đội địch.
-## Quân boss riêng và luật boss thuộc việc 2.10; ở đây boss chỉ là đội đông hơn.
 
 const ENEMY_SALT := 5
 
@@ -15,7 +15,7 @@ static func enemy_count(rules: RunRules, spec: RoomSpec) -> int:
 	if spec.type == RoomSpec.Type.ELITE:
 		n += rules.enemy_elite_extra
 	elif spec.type == RoomSpec.Type.BOSS:
-		n += rules.enemy_boss_extra
+		n += rules.enemy_boss_extra + 1  # quân hộ tống cộng chính boss
 	return mini(n, FormationGrid.ROWS * FormationGrid.COLS)
 
 
@@ -36,6 +36,12 @@ static func generate(rules: RunRules, db: UnitDatabase, spec: RoomSpec) -> Array
 		pool.sort()
 		var id: String = pool[rng.randi_range(0, pool.size() - 1)]
 		out.append(BattleUnit.new(db.get_unit(id), BattleUnit.Side.ENEMY, power))
+	if spec.type == RoomSpec.Type.BOSS:
+		# Boss đứng đầu danh sách để xếp lưới ưu tiên ô giữa hàng (cùng tầm đánh thì giữ thứ tự).
+		var boss_id := String(rules.stage(spec.stage).get("boss_unit", ""))
+		if db.get_unit(boss_id) != null:
+			out.pop_back()
+			out.push_front(BattleUnit.new(db.get_unit(boss_id), BattleUnit.Side.ENEMY, power))
 	return out
 
 

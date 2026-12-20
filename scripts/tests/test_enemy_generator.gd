@@ -48,7 +48,8 @@ func _test_counts() -> void:
 		var el := EnemyGenerator.generate(_rules, _db, plan.get_room_at(st, 2))
 		_check(el.size() == normal[st - 1] + 1, "ải %d tinh nhuệ thêm 1 quân" % st)
 		var boss := EnemyGenerator.generate(_rules, _db, plan.get_room_at(st, 5))
-		_check(boss.size() == normal[st - 1] + 2, "ải %d boss thêm 2 quân" % st)
+		_check(boss.size() == normal[st - 1] + 1, "ải %d boss: quân hộ tống thường + chính boss" % st)
+		_check(boss[0].data.cap == 4 and boss[0].data.id == String(_rules.stage(st)["boss_unit"]), "ải %d: boss đứng đầu danh sách" % st)
 		for u: BattleUnit in e + el + boss:
 			_check(u.side == BattleUnit.Side.ENEMY and u.alive, "quân địch đúng phe và còn sống")
 		_check(boss.size() <= 12, "không vượt 12 ô của lưới")

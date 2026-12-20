@@ -22,7 +22,7 @@ var boss_wage_mult: float = 2.0
 var lose_hp_per_surviving_enemy: int = 2
 ## Số quân địch = số ô ra trận của ải trừ 1, cộng thêm ở phòng tinh nhuệ và boss.
 var enemy_elite_extra: int = 1
-var enemy_boss_extra: int = 2
+var enemy_boss_extra: int = 0  # quân hộ tống thêm ở phòng boss; chưa tính chính boss
 ## Khi mất mực, tỉ lệ mất lấy ngẫu nhiên đều trong [min_fraction × trần, trần] của ải (giả định, GDD chỉ ghi trần).
 var ink_loss_min_fraction: float = 0.5
 var room3_weights: Dictionary = {}  # tên loại phòng -> trọng số

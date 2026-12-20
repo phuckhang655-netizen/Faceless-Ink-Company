@@ -7,6 +7,8 @@ const DEFAULT_PATH := "res://data/units.json"
 const MAX_PURCHASABLE_TIER := 2
 
 var units: Dictionary = {}   # id (String) -> UnitData
+## Quân đặc biệt (boss, quân triệu hồi): không nằm trong units/ids()/cửa hàng/mô phỏng cân bằng.
+var special: Dictionary = {}
 var config: Dictionary = {}  # các hằng số trận đấu (energy_max, overtime_start_s...)
 
 
@@ -30,18 +32,31 @@ static func load_from_file(path: String = DEFAULT_PATH) -> UnitDatabase:
 			push_error("UnitDatabase: id trùng '%s'" % u.id)
 			continue
 		db.units[u.id] = u
+	for entry in root.get("special_units", []):
+		if typeof(entry) != TYPE_DICTIONARY:
+			continue
+		var su := UnitData.from_dict(entry)
+		if su == null:
+			continue
+		if db.units.has(su.id) or db.special.has(su.id):
+			push_error("UnitDatabase: id trùng '%s'" % su.id)
+			continue
+		db.special[su.id] = su
 	for key in root.keys():
-		if key != "units" and not String(key).begins_with("_"):
+		if key != "units" and key != "special_units" and not String(key).begins_with("_"):
 			db.config[key] = root[key]
 	return db
 
 
 func has_unit(id: String) -> bool:
-	return units.has(id)
+	return units.has(id) or special.has(id)
 
 
+## Tìm cả quân thường lẫn quân đặc biệt.
 func get_unit(id: String) -> UnitData:
-	return units.get(id, null)
+	if units.has(id):
+		return units[id]
+	return special.get(id, null)
 
 
 func ids() -> Array:

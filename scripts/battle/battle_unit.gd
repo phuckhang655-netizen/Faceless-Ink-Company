@@ -18,6 +18,8 @@ var energy: float = 0.0
 var ink_value: int = 0
 ## Số sao (1 đến 3). Chỉ số đã được nhân hệ số sao lúc tạo quân.
 var star: int = 1
+## Hàng xuất phát trên lưới (0 là hàng trước); -1 nếu không xếp bằng FormationGrid. Luật boss dùng để chọn "một hàng".
+var grid_row: int = -1
 ## Phần làm chậm cộng thêm của chiêu Điều khoản phụ (hiệp lực Pháp chế), ví dụ 0.15 là chậm thêm 15 điểm phần trăm.
 var ultimate_slow_bonus: float = 0.0
 

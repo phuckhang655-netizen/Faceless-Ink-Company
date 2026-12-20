@@ -176,5 +176,91 @@
       "giap": 0.05,
       "chieu_cuoi": "Lệnh cấm: 2 kẻ địch có sát thương cao nhất bị giảm 60% tốc đánh trong 4 giây"
     }
+  ],
+  "special_units": [
+    {
+      "id": "quan_doc_xuong",
+      "ten": "Quản đốc Xưởng",
+      "phong_ban": "Boss",
+      "cap": 4,
+      "vai_tro": "Boss cận chiến",
+      "gia": 200,
+      "mau": 1500,
+      "sat_thuong": 42,
+      "toc_danh": 0.8,
+      "tam_danh": 1,
+      "giap": 0.2,
+      "chieu_cuoi": "Không có; luật boss: cứ 8 giây một hàng của bạn bị mực văng và chậm 20%"
+    },
+    {
+      "id": "thu_thu",
+      "ten": "Thủ thư",
+      "phong_ban": "Boss",
+      "cap": 4,
+      "vai_tro": "Boss tầm xa",
+      "gia": 200,
+      "mau": 1100,
+      "sat_thuong": 50,
+      "toc_danh": 0.9,
+      "tam_danh": 3,
+      "giap": 0.1,
+      "chieu_cuoi": "Không có; luật boss: chiêu cuối của bạn bị khóa 6 giây đầu"
+    },
+    {
+      "id": "tong_bien_tap",
+      "ten": "Tổng biên tập",
+      "phong_ban": "Boss",
+      "cap": 4,
+      "vai_tro": "Boss cận chiến",
+      "gia": 200,
+      "mau": 1400,
+      "sat_thuong": 45,
+      "toc_danh": 0.9,
+      "tam_danh": 1,
+      "giap": 0.2,
+      "chieu_cuoi": "Không có; luật boss: mọi mặt nạ bị vô hiệu trong trận"
+    },
+    {
+      "id": "giam_doc_tai_chinh",
+      "ten": "Giám đốc Tài chính",
+      "phong_ban": "Boss",
+      "cap": 4,
+      "vai_tro": "Boss tầm xa",
+      "gia": 200,
+      "mau": 1300,
+      "sat_thuong": 50,
+      "toc_danh": 0.9,
+      "tam_danh": 3,
+      "giap": 0.15,
+      "chieu_cuoi": "Không có; luật boss: thu thuế 5% mực khi vào phòng, hoàn lại nếu thắng"
+    },
+    {
+      "id": "chu_tich",
+      "ten": "Chủ tịch",
+      "phong_ban": "Boss",
+      "cap": 4,
+      "vai_tro": "Boss cận chiến",
+      "gia": 200,
+      "mau": 1800,
+      "sat_thuong": 55,
+      "toc_danh": 0.9,
+      "tam_danh": 1,
+      "giap": 0.25,
+      "chieu_cuoi": "Không có; luật boss: dưới 50% máu triệu hồi thêm Nhân viên Vô diện"
+    },
+    {
+      "id": "nhan_vien_vo_dien",
+      "ten": "Nhân viên Vô diện",
+      "phong_ban": "Vô diện",
+      "cap": 0,
+      "vai_tro": "Quân triệu hồi",
+      "gia": 10,
+      "mau": 250,
+      "sat_thuong": 18,
+      "toc_danh": 0.9,
+      "tam_danh": 1,
+      "giap": 0.0,
+      "chieu_cuoi": "Không có"
+    }
   ]
 }

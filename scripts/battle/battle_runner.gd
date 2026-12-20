@@ -46,6 +46,8 @@ var _player_units: Array = []
 var _enemy_units: Array = []
 var _casts: Dictionary = {}
 var _started: bool = false
+## Các hook của luật boss (BattleHook): gọi on_start khi trận bắt đầu và on_step mỗi bước.
+var hooks: Array = []
 
 
 ## Chỉ nhận quân còn sống và đúng phe. Runner quản lý danh sách quân của ctx nên cần một ctx mới.
@@ -60,6 +62,21 @@ func _init(p_ctx: BattleContext, player_units: Array, enemy_units: Array) -> voi
 			ctx.add_unit(_player_units[i])
 		if i < _enemy_units.size():
 			ctx.add_unit(_enemy_units[i])
+
+
+## Thêm một quân vào trận đang chạy (quân triệu hồi). Quân vào đầy máu và bắt đầu đánh ngay.
+func add_unit(unit: BattleUnit) -> void:
+	if unit == null or ctx.units.has(unit):
+		return
+	if unit.side == BattleUnit.Side.PLAYER:
+		_player_units.append(unit)
+	else:
+		_enemy_units.append(unit)
+	ctx.add_unit(unit)
+	if _started:
+		unit.begin_battle()
+		var speed := unit.current_attack_speed()
+		unit.attack_cooldown = ctx.rng.randf() / speed if speed > 0.0 else 0.0
 
 
 func _filter(units: Array, expected_side: int) -> Array:
@@ -84,6 +101,8 @@ func start() -> void:
 		u.begin_battle()
 		var speed := u.current_attack_speed()
 		u.attack_cooldown = ctx.rng.randf() / speed if speed > 0.0 else 0.0
+	for h: BattleHook in hooks:
+		h.on_start(self)
 	_check_end()
 
 
@@ -95,6 +114,8 @@ func step(dt: float = DEFAULT_STEP) -> bool:
 		return false
 	ctx.advance(dt)
 	ctx.damage_multiplier = ctx.config.overtime_multiplier(ctx.time)
+	for h: BattleHook in hooks:
+		h.on_step(self, dt)
 	for u: BattleUnit in ctx.units:
 		if not u.alive:
 			continue
