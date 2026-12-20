@@ -4,6 +4,7 @@
   "max_hp": 100,
   "wage_debt": 4000,
   "bench_size": 5,
+  "shop_offer_size": 5,
   "field_slots_max": 8,
   "sell_ratio": 0.7,
   "recovery_min": 0.15,

@@ -54,6 +54,7 @@ jobs:
           godot --headless --script res://scripts/tests/test_room_flow.gd
           godot --headless --script res://scripts/tests/test_room_economy.gd
           godot --headless --script res://scripts/tests/test_room_penalty.gd
+          godot --headless --script res://scripts/tests/test_shop.gd
 
       - name: Export APK debug
         run: godot --headless --verbose --export-debug "Android" "build/android/${EXPORT_NAME}-debug.apk"

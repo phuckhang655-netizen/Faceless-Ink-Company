@@ -10,6 +10,7 @@ var start_ink: int = 150
 var max_hp: int = 100
 var wage_debt: int = 4000
 var bench_size: int = 5
+var shop_offer_size: int = 5
 var field_slots_max: int = 8
 var sell_ratio: float = 0.7
 var recovery_min: float = 0.15
@@ -43,6 +44,7 @@ static func from_dict(d: Dictionary) -> RunRules:
 	r.max_hp = int(d.get("max_hp", r.max_hp))
 	r.wage_debt = int(d.get("wage_debt", r.wage_debt))
 	r.bench_size = int(d.get("bench_size", r.bench_size))
+	r.shop_offer_size = int(d.get("shop_offer_size", r.shop_offer_size))
 	r.field_slots_max = int(d.get("field_slots_max", r.field_slots_max))
 	r.sell_ratio = float(d.get("sell_ratio", r.sell_ratio))
 	r.recovery_min = float(d.get("recovery_min", r.recovery_min))
