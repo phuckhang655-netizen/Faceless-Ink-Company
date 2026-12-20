@@ -57,10 +57,10 @@ func _test_wage_by_room() -> void:
 	var wins := _result(BattleUnit.Side.PLAYER, [], [])
 	var expect := {
 		# [ải, phòng] -> lương
-		Vector2i(1, 1): 90, Vector2i(1, 2): 135, Vector2i(1, 5): 180,
-		Vector2i(2, 1): 130, Vector2i(2, 2): 195, Vector2i(2, 5): 260,
-		Vector2i(3, 2): 270, Vector2i(4, 1): 250, Vector2i(5, 1): 350,
-		Vector2i(5, 2): 525, Vector2i(5, 5): 700,
+		Vector2i(1, 1): 100, Vector2i(1, 2): 150, Vector2i(1, 5): 200,
+		Vector2i(2, 1): 150, Vector2i(2, 2): 225, Vector2i(2, 5): 300,
+		Vector2i(3, 2): 345, Vector2i(4, 1): 320, Vector2i(5, 1): 450,
+		Vector2i(5, 2): 675, Vector2i(5, 5): 900,
 	}
 	for key: Vector2i in expect:
 		var run := RunState.new(_rules, 1)
@@ -82,8 +82,8 @@ func _test_recovery() -> void:
 	_check(rep.recovery_ratio >= 0.15 and rep.recovery_ratio <= 0.25, "tỉ lệ thu hồi trong 15%% đến 25%% (được %.3f)" % rep.recovery_ratio)
 	_check(rep.recovery == roundi(total * rep.recovery_ratio), "thu hồi = làm tròn(vốn × tỉ lệ)")
 	_check(rep.recovery >= 20 and rep.recovery <= 34, "thu hồi nằm trong 20 đến 34 (được %d)" % rep.recovery)
-	_check(run.ink == 150 + 130 + rep.recovery, "ví = ban đầu + lương + thu hồi")
-	_check(rep.income() == 130 + rep.recovery, "income = lương + thu hồi")
+	_check(run.ink == 150 + 150 + rep.recovery, "ví = ban đầu + lương + thu hồi")
+	_check(rep.income() == 150 + rep.recovery, "income = lương + thu hồi")
 	# cùng phòng, cùng hạt giống thì cùng tỉ lệ; không phụ thuộc lịch sử
 	var run2 := RunState.new(_rules, 5)
 	run2.add_ink(999)
@@ -131,7 +131,7 @@ func _test_dead_units_lose_capital() -> void:
 	_check(run.roster == [b], "quân chết bị loại khỏi đội hình, quân sống ở lại")
 	_check(rep.lost_unit_ids == ["luat_su", "thu_quy"], "báo cáo ghi id quân đã mất")
 	_check(rep.lost_value == 80 + 55, "giá trị đã mất = 135")
-	_check(run.ink == 150 + 90, "quân chết không bị trừ thêm vào ví (chỉ nhận lương)")
+	_check(run.ink == 150 + 100, "quân chết không bị trừ thêm vào ví (chỉ nhận lương)")
 	# quân đã bị loại từ trước thì không tính hai lần
 	var rep2 := RoomEconomy.settle(run, spec, _result(BattleUnit.Side.PLAYER, [], [a]))
 	_check(rep2.lost_unit_ids.is_empty() and rep2.lost_value == 0, "quân không còn trong đội hình thì không mất vốn lần nữa")
@@ -180,9 +180,9 @@ func _test_through_flow() -> void:
 	_check(run.ink == ink_after, "tổng kết hai lần không cộng tiền hai lần")
 	_check(run.roster.size() == roster_before - flow.report.lost_unit_ids.size(), "đội hình giảm đúng số quân chết")
 	if flow.player_won():
-		_check(flow.report.wage == 90, "thắng phòng 1 ải 1 nhận 90")
+		_check(flow.report.wage == 100, "thắng phòng 1 ải 1 nhận 100")
 		_check(flow.report.enemy_dead_value == 20 + 30, "vốn quân địch chết = 50 (hai quân đều chết)")
-		_check(run.ink == 150 + 90 + flow.report.recovery, "ví đúng sau trận thắng")
+		_check(run.ink == 150 + 100 + flow.report.recovery, "ví đúng sau trận thắng")
 	flow.release()
 	run.release()
 	# thua có chủ đích: quân yếu đánh quân mạnh

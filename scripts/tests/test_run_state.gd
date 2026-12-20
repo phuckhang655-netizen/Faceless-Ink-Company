@@ -28,11 +28,11 @@ func _test_rules(rules: RunRules) -> void:
 	_check(rules.valid, "file luật nạp hợp lệ")
 	_check(rules.start_ink == 150 and rules.max_hp == 100 and rules.wage_debt == 4000, "hằng số khởi đầu đúng GDD")
 	_check(rules.stages.size() == 5, "có 5 ải")
-	var wages := [90, 130, 180, 250, 350]
+	var wages := [100, 150, 230, 320, 450]
 	var hp_base := [8, 10, 12, 15, 18]
 	var chance := [0.20, 0.30, 0.40, 0.50, 0.60]
 	var cap := [0.15, 0.20, 0.25, 0.30, 0.30]
-	var power := [1.0, 1.2, 1.45, 1.75, 2.1]
+	var power := [0.9, 1.1, 1.25, 1.4, 1.6]
 	for i in 5:
 		var s := rules.stage(i + 1)
 		_check(rules.base_wage(i + 1) == wages[i], "lương ải %d" % (i + 1))

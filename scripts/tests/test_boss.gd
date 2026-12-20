@@ -72,7 +72,7 @@ func _test_data() -> void:
 
 
 func _test_boss_rooms() -> void:
-	var power := [1.0, 1.2, 1.45, 1.75, 2.1]
+	var power := [0.9, 1.1, 1.25, 1.4, 1.6]
 	for st in range(1, 6):
 		var e := EnemyGenerator.generate(_rules, _db, _plan.get_room_at(st, 5))
 		var boss: BattleUnit = BossRules.find_boss(e)
@@ -241,7 +241,7 @@ func _test_tax() -> void:
 	_check(flow.player_won(), "đội siêu mạnh thắng boss")
 	flow.settle()
 	_check(flow.tax_refunded == 50, "thắng thì hoàn thuế")
-	_check(run.ink == 1000 + 500 + flow.report.recovery, "ví = 1000 + lương boss ải 4 (250×2) + thu hồi, thuế đã hoàn")
+	_check(run.ink == 1000 + 640 + flow.report.recovery, "ví = 1000 + lương boss ải 4 (320×2) + thu hồi, thuế đã hoàn")
 	flow.release()
 	run.release()
 	# thua: mất thuế
@@ -291,7 +291,7 @@ func _test_summon() -> void:
 	_check(runner.ctx.units.size() == count_before + 3, "quân triệu hồi vào trận")
 	for u: BattleUnit in summon.summons:
 		_check(u.side == BattleUnit.Side.ENEMY and u.alive and u.data.id == "nhan_vien_vo_dien", "quân triệu hồi đúng phe và loại")
-		_check(absf(u.max_hp - 250.0 * 2.1) < 0.01 and _near(u.hp, u.max_hp), "quân triệu hồi nhân hệ số ải 5, đầy máu")
+		_check(absf(u.max_hp - 250.0 * 1.6) < 0.01 and _near(u.hp, u.max_hp), "quân triệu hồi nhân hệ số ải 5, đầy máu")
 		_check(u.ink_value == 0, "quân triệu hồi không cho mực thu hồi")
 		_check(runner.ctx.units.has(u), "có trong danh sách quân của trận")
 	runner.step(0.1)
@@ -312,7 +312,7 @@ func _test_summon() -> void:
 	# boss chết trước khi triệu hồi: không triệu hồi
 	var e2 := EnemyGenerator.generate(_rules, _db, spec)
 	var boss2 := BossRules.find_boss(e2)
-	var s2 := BossRules.Summon.new(boss2, _db.get_unit("nhan_vien_vo_dien"), 2.1)
+	var s2 := BossRules.Summon.new(boss2, _db.get_unit("nhan_vien_vo_dien"), 1.6)
 	boss2.hp = 0.0
 	var p2: Array = [_tough(_player("ke_toan_vien"))]
 	var r2 := BattleRunner.new(BattleContext.new(_config, 1), p2, e2)
