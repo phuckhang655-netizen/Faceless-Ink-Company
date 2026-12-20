@@ -45,7 +45,7 @@
       "name": "Tòa tháp Chủ tịch",
       "boss": "Chủ tịch",
       "boss_rule": "Vô hiệu hóa hiệp lực phòng ban; dưới 50% máu thì triệu hồi thêm nhân viên vô diện",
-      "base_wage": 350, "lose_hp_base": 18, "ink_loss_chance": 0.60, "ink_loss_max": 0.30, "enemy_power": 2.1
+      "base_wage": 350, "lose_hp_base": 18, "ink_loss_chance": 0.60, "ink_loss_max": 0.30, "enemy_power": 2.1, "boss_disables_synergy": true
     }
   ]
 }

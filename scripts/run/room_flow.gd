@@ -25,6 +25,10 @@ var runner: BattleRunner = null
 var result: BattleRunner.BattleResult = null
 ## Báo cáo tổng kết (RoomEconomy.SettlementReport) sau settle(); null khi chưa tổng kết.
 var report: RoomEconomy.SettlementReport = null
+## Bảng hiệp lực (SynergyTable). null thì không có hiệp lực. Chủ tịch (boss ải 5) vô hiệu hóa hiệp lực cả hai phe.
+var synergy_table: SynergyTable = null
+var active_synergies: Array = []  # kết quả Synergy.active_for của hai phe, để giao diện hiển thị
+var _synergy_undo: Array = []
 ## Báo cáo hình phạt khi không thắng (RoomPenalty.PenaltyReport); null nếu thắng hoặc chưa tổng kết.
 var penalty: RoomPenalty.PenaltyReport = null
 
@@ -68,6 +72,9 @@ func start_battle(p_enemies: Array, auto_layout: bool = true) -> bool:
 	var ctx := BattleContext.new(config, spec.seed)
 	runner = BattleRunner.new(ctx, field, enemies)
 	runner.start()
+	if synergy_table != null and not synergies_disabled():
+		_synergy_undo = Synergy.apply(field, synergy_table) + Synergy.apply(enemies, synergy_table)
+		active_synergies = Synergy.active_for(field, synergy_table) + Synergy.active_for(enemies, synergy_table)
 	state = State.BATTLE
 	poll()
 	return true
@@ -94,8 +101,15 @@ func run_battle_to_end() -> bool:
 ## Nếu trận đã kết thúc thì chuyển sang tổng kết.
 func poll() -> void:
 	if state == State.BATTLE and runner != null and runner.finished:
+		Synergy.revert(_synergy_undo)
+		_synergy_undo = []
 		result = runner.result
 		state = State.SETTLEMENT
+
+
+## Luật boss của ải này có vô hiệu hóa hiệp lực không (Chủ tịch ở ải 5).
+func synergies_disabled() -> bool:
+	return spec.type == RoomSpec.Type.BOSS and bool(run.rules.stage(spec.stage).get("boss_disables_synergy", false))
 
 
 ## Người chơi có thắng không (hòa tính là không thắng).

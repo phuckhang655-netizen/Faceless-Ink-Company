@@ -1,0 +1,9 @@
+{
+  "_ghi_chu": "Hiệp lực phòng ban: đủ `count` quân cùng phòng ban trên sân thì quân phòng ban đó nhận thưởng. Chỉ lấy mốc cao nhất đạt được (không cộng dồn các mốc). Khóa thưởng: max_hp_mult, attack_speed_mult, armor_mult, shield_charges, ultimate_slow_bonus.",
+  "synergies": [
+    { "department": "Kế toán",   "tiers": [ { "count": 2, "max_hp_mult": 1.25 } ] },
+    { "department": "Marketing", "tiers": [ { "count": 2, "attack_speed_mult": 1.2 } ] },
+    { "department": "Pháp chế",  "tiers": [ { "count": 2, "ultimate_slow_bonus": 0.15 } ] },
+    { "department": "Bảo vệ",    "tiers": [ { "count": 2, "armor_mult": 1.2, "shield_charges": 1 } ] }
+  ]
+}

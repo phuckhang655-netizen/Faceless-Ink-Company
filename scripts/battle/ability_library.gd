@@ -106,9 +106,10 @@ static func phu_song(caster: BattleUnit, ctx: BattleContext) -> void:
 ## Điều khoản phụ: làm chậm 30% mọi kẻ địch trong 3 giây, cả di chuyển lẫn tốc đánh.
 ## Nhiều Luật sư cùng dùng không cộng dồn (hiệu ứng cùng id chỉ làm mới).
 static func dieu_khoan_phu(caster: BattleUnit, ctx: BattleContext) -> void:
+	var slow := maxf(DIEU_KHOAN_PHU_SLOW - caster.ultimate_slow_bonus, 0.1)
 	for e: BattleUnit in ctx.enemies_of(caster):
-		e.add_effect(StatusEffect.stat_mod("dieu_khoan_phu_di_chuyen", "move_speed_scale", DIEU_KHOAN_PHU_SLOW, DIEU_KHOAN_PHU_DURATION))
-		e.add_effect(StatusEffect.stat_mod("dieu_khoan_phu_danh", "attack_speed_scale", DIEU_KHOAN_PHU_SLOW, DIEU_KHOAN_PHU_DURATION))
+		e.add_effect(StatusEffect.stat_mod("dieu_khoan_phu_di_chuyen", "move_speed_scale", slow, DIEU_KHOAN_PHU_DURATION))
+		e.add_effect(StatusEffect.stat_mod("dieu_khoan_phu_danh", "attack_speed_scale", slow, DIEU_KHOAN_PHU_DURATION))
 
 
 ## Công chứng: cho một đồng minh ngẫu nhiên (có thể là chính mình) một khiên chặn 1 đòn.

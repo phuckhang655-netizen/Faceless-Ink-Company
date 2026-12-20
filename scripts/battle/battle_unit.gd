@@ -18,6 +18,8 @@ var energy: float = 0.0
 var ink_value: int = 0
 ## Số sao (1 đến 3). Chỉ số đã được nhân hệ số sao lúc tạo quân.
 var star: int = 1
+## Phần làm chậm cộng thêm của chiêu Điều khoản phụ (hiệp lực Pháp chế), ví dụ 0.15 là chậm thêm 15 điểm phần trăm.
+var ultimate_slow_bonus: float = 0.0
 
 ## Vị trí trên mặt sàn: x là chiều ngang sân, y là chiều sâu cảnh (trục z của 3D).
 var position: Vector2 = Vector2.ZERO
