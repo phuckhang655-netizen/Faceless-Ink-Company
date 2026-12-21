@@ -23,6 +23,11 @@ var table: SynergyTable
 var shop: Shop = null
 var prep: PrepModel = null
 var battle_started: bool = false
+## Trận của phòng hiện tại: RoomFlow và giai đoạn (chuẩn bị, đang đánh, chờ tổng kết, báo cáo).
+enum Phase { PREP, BATTLE, SETTLE, REPORT }
+var room_flow: RoomFlow = null
+var phase: int = Phase.PREP
+var reward_message: String = ""
 var _pending_extra: Dictionary = {}   # dữ liệu phòng đọc từ file lưu, áp khi vào lại đúng phòng
 
 
@@ -136,9 +141,14 @@ func stage_name() -> String:
 func enter_room() -> void:
 	current_spec = plan.get_room(run.room_index())
 	battle_started = false
+	phase = Phase.PREP
+	reward_message = ""
 	shop = null
 	prep = null
+	_release_room_flow()
 	if current_spec.has_battle():
+		var handler: Object = RoomDirector.new(run, db, catalog, BattleConfig.from_dict(db.config), table).open(current_spec)
+		room_flow = handler as RoomFlow
 		shop = Shop.new(run, db, current_spec.index)
 		if int(_pending_extra.get("room", -1)) == current_spec.index:
 			SaveData.restore_room(shop, _pending_extra)
@@ -147,16 +157,121 @@ func enter_room() -> void:
 	_go(Screen.ROOM)
 
 
-## Bấm Bắt đầu trận ở màn chuẩn bị. Màn trận thật làm ở việc sau; hiện chuyển sang màn tạm.
-func begin_battle() -> void:
+## Bấm Bắt đầu trận ở màn chuẩn bị: lưu trạng thái chuẩn bị, dựng quân địch và vào trận.
+## Trả về false nếu không bắt đầu được (chưa có quân ra trận).
+func begin_battle() -> bool:
+	if room_flow == null or prep == null or not prep.can_start():
+		return false
+	if not room_flow.set_field(Formation.field_units(run)):
+		return false
+	session.checkpoint([], _room_extra())   # trước khi trận có thể thu thuế hay đổi gì; thoát giữa trận thì mở lại ở chuẩn bị
+	var enemies := EnemyGenerator.generate(rules, db, current_spec)
+	FormationGrid.auto_layout(enemies, BattleUnit.Side.ENEMY)
+	Formation.build_grid(run)
+	if not room_flow.start_battle(enemies, false):
+		return false
 	battle_started = true
+	phase = Phase.BATTLE
 	_go(Screen.ROOM)
+	return true
+
+
+## Trận vừa kết thúc (BattleView gọi): chờ người chơi quyết định dùng ống tiêm hay nhận kết quả.
+func on_battle_over() -> void:
+	phase = Phase.SETTLE
+	_go(Screen.ROOM)
+
+
+func can_use_syringe() -> bool:
+	return phase == Phase.SETTLE and room_flow.player_won() and run.syringes > 0 and not run.syringe_banned
+
+
+func use_syringe() -> bool:
+	if not can_use_syringe():
+		return false
+	var ok := Syringe.use(room_flow) == Syringe.Result.OK
+	if ok:
+		phase = Phase.REPORT
+		_go(Screen.ROOM)
+	return ok
+
+
+func settle_battle() -> void:
+	if phase != Phase.SETTLE:
+		return
+	room_flow.settle()
+	phase = Phase.REPORT
+	_go(Screen.ROOM)
+
+
+## Phần thưởng đang chờ chọn (chưa nhận, có thứ để nhận).
+func pending_reward() -> RoomRewards.Reward:
+	var r := room_flow.reward if room_flow != null else null
+	if r != null and r.kind != RoomRewards.Kind.NONE and not r.claimed:
+		return r
+	return null
+
+
+func claim_reward(choice_id: String = "") -> int:
+	var r := pending_reward()
+	if r == null:
+		return RoomRewards.Result.INVALID
+	var res := RoomRewards.claim(run, catalog, db, r, choice_id)
+	if res == RoomRewards.Result.NEEDS_SPACE:
+		reward_message = "Đội hình đã đầy. Hãy bán bớt một quân rồi chọn lại, hoặc bỏ qua phần thưởng."
+	else:
+		reward_message = ""
+	_go(Screen.ROOM)
+	return res
+
+
+func decline_reward() -> void:
+	var r := pending_reward()
+	if r != null:
+		RoomRewards.decline(r)
+	reward_message = ""
+	_go(Screen.ROOM)
+
+
+## Bán một quân để lấy chỗ nhận thưởng (quân cấp 3 hoặc bị thương theo luật cửa hàng).
+func sell_for_reward(unit: BattleUnit) -> bool:
+	if shop == null:
+		return false
+	var ok := shop.sell(unit) == Shop.Result.OK
+	if ok:
+		Formation.sync(run)
+		reward_message = ""
+	_go(Screen.ROOM)
+	return ok
+
+
+## Rời màn báo cáo sau khi nhận thưởng: sang phòng kế hoặc kết thúc ván.
+func continue_after_battle() -> void:
+	if phase != Phase.REPORT or pending_reward() != null:
+		return
+	var won := room_flow.player_won()
+	finish_room(won)
+
+
+func _room_extra() -> Dictionary:
+	var extra: Dictionary = {}
+	if shop != null and current_spec != null:
+		extra = SaveData.room_extra(shop)
+		extra["room"] = current_spec.index
+	return extra
+
+
+func _release_room_flow() -> void:
+	if room_flow != null:
+		room_flow.release()
+		room_flow = null
 
 
 ## Phòng hiện tại đã xong hẳn (sau tổng kết và nhận thưởng). `won`: thắng trận (phòng không đánh nhau tính là true).
 func finish_room(won: bool = true) -> void:
 	shop = null
 	prep = null
+	_release_room_flow()
 	var eo := session.complete_room(current_spec, won)
 	if eo != null:
 		ending = eo
@@ -176,12 +291,12 @@ func to_menu() -> void:
 
 ## Lưu ngay (khi thoát hoặc đưa app xuống nền). Chỉ lưu khi đang giữa ván.
 func checkpoint() -> void:
-	if run != null and screen != Screen.MENU and screen != Screen.ENDING:
-		var extra: Dictionary = {}
-		if screen == Screen.ROOM and shop != null and current_spec != null:
-			extra = SaveData.room_extra(shop)
-			extra["room"] = current_spec.index
-		session.checkpoint([], extra)
+	if run == null or screen == Screen.MENU or screen == Screen.ENDING:
+		return
+	# Từ khi vào trận, điểm lưu cuối cùng là lúc bấm Bắt đầu: tổng kết chưa xong thì không lưu thêm (tránh tính kết quả hai lần).
+	if screen == Screen.ROOM and phase != Phase.PREP:
+		return
+	session.checkpoint([], _room_extra() if screen == Screen.ROOM else {})
 
 
 func _go(s: int) -> void:

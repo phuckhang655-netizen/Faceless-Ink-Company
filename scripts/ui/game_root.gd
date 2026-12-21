@@ -10,6 +10,8 @@ var _in_settings := false
 
 
 func _ready() -> void:
+	if flow != null:   # đã được setup trước khi vào cây (test)
+		return
 	AbilityRegistry.clear()
 	AbilityLibrary.register_all()
 	settings = SettingsStore.load_settings()
@@ -22,13 +24,13 @@ func setup(p_flow: GameFlow) -> void:
 	flow = p_flow
 	if settings == null:
 		settings = SettingsStore.new()
-	set_anchors_preset(Control.PRESET_FULL_RECT)
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var bg := ColorRect.new()
 	bg.color = UiKit.COLOR_BG
-	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
+	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(bg)
 	var column := UiKit.vbox(0)
-	column.set_anchors_preset(Control.PRESET_FULL_RECT)
+	column.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(column)
 	_bar = UiKit.panel(Color(0.12, 0.12, 0.16))
 	column.add_child(_bar)
@@ -65,14 +67,26 @@ func _refresh() -> void:
 		GameFlow.Screen.PATH:
 			Screens.path(_content, flow)
 		GameFlow.Screen.ROOM:
-			if flow.prep != null and not flow.battle_started:
-				var prep_screen := PrepScreen.new()
-				_content.add_child(prep_screen)
-				prep_screen.setup(flow.prep, flow.begin_battle)
-			else:
-				Screens.room_stub(_content, flow)
+			_build_room()
 		GameFlow.Screen.ENDING:
 			Screens.ending(_content, flow, func(): flow.to_menu())
+
+
+func _build_room() -> void:
+	if flow.room_flow == null:
+		Screens.room_stub(_content, flow)
+		return
+	match flow.phase:
+		GameFlow.Phase.PREP:
+			var prep_screen := PrepScreen.new()
+			_content.add_child(prep_screen)
+			prep_screen.setup(flow.prep, func(): flow.begin_battle())
+		GameFlow.Phase.BATTLE:
+			var view := BattleView.new()
+			_content.add_child(view)
+			view.setup(flow.room_flow, flow.on_battle_over)
+		_:
+			BattleReport.build(_content, flow)
 
 
 ## Thanh trên: mực, máu, ải/phòng, hợp đồng. Ẩn ở menu và màn kết thúc.
@@ -84,12 +98,12 @@ func _build_bar() -> void:
 		return
 	var run := flow.run
 	var row := UiKit.hbox(40)
-	row.add_child(UiKit.label("Mực: %d" % run.ink, UiKit.FONT, UiKit.COLOR_ACCENT))
-	row.add_child(UiKit.label("Máu: %d/%d" % [run.hp, run.max_hp], UiKit.FONT, UiKit.COLOR_BAD if run.hp <= 30 else Color.WHITE))
-	row.add_child(UiKit.label("Ải %d, phòng %d" % [run.stage, run.room], UiKit.FONT))
+	row.add_child(UiKit.label("Mực: %d" % run.ink, UiKit.FONT, UiKit.COLOR_ACCENT, false))
+	row.add_child(UiKit.label("Máu: %d/%d" % [run.hp, run.max_hp], UiKit.FONT, UiKit.COLOR_BAD if run.hp <= 30 else Color.WHITE, false))
+	row.add_child(UiKit.label("Ải %d, phòng %d" % [run.stage, run.room], UiKit.FONT, Color.WHITE, false))
 	if run.contract_id != "":
-		row.add_child(UiKit.label("Hợp đồng: " + ContractManager.display_name(run.contract_id), UiKit.FONT_SMALL))
-	row.add_child(UiKit.label("Ống tiêm: %d" % run.syringes, UiKit.FONT_SMALL))
+		row.add_child(UiKit.label("Hợp đồng: " + ContractManager.display_name(run.contract_id), UiKit.FONT_SMALL, Color.WHITE, false))
+	row.add_child(UiKit.label("Ống tiêm: %d" % run.syringes, UiKit.FONT_SMALL, Color.WHITE, false))
 	_bar.add_child(row)
 
 

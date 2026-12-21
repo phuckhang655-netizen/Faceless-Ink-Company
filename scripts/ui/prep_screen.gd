@@ -10,7 +10,7 @@ var on_start: Callable = Callable()
 func setup(p_model: PrepModel, p_on_start: Callable) -> void:
 	model = p_model
 	on_start = p_on_start
-	set_anchors_preset(Control.PRESET_FULL_RECT)
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_build()
 
 
@@ -18,12 +18,13 @@ func _build() -> void:
 	UiKit.clear(self)
 	var run := model.run
 	var main := UiKit.hbox(20)
-	main.set_anchors_preset(Control.PRESET_FULL_RECT)
+	main.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(main)
 	# ---- Cột trái: lưới và hàng chờ ----
 	var left := UiKit.vbox(10)
 	main.add_child(left)
 	left.add_child(UiKit.label("Đội hình: %d/%d quân ra trận" % [model.field_units().size(), run.field_slots()], 24, UiKit.COLOR_ACCENT))
+	left.add_child(UiKit.label("← hàng sau          hàng trước (đối đầu kẻ địch) →", 18, Color(0.7, 0.7, 0.78), false))
 	var grid := GridContainer.new()
 	grid.columns = FormationGrid.ROWS
 	grid.add_theme_constant_override("h_separation", 8)
@@ -33,7 +34,7 @@ func _build() -> void:
 			var cell := Formation.cell_index(row, col)
 			var c := UnitCell.new()
 			var u: BattleUnit = run.layout[cell]
-			c.setup(u, u != null and u == model.selected, "Hàng %d" % (row + 1) if row == 0 or row == 3 else "")
+			c.setup(u, u != null and u == model.selected, "")
 			c.name = "Cell_%d" % cell
 			c.on_tap = func():
 				model.tap_cell(cell)
@@ -61,17 +62,17 @@ func _build() -> void:
 		bench.add_child(c)
 	left.add_child(bench)
 	# ---- Cột phải: cửa hàng, thông tin, hiệp lực ----
+	var outer := UiKit.vbox(10)
+	outer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	main.add_child(outer)
 	var scroll := ScrollContainer.new()
 	scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	main.add_child(scroll)
+	outer.add_child(scroll)
 	var right := UiKit.vbox(10)
 	right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.add_child(right)
-	right.add_child(UiKit.label("Cửa hàng", 24, UiKit.COLOR_ACCENT))
-	for slot in model.shop.offers.size():
-		right.add_child(_shop_row(slot))
 	if model.message != "":
 		right.add_child(UiKit.label(model.message, 20, UiKit.COLOR_ACCENT))
 	if model.selected != null:
@@ -100,6 +101,9 @@ func _build() -> void:
 		right.add_child(info)
 	else:
 		right.add_child(UiKit.label("Chạm một quân để xem thông tin. Kéo thả để đổi chỗ.", 18, Color(0.7, 0.7, 0.78)))
+	right.add_child(UiKit.label("Cửa hàng", 24, UiKit.COLOR_ACCENT))
+	for slot in model.shop.offers.size():
+		right.add_child(_shop_row(slot))
 	var syn := model.synergy_lines()
 	if not syn.is_empty():
 		right.add_child(UiKit.label("Hiệp lực", 22, UiKit.COLOR_ACCENT))
@@ -123,15 +127,15 @@ func _build() -> void:
 	)
 	actions.add_child(auto)
 	actions.add_child(start)
-	right.add_child(actions)
+	outer.add_child(actions)
 
 
 func _shop_row(slot: int) -> Control:
 	var id: String = str(model.shop.offers[slot])
-	var p := UiKit.panel()
+	var p := UiKit.panel(UiKit.COLOR_PANEL, 10)
 	var row := UiKit.hbox(10)
 	if id == "":
-		row.add_child(UiKit.label("(đã mua)", 20, Color(0.5, 0.5, 0.58)))
+		row.add_child(UiKit.label("(đã mua)", 20, Color(0.5, 0.5, 0.58), false))
 	else:
 		var d := model.db.get_unit(id)
 		var txt := UiKit.label("%s\n%s, %s" % [d.ten, d.phong_ban, d.vai_tro], 20)

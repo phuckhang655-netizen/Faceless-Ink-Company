@@ -9,6 +9,7 @@ func _init() -> void:
 	custom_minimum_size = Vector2(160, 80)
 	add_theme_font_size_override("font_size", 36)
 	focus_mode = Control.FOCUS_NONE
+	UiKit.style_button(self)
 
 
 func bind(clock: BattleClock) -> void:

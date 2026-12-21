@@ -6,7 +6,7 @@ extends RefCounted
 
 static func menu(root: Control, flow: GameFlow, settings: SettingsStore, on_settings: Callable) -> void:
 	var box := UiKit.vbox(18)
-	box.custom_minimum_size = Vector2(560, 0)
+	box.custom_minimum_size = Vector2(760, 0)
 	box.add_child(UiKit.label("Faceless Ink Company", UiKit.FONT_BIG, UiKit.COLOR_ACCENT))
 	box.add_child(UiKit.label("Cựu nhân viên quay lại đòi lương.", UiKit.FONT_SMALL))
 	var msg := UiKit.label("", UiKit.FONT_SMALL, UiKit.COLOR_BAD)
@@ -95,7 +95,7 @@ static func settings(root: Control, settings_store: SettingsStore, on_back: Call
 static func contract(root: Control, flow: GameFlow) -> void:
 	var run := flow.run
 	var box := UiKit.vbox(14)
-	box.set_anchors_preset(Control.PRESET_FULL_RECT)
+	box.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	box.add_child(UiKit.label("Ải %d: chọn một hợp đồng quỷ" % run.stage, UiKit.FONT_BIG, UiKit.COLOR_ACCENT))
 	var msg := UiKit.label("", UiKit.FONT_SMALL, UiKit.COLOR_BAD)
 	var kept_note := UiKit.label("", UiKit.FONT_SMALL)
@@ -171,7 +171,7 @@ static func _contract_info() -> Dictionary:
 static func path(root: Control, flow: GameFlow) -> void:
 	var run := flow.run
 	var box := UiKit.vbox(18)
-	box.set_anchors_preset(Control.PRESET_FULL_RECT)
+	box.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	box.add_child(UiKit.label("Ải %d: %s" % [run.stage, flow.stage_name()], UiKit.FONT_BIG, UiKit.COLOR_ACCENT))
 	var strip := UiKit.hbox(12)
 	strip.size_flags_vertical = Control.SIZE_EXPAND_FILL

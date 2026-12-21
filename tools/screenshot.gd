@@ -1,0 +1,42 @@
+extends Node
+## Chụp ảnh các màn hình chính để kiểm tra bố cục. Chạy:
+##   xvfb-run -a -s "-screen 0 1280x720x24" godot --rendering-driver opengl3 --path . res://tools/screenshot.tscn
+## Ảnh lưu ở /tmp/shots. Không dùng trong game.
+func _ready() -> void:
+	var store := SaveManager.new("user://shot.json", "user://shot_r.json")
+	store.clear_run()
+	var db := UnitDatabase.load_from_file()
+	var rules := RunRules.load_from_file()
+	var cat := MaskCatalog.load_from_file()
+	AbilityRegistry.clear()
+	AbilityLibrary.register_all()
+	var f := GameFlow.new(rules, db, cat, store)
+	var root := GameRoot.new()
+	root.setup(f)
+	add_child(root)
+	await _snap("menu")
+	f.new_game("3")
+	await _snap("contract")
+	f.sign_contract(f.contract_offers()[0])
+	await _snap("path")
+	f.enter_room()
+	f.run.ink = 600
+	f.prep.buy(0); f.prep.buy(1); f.prep.buy(2); f.prep.buy(3)
+	f.prep.select(f.prep.field_units()[0])
+	f.screen_changed.emit(f.screen)
+	await _snap("prep")
+	f.begin_battle()
+	for i in 80:
+		await get_tree().process_frame
+	await _snap("battle")
+	var v: BattleView = root.find_children("*", "BattleView", true, false)[0]
+	v.skip_to_end()
+	await _snap("settle")
+	f.settle_battle()
+	await _snap("report")
+	get_tree().quit()
+
+func _snap(name: String) -> void:
+	for i in 6:
+		await get_tree().process_frame
+	get_viewport().get_texture().get_image().save_png("/tmp/shots/%s.png" % name)
