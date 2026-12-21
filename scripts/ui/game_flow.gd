@@ -28,6 +28,9 @@ enum Phase { PREP, BATTLE, SETTLE, REPORT }
 var room_flow: RoomFlow = null
 var phase: int = Phase.PREP
 var reward_message: String = ""
+## Phòng đặc biệt đang mở (WaterMachine, RestRoom hoặc EventRoom); null nếu không phải. Chợ đen chưa có màn riêng.
+var special: Object = null
+var special_message: String = ""
 var _pending_extra: Dictionary = {}   # dữ liệu phòng đọc từ file lưu, áp khi vào lại đúng phòng
 
 
@@ -146,6 +149,10 @@ func enter_room() -> void:
 	shop = null
 	prep = null
 	_release_room_flow()
+	special = null
+	special_message = ""
+	if not current_spec.has_battle():
+		_open_special()
 	if current_spec.has_battle():
 		var handler: Object = RoomDirector.new(run, db, catalog, BattleConfig.from_dict(db.config), table).open(current_spec)
 		room_flow = handler as RoomFlow
@@ -155,6 +162,50 @@ func enter_room() -> void:
 		prep = PrepModel.new(run, db, shop, table)
 	_pending_extra = {}
 	_go(Screen.ROOM)
+
+
+func _open_special() -> void:
+	var t := current_spec.type
+	var here := int(_pending_extra.get("room", -1)) == current_spec.index
+	if t == RoomSpec.Type.EVENT:
+		var forced := str(_pending_extra.get("event_id", "")) if here else ""
+		special = EventRoom.new(run, catalog, current_spec.index, forced)
+	elif t == RoomSpec.Type.WATER_MACHINE:
+		special = WaterMachine.new(run, current_spec.index)
+	elif t == RoomSpec.Type.REST:
+		special = RestRoom.new(run, current_spec.index)
+	if special != null and here:
+		SaveData.restore_room(special, _pending_extra)
+
+
+## Máy nước: mua `amount` máu. Trả về thông báo cho giao diện.
+func water_buy(amount: int) -> void:
+	var w := special as WaterMachine
+	var cost := amount * w.price
+	special_message = "Đã mua %d máu (-%d mực)." % [amount, cost] if w.buy(amount) == WaterMachine.Result.OK else "Không mua được."
+	_go(Screen.ROOM)
+
+
+## Phòng nghỉ: bán `amount` máu lấy mực.
+func rest_sell(amount: int) -> void:
+	var r := special as RestRoom
+	special_message = "Đã bán %d máu (+%d mực)." % [amount, amount * r.rate] if r.sell(amount) == RestRoom.Result.OK else "Không bán được."
+	_go(Screen.ROOM)
+
+
+## Sự kiện: chọn một lựa chọn (quân `unit` nếu lựa chọn cần quân).
+func event_choose(choice_id: String, unit: BattleUnit = null) -> bool:
+	var e := special as EventRoom
+	var ok := e.choose(choice_id, unit) == EventRoom.Result.OK
+	if ok:
+		Formation.sync(run)
+	_go(Screen.ROOM)
+	return ok
+
+
+## Rời phòng đặc biệt (sau khi dùng hoặc bỏ qua).
+func leave_special() -> void:
+	finish_room(true)
 
 
 ## Bấm Bắt đầu trận ở màn chuẩn bị: lưu trạng thái chuẩn bị, dựng quân địch và vào trận.
@@ -255,8 +306,9 @@ func continue_after_battle() -> void:
 
 func _room_extra() -> Dictionary:
 	var extra: Dictionary = {}
-	if shop != null and current_spec != null:
-		extra = SaveData.room_extra(shop)
+	var handler: Object = shop if shop != null else special
+	if handler != null and current_spec != null:
+		extra = SaveData.room_extra(handler)
 		extra["room"] = current_spec.index
 	return extra
 
@@ -269,6 +321,7 @@ func _release_room_flow() -> void:
 
 ## Phòng hiện tại đã xong hẳn (sau tổng kết và nhận thưởng). `won`: thắng trận (phòng không đánh nhau tính là true).
 func finish_room(won: bool = true) -> void:
+	special = null
 	shop = null
 	prep = null
 	_release_room_flow()

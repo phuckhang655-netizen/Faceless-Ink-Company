@@ -73,6 +73,9 @@ func _refresh() -> void:
 
 
 func _build_room() -> void:
+	if flow.special != null:
+		SpecialScreens.build(_content, flow)
+		return
 	if flow.room_flow == null:
 		Screens.room_stub(_content, flow)
 		return

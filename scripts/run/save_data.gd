@@ -168,6 +168,8 @@ static func room_extra(handler: Object) -> Dictionary:
 		return {"kind": "water", "bought": handler.bought}
 	if handler is RestRoom:
 		return {"kind": "rest", "sold": handler.sold}
+	if handler is EventRoom:
+		return {"kind": "event", "event_id": handler.event_id, "done": handler.done}
 	return {}
 
 
@@ -185,6 +187,9 @@ static func restore_room(handler: Object, extra: Dictionary) -> void:
 		"rest":
 			if handler is RestRoom:
 				handler.sold = int(extra.get("sold", 0))
+		"event":
+			if handler is EventRoom:
+				handler.done = bool(extra.get("done", false))
 
 
 ## Số thực lưu dưới dạng 8 byte (base64) để đọc lại đúng từng bit; JSON chữ làm tròn và trận đấu nhạy với sai số nhỏ.
