@@ -33,10 +33,13 @@ func _init() -> void:
 	var sp: Dictionary = {}
 	var sv: Dictionary = {}
 	var battles := 0
+	var final_inks: Array = []
 	for i in n:
 		var o: RunBot.Outcome = RunBot.play(rules, db, config, table, p_seed * 100003 + i, skill)
 		if o.ending >= 0:
 			endings[o.ending] += 1
+		if o.ending >= 0 and o.ending <= 3:
+			final_inks.append(o.final_ink)
 		if o.completed:
 			cleared += 1
 			hp_sum += o.final_hp
@@ -64,6 +67,9 @@ func _init() -> void:
 		print("  %s: thắng %.0f%% (%d trận, vốn mực ra trận TB %d)" % [k2, 100.0 * sw[k2] / sp[k2], sp[k2], sv[k2] / sp[k2]])
 	for e in 5:
 		print("Kết thúc %s: %.1f%%" % [Endings.title(e), 100.0 * endings[e] / n])
+	if not final_inks.is_empty():
+		final_inks.sort()
+		print("Mực lúc kết thúc ván (%d ván tới boss cuối): trung vị %d, p75 %d, p90 %d, lớn nhất %d" % [final_inks.size(), final_inks[final_inks.size() / 2], final_inks[final_inks.size() * 3 / 4], final_inks[final_inks.size() * 9 / 10], final_inks[-1]])
 	print("Hòa: %.1f%% số trận" % [100.0 * timeouts / maxf(battles, 1)])
 	AbilityRegistry.clear()
 	quit(0)

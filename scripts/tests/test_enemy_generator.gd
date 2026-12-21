@@ -58,7 +58,7 @@ func _test_counts() -> void:
 
 func _test_power() -> void:
 	var plan := RunPlan.generate(_rules, 4)
-	var power := [0.9, 1.1, 1.25, 1.3, 1.5]
+	var power := [0.9, 1.1, 1.25, 1.3, 1.3]
 	for st in range(1, 6):
 		var enemies := EnemyGenerator.generate(_rules, _db, plan.get_room_at(st, 1))
 		for u: BattleUnit in enemies:
@@ -96,7 +96,7 @@ func _test_tiers() -> void:
 		for u: BattleUnit in e:
 			if u.data.cap == 3:
 				found = true
-				_check(absf(u.max_hp - u.data.mau * 1.5) < 0.01, "quân cấp 3 ở ải 5 nhân máu ×1.5")
+				_check(absf(u.max_hp - u.data.mau * 1.3) < 0.01, "quân cấp 3 ở ải 5 nhân máu ×1.3")
 				_check(u.ink_value == u.data.gia, "quân cấp 3 có vốn bằng giá gốc")
 		_release(e)
 	_check(found, "ải 5 có quân cấp 3")

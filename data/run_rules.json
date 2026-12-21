@@ -1,8 +1,8 @@
 {
-  "_ghi_chu": "Luật chạy một ván: tiền, máu, bảng theo ải. Số liệu lấy từ GDD; khoản nợ lương 4000 là con số tạm.",
+  "_ghi_chu": "Luật chạy một ván: tiền, máu, bảng theo ải. Số liệu lấy từ GDD; khoản nợ lương 2000 chỉnh qua bot ở việc 4.4, vẫn cần thử với người chơi thật.",
   "start_ink": 150,
   "max_hp": 100,
-  "wage_debt": 4000,
+  "wage_debt": 2000,
   "bench_size": 5,
   "shop_offer_size": 5,
   "field_slots_max": 8,
@@ -115,7 +115,7 @@
       "lose_hp_base": 18,
       "ink_loss_chance": 0.6,
       "ink_loss_max": 0.3,
-      "enemy_power": 1.5,
+      "enemy_power": 1.3,
       "enemy_tier_weights": {
         "1": 5,
         "2": 55,
