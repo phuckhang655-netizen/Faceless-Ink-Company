@@ -12,7 +12,7 @@ config_version=5
 
 config/name="Faceless Ink Company"
 config/description="Auto Battler roguelike: cựu nhân viên đòi lương công ty."
-run/main_scene="res://scenes/test_stage.tscn"
+run/main_scene="res://scenes/main.tscn"
 config/icon="res://icon.svg"
 config/features=PackedStringArray("4.3", "GL Compatibility")
 

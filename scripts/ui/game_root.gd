@@ -1,0 +1,95 @@
+class_name GameRoot
+extends Control
+## Cảnh gốc của game: giữ GameFlow, dựng thanh trên và màn hiện tại, tự lưu khi thoát hoặc xuống nền.
+
+var flow: GameFlow
+var settings: SettingsStore
+var _bar: PanelContainer
+var _content: Control
+var _in_settings := false
+
+
+func _ready() -> void:
+	AbilityRegistry.clear()
+	AbilityLibrary.register_all()
+	settings = SettingsStore.load_settings()
+	settings.apply()
+	setup(GameFlow.new(RunRules.load_from_file(), UnitDatabase.load_from_file(), MaskCatalog.load_from_file(), SaveManager.new()))
+
+
+## Tách khỏi _ready để test truyền GameFlow riêng (file lưu thử).
+func setup(p_flow: GameFlow) -> void:
+	flow = p_flow
+	if settings == null:
+		settings = SettingsStore.new()
+	set_anchors_preset(Control.PRESET_FULL_RECT)
+	var bg := ColorRect.new()
+	bg.color = UiKit.COLOR_BG
+	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
+	add_child(bg)
+	var column := UiKit.vbox(0)
+	column.set_anchors_preset(Control.PRESET_FULL_RECT)
+	add_child(column)
+	_bar = UiKit.panel(Color(0.12, 0.12, 0.16))
+	column.add_child(_bar)
+	var margin := MarginContainer.new()
+	margin.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	for side in ["left", "right", "top", "bottom"]:
+		margin.add_theme_constant_override("margin_" + side, 24)
+	column.add_child(margin)
+	_content = Control.new()
+	_content.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_content.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	margin.add_child(_content)
+	flow.screen_changed.connect(func(_s: int): _refresh())
+	_refresh()
+
+
+func _refresh() -> void:
+	UiKit.clear(_content)
+	_build_bar()
+	if _in_settings:
+		Screens.settings(_content, settings, func():
+			_in_settings = false
+			_refresh()
+		)
+		return
+	match flow.screen:
+		GameFlow.Screen.MENU:
+			Screens.menu(_content, flow, settings, func():
+				_in_settings = true
+				_refresh()
+			)
+		GameFlow.Screen.CONTRACT:
+			Screens.contract(_content, flow)
+		GameFlow.Screen.PATH:
+			Screens.path(_content, flow)
+		GameFlow.Screen.ROOM:
+			Screens.room_stub(_content, flow)
+		GameFlow.Screen.ENDING:
+			Screens.ending(_content, flow, func(): flow.to_menu())
+
+
+## Thanh trên: mực, máu, ải/phòng, hợp đồng. Ẩn ở menu và màn kết thúc.
+func _build_bar() -> void:
+	UiKit.clear(_bar)
+	var show := flow.run != null and flow.screen != GameFlow.Screen.MENU and flow.screen != GameFlow.Screen.ENDING and not _in_settings
+	_bar.visible = show
+	if not show:
+		return
+	var run := flow.run
+	var row := UiKit.hbox(40)
+	row.add_child(UiKit.label("Mực: %d" % run.ink, UiKit.FONT, UiKit.COLOR_ACCENT))
+	row.add_child(UiKit.label("Máu: %d/%d" % [run.hp, run.max_hp], UiKit.FONT, UiKit.COLOR_BAD if run.hp <= 30 else Color.WHITE))
+	row.add_child(UiKit.label("Ải %d, phòng %d" % [run.stage, run.room], UiKit.FONT))
+	if run.contract_id != "":
+		row.add_child(UiKit.label("Hợp đồng: " + ContractManager.display_name(run.contract_id), UiKit.FONT_SMALL))
+	row.add_child(UiKit.label("Ống tiêm: %d" % run.syringes, UiKit.FONT_SMALL))
+	_bar.add_child(row)
+
+
+func _notification(what: int) -> void:
+	if flow == null:
+		return
+	if what == NOTIFICATION_APPLICATION_PAUSED or what == NOTIFICATION_WM_GO_BACK_REQUEST or what == NOTIFICATION_WM_CLOSE_REQUEST:
+		flow.checkpoint()
