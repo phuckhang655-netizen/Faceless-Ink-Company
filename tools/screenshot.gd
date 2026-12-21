@@ -34,6 +34,19 @@ func _ready() -> void:
 	await _snap("settle")
 	f.settle_battle()
 	await _snap("report")
+	# phòng đặc biệt và xưởng
+	for t in [["water", RoomSpec.Type.WATER_MACHINE], ["rest", RoomSpec.Type.REST], ["event", RoomSpec.Type.EVENT], ["market", RoomSpec.Type.SPECIAL_SHOP]]:
+		f.run.room = 4
+		f.plan.get_room(f.run.room_index()).type = t[1]
+		f.run.hp = 60
+		f.run.ink = 800
+		f.enter_room()
+		await _snap(t[0])
+	MaskWorkshop.take_blueprint(f.run, cat, cat.ids()[0])
+	MaskWorkshop.take_blueprint(f.run, cat, cat.ids()[1])
+	MaskWorkshop.craft(f.run, cat.ids()[0])
+	root.open_workshop()
+	await _snap("workshop")
 	get_tree().quit()
 
 func _snap(name: String) -> void:

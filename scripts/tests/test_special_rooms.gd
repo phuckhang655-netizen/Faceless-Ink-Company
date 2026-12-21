@@ -19,6 +19,8 @@ func _init() -> void:
 	_test_rest()
 	_test_event()
 	_test_event_resume()
+	_test_market()
+	_test_workshop()
 	for r in _roots:
 		r.queue_free()
 	AbilityRegistry.clear()
@@ -122,3 +124,68 @@ func _test_event_resume() -> void:
 	g.enter_room()
 	_expect(g.special is EventRoom and (g.special as EventRoom).event_id == id, "vào lại: cùng sự kiện")
 	store.clear_run()
+
+
+func _test_market() -> void:
+	var s := _setup("m", RoomSpec.Type.SPECIAL_SHOP)
+	var f: GameFlow = s[0]
+	var root: GameRoot = s[1]
+	f.run.ink = 2000
+	f.enter_room()
+	_expect(f.special is BlackMarket, "vào Chợ đen")
+	var m: BlackMarket = f.special
+	_expect(m.slots.size() == 5 and root.find_child("Buy_0", true, false) != null, "5 ô hàng")
+	var ink0 := f.run.ink
+	var price0 := m.price(0)
+	_expect(_press(root, "Buy_0"), "bấm mua ô 0")
+	_expect(f.run.ink == ink0 - price0 and f.run.roster.size() == 1, "mua quân: trừ mực, thêm quân")
+	_expect(f.run.layout.has(f.run.roster[0]) or f.prep == null, "quân lên lưới")
+	_expect(not _press(root, "Buy_0"), "ô đã mua thì nút khóa")
+	_expect(_press(root, "Buy_4"), "mua ống tiêm")
+	_expect(f.run.syringes == 1, "có ống tiêm")
+	# lưu và vào lại: ô đã mua vẫn hết hàng
+	f.checkpoint()
+	var g := GameFlow.new(_rules, _db, _cat, f.store)
+	_expect(g.continue_game(), "tiếp tục ván")
+	g.plan.get_room(g.run.room_index()).type = RoomSpec.Type.SPECIAL_SHOP
+	g.enter_room()
+	_expect(bool((g.special as BlackMarket).slots[0]["sold"]) and bool((g.special as BlackMarket).slots[4]["sold"]), "vào lại: ô đã mua vẫn hết hàng")
+	f.run.ink = 0
+	f.enter_room()
+	f.run.ink = 0
+	_press(root, "Buy_1")
+	_expect(f.special_message == "Không đủ mực.", "thiếu mực báo lỗi")
+	_press(root, "LeaveRoom")
+	_expect(f.run.room == 3, "rời chợ đen")
+	f.store.clear_run()
+
+
+func _test_workshop() -> void:
+	var s := _setup("ws", RoomSpec.Type.REST)
+	var f: GameFlow = s[0]
+	var root: GameRoot = s[1]
+	f.run.ink = 1000
+	f.enter_room()
+	_expect(root.find_child("OpenWorkshop", true, false) != null, "phòng nghỉ có nút Xưởng mặt nạ")
+	var id: String = _cat.ids()[0]
+	MaskWorkshop.take_blueprint(f.run, _cat, id)
+	f.run.add_unit(BattleUnit.new(_db.get_unit("ke_toan_vien"), BattleUnit.Side.PLAYER))
+	_expect(_press(root, "OpenWorkshop"), "mở xưởng")
+	_expect(root.find_child("Craft_" + id, true, false) != null and root.find_child("CloseWorkshop", true, false) != null, "xưởng hiện bản vẽ")
+	var ink0 := f.run.ink
+	_press(root, "Craft_" + id)
+	_expect(f.run.mask_inventory.size() == 1 and f.run.ink == ink0 - MaskWorkshop.craft_cost(f.run), "chế được mặt nạ, trừ mực")
+	_expect(root.find_child("Attach_0", true, false) == null, "chưa chọn mặt nạ thì chưa có nút Gắn")
+	_press(root, "SelectMask_0")
+	_expect(_press(root, "Attach_0"), "chọn rồi gắn")
+	_expect(f.run.roster[0].mask != null and f.run.mask_inventory.is_empty(), "mặt nạ lên quân")
+	var ink1 := f.run.ink
+	_press(root, "Detach_0")
+	_expect(f.run.roster[0].mask == null and f.run.mask_inventory.size() == 1 and f.run.ink == ink1 - int(_rules.masks["swap_cost"]), "gỡ về kho tốn mực")
+	_press(root, "DiscardMask_0")
+	_expect(f.run.mask_inventory.is_empty(), "bỏ mặt nạ")
+	_press(root, "CloseWorkshop")
+	_expect(root.find_child("LeaveRoom", true, false) != null and root.find_child("CloseWorkshop", true, false) == null, "đóng xưởng về phòng")
+	f.leave_special()
+	_expect(root.find_child("OpenWorkshop", true, false) != null, "màn đường đi cũng có nút xưởng")
+	f.store.clear_run()

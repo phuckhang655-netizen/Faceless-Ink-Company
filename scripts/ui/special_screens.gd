@@ -27,6 +27,8 @@ static func build(root: Control, flow: GameFlow) -> void:
 		_rest(root, flow)
 	elif flow.special is EventRoom:
 		_event(root, flow)
+	elif flow.special is BlackMarket:
+		_market(root, flow)
 
 
 static func _frame(root: Control, title: String) -> VBoxContainer:
@@ -200,3 +202,39 @@ static func _pick_unit(root: Control, flow: GameFlow, choice_id: String) -> void
 	back.name = "PickBack"
 	back.pressed.connect(func(): flow.event_choose("__none__"))
 	box.add_child(back)
+
+
+static func _market(root: Control, flow: GameFlow) -> void:
+	var m: BlackMarket = flow.special
+	var box := _frame(root, "Chợ đen")
+	box.add_child(UiKit.label("Hàng mỗi ô chỉ mua một lần, không làm mới. Quân giảm %d%% giá." % roundi(float(flow.run.rules.black_market["unit_discount"]) * 100.0), UiKit.FONT_SMALL, Color(0.7, 0.7, 0.78)))
+	for i in m.slots.size():
+		var s: Dictionary = m.slots[i]
+		var name := ""
+		var info := ""
+		match int(s["kind"]):
+			BlackMarket.SlotKind.UNIT:
+				var u := flow.db.get_unit(str(s["id"]))
+				name = "Quân: %s" % u.ten
+			BlackMarket.SlotKind.BLUEPRINT:
+				name = "Bản vẽ: %s" % (flow.catalog.display_name(str(s["id"])) if str(s["id"]) != "" else "(hết bản vẽ mới)")
+				if str(s["id"]) != "":
+					info = str(flow.catalog.masks[s["id"]].get("mo_ta", ""))
+			BlackMarket.SlotKind.SYRINGE:
+				name = "Ống tiêm"
+				info = "Hồi máu từ quân địch đã chết, đổi lại bị nhiễm độc."
+		var p := UiKit.panel(UiKit.COLOR_PANEL, 14)
+		var row := UiKit.hbox(14)
+		var text := UiKit.label(name + ("\n" + info if info != "" else ""), UiKit.FONT_SMALL)
+		text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		row.add_child(text)
+		var b := UiKit.button("Hết hàng" if s["sold"] else "Mua (%d mực)" % m.price(i), Vector2(320, 64))
+		b.name = "Buy_%d" % i
+		b.disabled = bool(s["sold"])
+		b.pressed.connect(func(): flow.market_buy(i))
+		row.add_child(b)
+		p.add_child(row)
+		box.add_child(p)
+	if flow.special_message != "":
+		box.add_child(UiKit.label(flow.special_message, UiKit.FONT, UiKit.COLOR_ACCENT))
+	_leave_button(box, flow)

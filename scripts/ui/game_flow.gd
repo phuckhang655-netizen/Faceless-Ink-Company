@@ -174,6 +174,8 @@ func _open_special() -> void:
 		special = WaterMachine.new(run, current_spec.index)
 	elif t == RoomSpec.Type.REST:
 		special = RestRoom.new(run, current_spec.index)
+	elif t == RoomSpec.Type.SPECIAL_SHOP:
+		special = BlackMarket.new(run, db, catalog, current_spec.index)
 	if special != null and here:
 		SaveData.restore_room(special, _pending_extra)
 
@@ -190,6 +192,25 @@ func water_buy(amount: int) -> void:
 func rest_sell(amount: int) -> void:
 	var r := special as RestRoom
 	special_message = "Đã bán %d máu (+%d mực)." % [amount, amount * r.rate] if r.sell(amount) == RestRoom.Result.OK else "Không bán được."
+	_go(Screen.ROOM)
+
+
+## Chợ đen: mua ô `slot`.
+func market_buy(slot: int) -> void:
+	var m := special as BlackMarket
+	var r := m.buy(slot)
+	match r:
+		BlackMarket.Result.OK:
+			Formation.sync(run)
+			special_message = "Đã mua."
+		BlackMarket.Result.NOT_ENOUGH_INK:
+			special_message = "Không đủ mực."
+		BlackMarket.Result.ROSTER_FULL:
+			special_message = "Đội đã đầy, hãy bán bớt quân."
+		BlackMarket.Result.UNAVAILABLE:
+			special_message = "Bạn đang giữ tối đa ống tiêm."
+		_:
+			special_message = "Ô này hết hàng."
 	_go(Screen.ROOM)
 
 

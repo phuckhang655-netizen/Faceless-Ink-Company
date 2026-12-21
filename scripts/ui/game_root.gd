@@ -7,6 +7,7 @@ var settings: SettingsStore
 var _bar: PanelContainer
 var _content: Control
 var _in_settings := false
+var _in_workshop := false
 
 
 func _ready() -> void:
@@ -56,6 +57,9 @@ func _refresh() -> void:
 			_refresh()
 		)
 		return
+	if _in_workshop:
+		WorkshopScreen.build(_content, flow.run, flow.catalog, flow.db, close_workshop)
+		return
 	match flow.screen:
 		GameFlow.Screen.MENU:
 			Screens.menu(_content, flow, settings, func():
@@ -92,21 +96,52 @@ func _build_room() -> void:
 			BattleReport.build(_content, flow)
 
 
+## Xưởng mặt nạ mở được ở màn đường đi và ở phòng chưa vào trận (chuẩn bị hoặc phòng đặc biệt).
+func can_open_workshop() -> bool:
+	if flow.run == null or _in_settings:
+		return false
+	if flow.screen == GameFlow.Screen.PATH:
+		return true
+	return flow.screen == GameFlow.Screen.ROOM and (flow.special != null or flow.phase == GameFlow.Phase.PREP)
+
+
+func open_workshop() -> void:
+	if can_open_workshop():
+		_in_workshop = true
+		_refresh()
+
+
+func close_workshop() -> void:
+	_in_workshop = false
+	flow.checkpoint()
+	_refresh()
+
+
 ## Thanh trên: mực, máu, ải/phòng, hợp đồng. Ẩn ở menu và màn kết thúc.
 func _build_bar() -> void:
 	UiKit.clear(_bar)
+	if flow.screen == GameFlow.Screen.MENU or flow.screen == GameFlow.Screen.ENDING:
+		_in_workshop = false
 	var show := flow.run != null and flow.screen != GameFlow.Screen.MENU and flow.screen != GameFlow.Screen.ENDING and not _in_settings
 	_bar.visible = show
 	if not show:
 		return
 	var run := flow.run
-	var row := UiKit.hbox(40)
+	var row := UiKit.hbox(24)
 	row.add_child(UiKit.label("Mực: %d" % run.ink, UiKit.FONT, UiKit.COLOR_ACCENT, false))
 	row.add_child(UiKit.label("Máu: %d/%d" % [run.hp, run.max_hp], UiKit.FONT, UiKit.COLOR_BAD if run.hp <= 30 else Color.WHITE, false))
 	row.add_child(UiKit.label("Ải %d, phòng %d" % [run.stage, run.room], UiKit.FONT, Color.WHITE, false))
 	if run.contract_id != "":
-		row.add_child(UiKit.label("Hợp đồng: " + ContractManager.display_name(run.contract_id), UiKit.FONT_SMALL, Color.WHITE, false))
+		row.add_child(UiKit.label(ContractManager.display_name(run.contract_id), UiKit.FONT_SMALL, Color.WHITE, false))
 	row.add_child(UiKit.label("Ống tiêm: %d" % run.syringes, UiKit.FONT_SMALL, Color.WHITE, false))
+	if can_open_workshop() and not _in_workshop:
+		var spacer := Control.new()
+		spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		row.add_child(spacer)
+		var wb := UiKit.button("Xưởng", Vector2(140, 52))
+		wb.name = "OpenWorkshop"
+		wb.pressed.connect(open_workshop)
+		row.add_child(wb)
 	_bar.add_child(row)
 
 
