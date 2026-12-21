@@ -14,7 +14,7 @@ func _init() -> void:
 	var field: Array = [run.roster[0], run.roster[2]]
 	var extra := {"shop_offers": ["a", "", "b"], "water_bought": 3}
 	var d := SaveData.to_dict(run, field, extra)
-	var text := JSON.stringify(d)   # đi qua JSON như khi ghi file thật
+	var text := JSON.stringify(d, "", false)   # đi qua JSON như khi ghi file thật
 	var f: Array = []
 	var ex: Dictionary = {}
 	var back := SaveData.from_dict(JSON.parse_string(text), rules, db, f, ex)
@@ -37,7 +37,7 @@ func _make_run(rules: RunRules, db: UnitDatabase) -> RunState:
 	run.room = 4
 	run.syringes = 2
 	run.syringes_gained_this_stage = 1
-	run.blueprint_wear = {"nu_cuoi": 20, "gian_du": 45}
+	run.blueprint_wear = {"nu_cuoi": 20, "gian_du": 45, "bong_toi": 0}  # cố ý không theo thứ tự chữ cái
 	run.blueprints_collected = ["nu_cuoi", "gian_du", "trang"]
 	run.mask_inventory = [Mask.new("trang", Mask.Quality.RARE)]
 	run.masks_crafted = 4
@@ -74,7 +74,7 @@ func _compare(a: RunState, b: RunState, f: Array, ex: Dictionary) -> void:
 			"syringe_banned", "completed"]:
 		_expect(a.get(k) == b.get(k), "trường %s giữ nguyên" % k)
 	_expect(is_equal_approx(a.next_battle_enemy_hp, b.next_battle_enemy_hp), "next_battle_enemy_hp")
-	_expect(a.blueprint_wear == b.blueprint_wear, "độ mòn bản vẽ")
+	_expect(a.blueprint_wear == b.blueprint_wear and a.blueprint_wear.keys() == b.blueprint_wear.keys(), "độ mòn bản vẽ (giữ cả thứ tự khóa)")
 	_expect(a.blueprints_collected == b.blueprints_collected, "bản vẽ đã nhặt")
 	_expect(a.signed_contracts == b.signed_contracts and a.seen_events == b.seen_events and a.tier3_received == b.tier3_received, "danh sách đã nhận")
 	_expect(b.mask_inventory.size() == 1 and b.mask_inventory[0].id == "trang" and b.mask_inventory[0].quality == Mask.Quality.RARE, "kho mặt nạ")

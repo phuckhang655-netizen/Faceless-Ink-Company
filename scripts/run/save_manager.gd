@@ -65,7 +65,7 @@ func _write(path: String, data: Dictionary) -> bool:
 	var f := FileAccess.open(tmp, FileAccess.WRITE)
 	if f == null:
 		return false
-	f.store_string(JSON.stringify(data))
+	f.store_string(JSON.stringify(data, "", false))  # không sắp xếp khóa: thứ tự Dictionary ảnh hưởng quyết định của game
 	f.close()
 	var g := ProjectSettings.globalize_path(path)
 	if FileAccess.file_exists(path):

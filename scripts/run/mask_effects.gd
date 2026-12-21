@@ -41,7 +41,7 @@ func on_start(runner: BattleRunner) -> void:
 			_wearers.append(u)
 	for u: BattleUnit in _wearers:
 		_undo.append({"unit": u, "max_hp": u.max_hp, "attack": u.attack, "attack_speed": u.attack_speed, "armor": u.armor,
-			"dmg_taken": u.damage_taken_scale, "dodge": u.dodge_chance, "reflect": u.reflect_ratio, "energy": u.energy_gain_scale})
+			"dmg_taken": u.damage_taken_scale, "dodge": u.dodge_chance, "reflect": u.reflect_ratio, "energy": u.energy_gain_scale, "ass": u.attack_speed_scale})
 	for u: BattleUnit in _wearers:
 		_apply_static(u, runner)
 	# Quan chức: tính sau khi mọi quân đã được ghi nhận vị trí xuất phát.
@@ -84,7 +84,7 @@ func _apply_official(u: BattleUnit, runner: BattleRunner) -> void:
 			# ghi lại để hoàn tác nếu ally chưa có trong _undo (không đeo mặt nạ)
 			if not _has_undo(ally):
 				_undo.append({"unit": ally, "max_hp": ally.max_hp, "attack": ally.attack, "attack_speed": ally.attack_speed, "armor": ally.armor,
-					"dmg_taken": ally.damage_taken_scale, "dodge": ally.dodge_chance, "reflect": ally.reflect_ratio, "energy": ally.energy_gain_scale})
+					"dmg_taken": ally.damage_taken_scale, "dodge": ally.dodge_chance, "reflect": ally.reflect_ratio, "energy": ally.energy_gain_scale, "ass": ally.attack_speed_scale})
 			ally.armor = minf(ally.armor + 0.10 * p, 0.9)
 
 
@@ -174,6 +174,7 @@ func revert() -> void:
 		u.dodge_chance = rec["dodge"]
 		u.reflect_ratio = rec["reflect"]
 		u.energy_gain_scale = rec["energy"]
+		u.attack_speed_scale = rec["ass"]  # khôi phục đúng từng bit, tránh sai số cộng dồn của phép chia
 		u.sleeping = false
 	_undo.clear()
 	_wearers.clear()

@@ -26,7 +26,7 @@ static func to_dict(run: RunState, field: Array = [], extra: Dictionary = {}) ->
 		d[k] = str(run.get(k))
 	for k in _ARRAY_FIELDS:
 		d[k] = (run.get(k) as Array).duplicate()
-	d["next_battle_enemy_hp"] = run.next_battle_enemy_hp
+	d["next_battle_enemy_hp"] = _enc(run.next_battle_enemy_hp)
 	d["blueprint_wear"] = run.blueprint_wear.duplicate()
 	var masks: Array = []
 	for m: Mask in run.mask_inventory:
@@ -62,7 +62,7 @@ static func from_dict(d: Variant, rules: RunRules, db: UnitDatabase, out_field: 
 		run.set(k, str(d.get(k, "")))
 	for k in _ARRAY_FIELDS:
 		run.set(k, _plain_array(d.get(k, [])))
-	run.next_battle_enemy_hp = float(d.get("next_battle_enemy_hp", 0.0))
+	run.next_battle_enemy_hp = _dec(d.get("next_battle_enemy_hp", 0.0))
 	run.blueprint_wear = {}
 	var bw: Variant = d.get("blueprint_wear", {})
 	if typeof(bw) == TYPE_DICTIONARY:
@@ -117,8 +117,8 @@ static func _mask_from_dict(d: Variant) -> Mask:
 static func _unit_to_dict(u: BattleUnit) -> Dictionary:
 	var d: Dictionary = {
 		"id": u.data.id, "star": u.star, "ink_value": u.ink_value,
-		"max_hp": u.max_hp, "hp": u.hp, "attack": u.attack, "attack_speed": u.attack_speed,
-		"attack_range": u.attack_range, "armor": u.armor,
+		"max_hp": _enc(u.max_hp), "hp": _enc(u.hp), "attack": _enc(u.attack), "attack_speed": _enc(u.attack_speed),
+		"attack_range": u.attack_range, "armor": _enc(u.armor),
 		"injured": u.injured, "exemplary": u.exemplary,
 	}
 	if u.mask != null:
@@ -132,12 +132,12 @@ static func _unit_from_dict(d: Variant, db: UnitDatabase) -> BattleUnit:
 	var u := BattleUnit.new(db.get_unit(str(d["id"])), BattleUnit.Side.PLAYER)
 	u.star = int(d.get("star", 1))
 	u.ink_value = int(d.get("ink_value", u.ink_value))
-	u.max_hp = float(d.get("max_hp", u.max_hp))
-	u.hp = float(d.get("hp", u.max_hp))
-	u.attack = float(d.get("attack", u.attack))
-	u.attack_speed = float(d.get("attack_speed", u.attack_speed))
+	u.max_hp = _dec(d.get("max_hp", u.max_hp))
+	u.hp = _dec(d.get("hp", u.max_hp))
+	u.attack = _dec(d.get("attack", u.attack))
+	u.attack_speed = _dec(d.get("attack_speed", u.attack_speed))
 	u.attack_range = int(d.get("attack_range", u.attack_range))
-	u.armor = float(d.get("armor", u.armor))
+	u.armor = _dec(d.get("armor", u.armor))
 	u.injured = bool(d.get("injured", false))
 	u.exemplary = bool(d.get("exemplary", false))
 	if d.has("mask"):
@@ -173,3 +173,20 @@ static func restore_room(handler: Object, extra: Dictionary) -> void:
 		"rest":
 			if handler is RestRoom:
 				handler.sold = int(extra.get("sold", 0))
+
+
+## Số thực lưu dưới dạng 8 byte (base64) để đọc lại đúng từng bit; JSON chữ làm tròn và trận đấu nhạy với sai số nhỏ.
+static func _enc(x: float) -> String:
+	var b := PackedByteArray()
+	b.resize(8)
+	b.encode_double(0, x)
+	return Marshalls.raw_to_base64(b)
+
+
+static func _dec(v: Variant) -> float:
+	if typeof(v) == TYPE_STRING:
+		var b := Marshalls.base64_to_raw(v)
+		if b.size() == 8:
+			return b.decode_double(0)
+		return 0.0
+	return float(v)

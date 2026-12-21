@@ -20,9 +20,15 @@ class Outcome:
 	var stage_log: Array = []  # mỗi trận: [ải, loại phòng, thắng?, mực trước trận, số quân sống, tổng vốn mực ra trận]
 
 
-static func play(rules: RunRules, db: UnitDatabase, config: BattleConfig, table: SynergyTable, seed: int, skill: int) -> Outcome:
+static func play(rules: RunRules, db: UnitDatabase, config: BattleConfig, table: SynergyTable, seed: int, skill: int, store: SaveManager = null) -> Outcome:
 	var out := Outcome.new()
-	var run := RunState.new(rules, seed)
+	var session: RunSession = null
+	var run: RunState
+	if store != null:  # kiểm tra lưu/tải: sau mỗi phòng ghi file rồi đọc lại ván từ file
+		session = RunSession.new(rules, db, store)
+		run = session.new_game(seed)
+	else:
+		run = RunState.new(rules, seed)
 	var plan := RunPlan.generate(rules, seed)
 	var catalog := MaskCatalog.load_from_file()
 	var brng := RandomNumberGenerator.new()
@@ -50,7 +56,11 @@ static func play(rules: RunRules, db: UnitDatabase, config: BattleConfig, table:
 				out.died_at_room = spec.index
 				out.ending = Endings.check(run, spec, false).ending
 				break
-			run.advance_room()
+			if session != null:
+				session.complete_room(spec, true)
+				run = session.resume()
+			else:
+				run.advance_room()
 			continue
 		var flow: RoomFlow = handler
 		var alive_units: Array = []
@@ -90,7 +100,12 @@ static func play(rules: RunRules, db: UnitDatabase, config: BattleConfig, table:
 		elif flow.result != null and flow.result.winner == BattleRunner.DRAW:
 			out.timeouts += 1
 		flow.release()
-		var eo := Endings.check(run, spec, flow.player_won())
+		var won_room := flow.player_won()
+		var eo: Endings.Outcome
+		if session != null:
+			eo = session.complete_room(spec, won_room)
+		else:
+			eo = Endings.check(run, spec, won_room)
 		if eo != null:
 			out.ending = eo.ending
 			if not run.alive or not Endings.is_final_boss(spec) or not flow.player_won():
@@ -98,7 +113,13 @@ static func play(rules: RunRules, db: UnitDatabase, config: BattleConfig, table:
 			else:
 				out.died_at_room = -1
 			break
-		run.advance_room()
+		if session != null:
+			run = session.resume()
+			if run == null:
+				out.ending = -2  # không đọc lại được file lưu
+				return out
+		else:
+			run.advance_room()
 	out.completed = out.ending == Endings.Ending.GOOD or out.ending == Endings.Ending.STARVED  # thắng boss cuối
 	out.final_hp = run.hp
 	out.final_ink = run.ink
