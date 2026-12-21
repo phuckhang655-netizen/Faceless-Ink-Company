@@ -65,7 +65,12 @@ func _refresh() -> void:
 		GameFlow.Screen.PATH:
 			Screens.path(_content, flow)
 		GameFlow.Screen.ROOM:
-			Screens.room_stub(_content, flow)
+			if flow.prep != null and not flow.battle_started:
+				var prep_screen := PrepScreen.new()
+				_content.add_child(prep_screen)
+				prep_screen.setup(flow.prep, flow.begin_battle)
+			else:
+				Screens.room_stub(_content, flow)
 		GameFlow.Screen.ENDING:
 			Screens.ending(_content, flow, func(): flow.to_menu())
 

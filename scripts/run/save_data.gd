@@ -41,6 +41,10 @@ static func to_dict(run: RunState, field: Array = [], extra: Dictionary = {}) ->
 			field_idx.append(i)
 	d["roster"] = units
 	d["field"] = field_idx
+	var cells: Array = []
+	for u in run.layout:
+		cells.append(run.roster.find(u) if u != null else -1)
+	d["cells"] = cells
 	d["extra"] = extra.duplicate(true)
 	return d
 
@@ -84,8 +88,16 @@ static func from_dict(d: Variant, rules: RunRules, db: UnitDatabase, out_field: 
 			run.release()
 			return null
 		run.roster.append(u)
+	var cl: Variant = d.get("cells", [])
+	if typeof(cl) == TYPE_ARRAY and cl.size() == Formation.CELLS:
+		for i in cl:
+			var idx := int(i)
+			run.layout.append(run.roster[idx] if idx >= 0 and idx < run.roster.size() else null)
+		for u in run.layout:
+			if u != null:
+				out_field.append(u)
 	var fi: Variant = d.get("field", [])
-	if typeof(fi) == TYPE_ARRAY:
+	if typeof(fi) == TYPE_ARRAY and out_field.is_empty():
 		for i in fi:
 			var idx := int(i)
 			if idx >= 0 and idx < run.roster.size():

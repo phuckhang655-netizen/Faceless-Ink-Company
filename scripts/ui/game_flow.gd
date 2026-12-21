@@ -18,6 +18,12 @@ var screen: int = Screen.MENU
 var current_spec: RoomSpec = null
 var ending: Endings.Outcome = null
 var last_seed: int = -1
+var table: SynergyTable
+## Phòng chiến đấu đang mở: cửa hàng, mô hình xếp đội hình, và đã bấm Bắt đầu trận chưa.
+var shop: Shop = null
+var prep: PrepModel = null
+var battle_started: bool = false
+var _pending_extra: Dictionary = {}   # dữ liệu phòng đọc từ file lưu, áp khi vào lại đúng phòng
 
 
 func _init(p_rules: RunRules, p_db: UnitDatabase, p_catalog: MaskCatalog, p_store: SaveManager) -> void:
@@ -26,6 +32,7 @@ func _init(p_rules: RunRules, p_db: UnitDatabase, p_catalog: MaskCatalog, p_stor
 	catalog = p_catalog
 	store = p_store
 	session = RunSession.new(rules, db, store)
+	table = SynergyTable.load_from_file()
 
 
 var run: RunState:
@@ -53,7 +60,8 @@ func new_game(seed_text: String = "") -> bool:
 
 ## Tiếp tục ván dở. false nếu không có hoặc file hỏng (giao diện hỏi bỏ ván cũ).
 func continue_game() -> bool:
-	if session.resume() == null:
+	_pending_extra = {}
+	if session.resume([], _pending_extra) == null:
 		return false
 	last_seed = run.run_seed
 	_after_load()
@@ -127,11 +135,28 @@ func stage_name() -> String:
 
 func enter_room() -> void:
 	current_spec = plan.get_room(run.room_index())
+	battle_started = false
+	shop = null
+	prep = null
+	if current_spec.has_battle():
+		shop = Shop.new(run, db, current_spec.index)
+		if int(_pending_extra.get("room", -1)) == current_spec.index:
+			SaveData.restore_room(shop, _pending_extra)
+		prep = PrepModel.new(run, db, shop, table)
+	_pending_extra = {}
+	_go(Screen.ROOM)
+
+
+## Bấm Bắt đầu trận ở màn chuẩn bị. Màn trận thật làm ở việc sau; hiện chuyển sang màn tạm.
+func begin_battle() -> void:
+	battle_started = true
 	_go(Screen.ROOM)
 
 
 ## Phòng hiện tại đã xong hẳn (sau tổng kết và nhận thưởng). `won`: thắng trận (phòng không đánh nhau tính là true).
 func finish_room(won: bool = true) -> void:
+	shop = null
+	prep = null
 	var eo := session.complete_room(current_spec, won)
 	if eo != null:
 		ending = eo
@@ -152,7 +177,11 @@ func to_menu() -> void:
 ## Lưu ngay (khi thoát hoặc đưa app xuống nền). Chỉ lưu khi đang giữa ván.
 func checkpoint() -> void:
 	if run != null and screen != Screen.MENU and screen != Screen.ENDING:
-		session.checkpoint()
+		var extra: Dictionary = {}
+		if screen == Screen.ROOM and shop != null and current_spec != null:
+			extra = SaveData.room_extra(shop)
+			extra["room"] = current_spec.index
+		session.checkpoint([], extra)
 
 
 func _go(s: int) -> void:

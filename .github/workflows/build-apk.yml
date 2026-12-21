@@ -66,6 +66,8 @@ jobs:
           godot --headless --script res://scripts/tests/test_endings.gd
           godot --headless --script res://scripts/tests/test_save.gd
           godot --headless --script res://scripts/tests/test_game_flow.gd
+          godot --headless --script res://scripts/tests/test_formation.gd
+          godot --headless --script res://scripts/tests/test_prep.gd
           godot --headless --script res://scripts/tests/test_unit_merge.gd
           godot --headless --script res://scripts/tests/test_synergy.gd
           godot --headless --script res://scripts/tests/test_enemy_generator.gd

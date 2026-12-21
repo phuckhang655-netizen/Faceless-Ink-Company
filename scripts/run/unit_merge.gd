@@ -41,6 +41,11 @@ static func merge(run: RunState, id: String, star: int) -> BattleUnit:
 	var side: int = group[0].side
 	var data: UnitData = group[0].data
 	var first_index := run.roster.find(group[0])
+	var cell := -1  # quân mới đứng ở ô của quân đầu tiên trong nhóm đang đứng trên lưới
+	for u: BattleUnit in group:
+		if run.layout.has(u):
+			cell = run.layout.find(u)
+			break
 	# Quân mới giữ mặt nạ tốt nhất (chất lượng cao hơn thắng, bằng nhau lấy quân đứng trước); mặt nạ khác về kho.
 	var any_exemplary := false
 	var best_mask: Mask = null
@@ -61,6 +66,8 @@ static func merge(run: RunState, id: String, star: int) -> BattleUnit:
 	if any_exemplary:  # quân gộp giữ thưởng Nhân viên gương mẫu
 		EventRoom.apply_exemplary(merged, run.rules)
 	run.roster.insert(mini(first_index, run.roster.size()), merged)
+	if cell >= 0:
+		run.layout[cell] = merged
 	return merged
 
 

@@ -1,0 +1,69 @@
+class_name UnitCell
+extends PanelContainer
+## Một ô quân (trên lưới hoặc hàng chờ). Chạm để chọn, kéo thả để đổi chỗ. Quân null là ô trống.
+
+const SIZE := Vector2(132, 104)
+
+var unit: BattleUnit = null
+var on_tap: Callable = Callable()          # func()
+var on_drop: Callable = Callable()         # func(dropped: BattleUnit)
+var _drag_started := false
+
+
+func setup(p_unit: BattleUnit, selected: bool, caption: String = "") -> void:
+	unit = p_unit
+	custom_minimum_size = SIZE
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(0.22, 0.22, 0.28) if unit != null else Color(0.12, 0.12, 0.16)
+	if selected:
+		sb.bg_color = Color(0.45, 0.36, 0.10)
+	sb.set_corner_radius_all(10)
+	sb.set_content_margin_all(6)
+	sb.border_color = UiKit.COLOR_ACCENT if selected else Color(0.3, 0.3, 0.38)
+	sb.set_border_width_all(2)
+	add_theme_stylebox_override("panel", sb)
+	var l := UiKit.label("", 18)
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	if unit == null:
+		l.text = caption
+		l.add_theme_color_override("font_color", Color(0.5, 0.5, 0.58))
+	else:
+		var stars := "★".repeat(unit.star)
+		var mask := " [M]" if unit.mask != null else ""
+		var hurt := " (thương)" if unit.injured else ""
+		l.text = "%s\n%s%s%s" % [unit.data.ten, stars, mask, hurt]
+	add_child(l)
+	mouse_filter = Control.MOUSE_FILTER_STOP
+	l.mouse_filter = Control.MOUSE_FILTER_PASS
+
+
+func tap() -> void:
+	if on_tap.is_valid():
+		on_tap.call()
+
+
+func _gui_input(event: InputEvent) -> void:
+	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
+		if event.pressed:
+			_drag_started = false
+		elif not _drag_started:
+			tap()
+
+
+func _get_drag_data(_at: Vector2) -> Variant:
+	if unit == null:
+		return null
+	_drag_started = true
+	var preview := UiKit.label(unit.data.ten, 22, UiKit.COLOR_ACCENT)
+	set_drag_preview(preview)
+	return {"unit": unit}
+
+
+func _can_drop_data(_at: Vector2, data: Variant) -> bool:
+	return typeof(data) == TYPE_DICTIONARY and data.has("unit")
+
+
+func _drop_data(_at: Vector2, data: Variant) -> void:
+	if on_drop.is_valid():
+		on_drop.call(data["unit"])

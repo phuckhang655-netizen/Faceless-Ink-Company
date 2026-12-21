@@ -39,6 +39,9 @@ var temp_slots: int = 0
 ## Hợp đồng quỷ khác dùng cờ này: Thỏa thuận bảo mật đặt true
 ## Hợp đồng Thỏa thuận bảo mật đặt true: không dùng được ống tiêm trong ải.
 var syringe_banned: bool = false
+## Xếp đội hình: 12 ô (4 hàng × 3 cột, ô = hàng * 3 + cột, hàng 0 là hàng trước), mỗi ô là BattleUnit thuộc roster hoặc null.
+## Rỗng nghĩa là chưa xếp lần nào (Formation.sync tạo). Quân trong roster mà không nằm trong ô nào là quân ở hàng chờ.
+var layout: Array = []
 ## Đặt true khi vượt qua phòng cuối của ải 5.
 var completed: bool = false
 
@@ -129,6 +132,9 @@ func remove_unit(unit: BattleUnit) -> bool:
 	if i < 0:
 		return false
 	roster.remove_at(i)
+	for c in layout.size():
+		if layout[c] == unit:
+			layout[c] = null
 	return true
 
 
@@ -153,3 +159,4 @@ func release() -> void:
 	for u: BattleUnit in roster:
 		u.release_refs()
 	roster.clear()
+	layout.clear()

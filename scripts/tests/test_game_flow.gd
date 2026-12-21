@@ -147,7 +147,10 @@ func _test_ui() -> void:
 	_press(root, "Sign_" + first)
 	_expect(f.screen == GameFlow.Screen.PATH and root.find_child("EnterRoom", true, false) != null, "ký xong thấy nút vào phòng")
 	_press(root, "EnterRoom")
-	_expect(root.find_child("StubWin", true, false) != null, "phòng chiến đấu có màn tạm")
+	_expect(root.find_child("StartBattle", true, false) != null and root.find_child("Buy_0", true, false) != null, "phòng chiến đấu hiện màn chuẩn bị có cửa hàng")
+	_press(root, "Buy_0")
+	_press(root, "StartBattle")
+	_expect(root.find_child("StubWin", true, false) != null, "bấm Bắt đầu trận sang màn trận tạm")
 	_press(root, "StubWin")
 	_expect(f.run.room == 2, "UI: thắng phòng 1 sang phòng 2")
 	# thanh trên hiện khi đang chơi
