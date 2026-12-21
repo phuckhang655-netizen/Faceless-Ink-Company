@@ -24,6 +24,7 @@ static func button(text: String, min_size: Vector2 = BUTTON_MIN) -> Button:
 
 ## Áp kiểu nút chung (nền, viền, bo góc) cho một Button bất kỳ.
 static func style_button(b: Button) -> void:
+	b.pressed.connect(func(): Sfx.play("click", 40))
 	b.add_theme_stylebox_override("normal", _button_style(Color(0.27, 0.27, 0.38)))
 	b.add_theme_stylebox_override("hover", _button_style(Color(0.34, 0.34, 0.48)))
 	b.add_theme_stylebox_override("pressed", _button_style(Color(0.45, 0.36, 0.12)))

@@ -21,6 +21,10 @@ var _time_label: Label
 var _over := false
 
 
+var _last_alive := -1
+var _last_hp := 0.0
+
+
 func setup(p_flow: RoomFlow, p_on_over: Callable) -> void:
 	flow = p_flow
 	on_over = p_on_over
@@ -120,7 +124,27 @@ func advance(real_dt: float) -> void:
 		if not flow.update():
 			break
 	sync_units()
+	_battle_sounds()
 	_check_over()
+
+
+## Tiếng đánh trúng (khi tổng máu giảm) và tiếng chết (khi số quân sống giảm).
+func _battle_sounds() -> void:
+	if flow.runner == null:
+		return
+	var alive := 0
+	var hp := 0.0
+	for u: BattleUnit in flow.runner.ctx.units:
+		if u.alive:
+			alive += 1
+			hp += u.hp
+	if _last_alive >= 0:
+		if alive < _last_alive:
+			Sfx.play("death", 80)
+		elif hp < _last_hp - 0.5:
+			Sfx.play("hit", 90)
+	_last_alive = alive
+	_last_hp = hp
 
 
 func skip_to_end() -> void:

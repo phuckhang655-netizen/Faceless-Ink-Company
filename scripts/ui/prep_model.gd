@@ -39,6 +39,7 @@ func buy(slot: int) -> bool:
 	var ok := r == Shop.Result.OK
 	match r:
 		Shop.Result.OK:
+			Sfx.play("buy")
 			message = "Đã mua %s." % db.get_unit(bought_id).ten
 			if not shop.last_merges.is_empty():
 				var m: Dictionary = shop.last_merges[0]

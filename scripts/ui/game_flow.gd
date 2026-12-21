@@ -202,6 +202,7 @@ func market_buy(slot: int) -> void:
 	match r:
 		BlackMarket.Result.OK:
 			Formation.sync(run)
+			Sfx.play("buy")
 			special_message = "Đã mua."
 		BlackMarket.Result.NOT_ENOUGH_INK:
 			special_message = "Không đủ mực."

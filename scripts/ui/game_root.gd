@@ -8,6 +8,10 @@ var _bar: PanelContainer
 var _content: Control
 var _in_settings := false
 var _in_workshop := false
+var sfx: Sfx
+var _last_ink := -1
+var _low_hp := false
+var _last_phase := -1
 
 
 func _ready() -> void:
@@ -23,6 +27,8 @@ func _ready() -> void:
 ## Tách khỏi _ready để test truyền GameFlow riêng (file lưu thử).
 func setup(p_flow: GameFlow) -> void:
 	flow = p_flow
+	sfx = Sfx.new()
+	add_child(sfx)
 	if settings == null:
 		settings = SettingsStore.new()
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -48,9 +54,38 @@ func setup(p_flow: GameFlow) -> void:
 	_refresh()
 
 
+func _music_for_screen() -> String:
+	if flow.screen == GameFlow.Screen.ROOM and flow.phase == GameFlow.Phase.BATTLE and flow.special == null:
+		return "music_boss" if flow.current_spec != null and flow.current_spec.type == RoomSpec.Type.BOSS else "music_battle"
+	if flow.screen == GameFlow.Screen.ENDING:
+		return ""
+	return "music_menu"
+
+
+## Tiền và máu đổi thì kêu; kết thúc trận thì phát nhạc thắng hay thua.
+func _sound_cues() -> void:
+	var run := flow.run
+	if run != null and flow.screen != GameFlow.Screen.MENU:
+		if _last_ink >= 0 and run.ink != _last_ink:
+			Sfx.play("ink_gain" if run.ink > _last_ink else "ink_spend", 60)
+		_last_ink = run.ink
+		var low := run.hp <= 30
+		if low and not _low_hp:
+			Sfx.play("warning")
+		_low_hp = low
+	else:
+		_last_ink = -1
+		_low_hp = false
+	if flow.screen == GameFlow.Screen.ROOM and flow.phase == GameFlow.Phase.SETTLE and flow.room_flow != null and _last_phase != GameFlow.Phase.SETTLE:
+		Sfx.play("win" if flow.room_flow.player_won() else "lose")
+	_last_phase = flow.phase if flow.screen == GameFlow.Screen.ROOM else -1
+	Sfx.music(_music_for_screen())
+
+
 func _refresh() -> void:
 	UiKit.clear(_content)
 	_build_bar()
+	_sound_cues()
 	if _in_settings:
 		Screens.settings(_content, settings, func():
 			_in_settings = false

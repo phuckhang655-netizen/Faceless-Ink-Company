@@ -96,6 +96,7 @@ func _blueprints(box: VBoxContainer) -> void:
 func _craft(id: String) -> void:
 	var r := MaskWorkshop.craft(run, id)
 	if r == MaskWorkshop.Result.OK:
+		Sfx.play("craft")
 		var m: Mask = run.mask_inventory.back()
 		_report(r, "Chế được: %s." % mask_text(m))
 	else:
@@ -153,7 +154,10 @@ func _units(box: VBoxContainer) -> void:
 			a.pressed.connect(func():
 				var m := selected
 				selected = null
-				_report(MaskWorkshop.attach(run, m, u), "Đã gắn mặt nạ.")
+				var r := MaskWorkshop.attach(run, m, u)
+				if r == MaskWorkshop.Result.OK:
+					Sfx.play("attach")
+				_report(r, "Đã gắn mặt nạ.")
 			)
 			row.add_child(a)
 		p.add_child(row)
