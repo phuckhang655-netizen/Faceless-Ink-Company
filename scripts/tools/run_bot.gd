@@ -16,6 +16,7 @@ class Outcome:
 	var wins_by_type: Dictionary = {}    # tên loại phòng -> số trận thắng
 	var played_by_type: Dictionary = {}  # tên loại phòng -> số trận đã đánh
 	var timeouts: int = 0
+	var ending: int = -1
 	var stage_log: Array = []  # mỗi trận: [ải, loại phòng, thắng?, mực trước trận, số quân sống, tổng vốn mực ra trận]
 
 
@@ -45,6 +46,10 @@ static func play(rules: RunRules, db: UnitDatabase, config: BattleConfig, table:
 		if skill >= 1:
 			_mask_phase(run, catalog)
 		if not (handler is RoomFlow):
+			if not run.alive:
+				out.died_at_room = spec.index
+				out.ending = Endings.check(run, spec, false).ending
+				break
 			run.advance_room()
 			continue
 		var flow: RoomFlow = handler
@@ -57,8 +62,12 @@ static func play(rules: RunRules, db: UnitDatabase, config: BattleConfig, table:
 		var key: String = RoomSpec.TYPE_LABEL.get(spec.type, str(spec.type))
 		if flow.field.is_empty() or not flow.start_battle(EnemyGenerator.generate(rules, db, spec)):
 			# không còn quân nào: coi như thua trắng
-			run.hp = 0
+			if not Endings.is_final_boss(spec):
+				run.hp = 0
 			out.died_at_room = spec.index
+			var eo0 := Endings.check(run, spec, false)
+			if eo0 != null:
+				out.ending = eo0.ending
 			flow.release()
 			break
 		var ink_before := run.ink
@@ -81,11 +90,16 @@ static func play(rules: RunRules, db: UnitDatabase, config: BattleConfig, table:
 		elif flow.result != null and flow.result.winner == BattleRunner.DRAW:
 			out.timeouts += 1
 		flow.release()
-		if not run.alive:
-			out.died_at_room = spec.index
+		var eo := Endings.check(run, spec, flow.player_won())
+		if eo != null:
+			out.ending = eo.ending
+			if not run.alive or not Endings.is_final_boss(spec) or not flow.player_won():
+				out.died_at_room = spec.index
+			else:
+				out.died_at_room = -1
 			break
 		run.advance_room()
-	out.completed = run.completed and run.alive
+	out.completed = out.ending == Endings.Ending.GOOD or out.ending == Endings.Ending.STARVED  # thắng boss cuối
 	out.final_hp = run.hp
 	out.final_ink = run.ink
 	run.release()

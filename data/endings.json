@@ -1,0 +1,9 @@
+{
+  "endings": [
+    {"id": "good", "ten": "Good ending", "tom_tat": "Chủ tịch buộc phải trả đủ lương, nhân vật chính rời công ty với số tiền đã đòi."},
+    {"id": "beggar", "ten": "Ăn xin", "tom_tat": "Mất sạch, về tay trắng và sống lay lắt ngoài đường."},
+    {"id": "starved", "ten": "Chết đói", "tom_tat": "Hạ được Chủ tịch nhưng không đòi đủ lương, kiệt sức và chết đói."},
+    {"id": "asylum", "ten": "Viện tâm thần", "tom_tat": "Bị đuổi ra ngoài, nhục nhã đến phát điên, bị nhốt vào viện tâm thần."},
+    {"id": "robbery", "ten": "Cướp ngân hàng", "tom_tat": "Bị đá khỏi công ty, đi cướp ngân hàng và bị bắt."}
+  ]
+}

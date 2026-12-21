@@ -27,6 +27,8 @@ var craft_no_wear: bool = false
 ## Hợp đồng quỷ đang hiệu lực ("" nếu chưa ký), danh sách đã ký trong ván, ô thêm giữ lại từ Mở rộng biên chế
 ## và ô thêm tạm của Điều khoản nhân sự. extra_field_slots = expansion_slots + temp_slots (ContractManager cập nhật).
 ## Sự kiện đã gặp trong ván và hệ số máu địch cộng thêm ở trận kế tiếp (Quỹ đen của sếp).
+## Kết thúc đạt được (Endings.Ending), -1 nếu ván chưa kết thúc.
+var ending: int = -1
 var tier3_received: Array = []  # id quân cấp 3 đã nhận làm thưởng (mỗi quân 1 lần mỗi ván, dù đã chết)
 var seen_events: Array = []
 var next_battle_enemy_hp: float = 0.0

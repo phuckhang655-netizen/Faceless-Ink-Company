@@ -23,6 +23,7 @@ func _init() -> void:
 	var config := BattleConfig.from_dict(db.config)
 	var table := SynergyTable.load_from_file()
 	var cleared := 0
+	var endings := [0, 0, 0, 0, 0]
 	var died_stage := [0, 0, 0, 0, 0, 0]
 	var wins: Dictionary = {}
 	var played: Dictionary = {}
@@ -34,6 +35,8 @@ func _init() -> void:
 	var battles := 0
 	for i in n:
 		var o: RunBot.Outcome = RunBot.play(rules, db, config, table, p_seed * 100003 + i, skill)
+		if o.ending >= 0:
+			endings[o.ending] += 1
 		if o.completed:
 			cleared += 1
 			hp_sum += o.final_hp
@@ -59,6 +62,8 @@ func _init() -> void:
 	keys.sort()
 	for k2 in keys:
 		print("  %s: thắng %.0f%% (%d trận, vốn mực ra trận TB %d)" % [k2, 100.0 * sw[k2] / sp[k2], sp[k2], sv[k2] / sp[k2]])
+	for e in 5:
+		print("Kết thúc %s: %.1f%%" % [Endings.title(e), 100.0 * endings[e] / n])
 	print("Hòa: %.1f%% số trận" % [100.0 * timeouts / maxf(battles, 1)])
 	AbilityRegistry.clear()
 	quit(0)
