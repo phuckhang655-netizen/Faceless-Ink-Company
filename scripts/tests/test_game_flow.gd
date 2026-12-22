@@ -149,6 +149,11 @@ func _test_ui() -> void:
 	_press(root, "EnterRoom")
 	_expect(root.find_child("StartBattle", true, false) != null and root.find_child("Buy_0", true, false) != null, "phòng chiến đấu hiện màn chuẩn bị có cửa hàng")
 	_press(root, "Buy_0")
+	var bar_ok := false
+	for l in root.find_children("*", "Label", true, false):
+		if (l as Label).text == "Mực: %d" % f.run.ink:
+			bar_ok = true
+	_expect(bar_ok, "mua quân xong thanh trên hiện đúng số mực")
 	_press(root, "StartBattle")
 	_expect(root.find_children("*", "BattleView", true, false).size() == 1, "bấm Bắt đầu trận sang màn trận")
 	root.find_children("*", "BattleView", true, false)[0].skip_to_end()

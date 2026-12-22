@@ -122,6 +122,7 @@ func _build_room() -> void:
 		GameFlow.Phase.PREP:
 			var prep_screen := PrepScreen.new()
 			_content.add_child(prep_screen)
+			prep_screen.on_changed = func(): _build_bar()
 			prep_screen.setup(flow.prep, func(): flow.begin_battle())
 		GameFlow.Phase.BATTLE:
 			var view := BattleView.new()

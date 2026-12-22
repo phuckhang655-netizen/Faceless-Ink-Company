@@ -5,6 +5,7 @@ extends Control
 
 var model: PrepModel
 var on_start: Callable = Callable()
+var on_changed: Callable = Callable()   # gọi mỗi lần dựng lại (để thanh trên cập nhật mực)
 
 
 func setup(p_model: PrepModel, p_on_start: Callable) -> void:
@@ -16,6 +17,8 @@ func setup(p_model: PrepModel, p_on_start: Callable) -> void:
 
 func _build() -> void:
 	UiKit.clear(self)
+	if on_changed.is_valid():
+		on_changed.call()
 	var run := model.run
 	var page := UiKit.vbox(8)
 	page.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
