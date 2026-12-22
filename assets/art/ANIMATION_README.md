@@ -1,5 +1,7 @@
 # Hướng dẫn tạo hoạt ảnh nhân vật (sprite sheet)
 
+> Bộ prompt đầy đủ tiếng Việt và tiếng Anh cho cả 17 nhân vật nằm ở `ANIMATION_PROMPTS.md`.
+
 Giống phần vẽ tĩnh: game **tự nhận file theo tên, không cần sửa code**. Thiếu hoạt ảnh nào thì game dùng hình tĩnh kèm hiệu ứng lao tới và nháy đỏ (đã có sẵn).
 
 ## 1. Quy ước file
