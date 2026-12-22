@@ -29,6 +29,11 @@ func _ready() -> void:
 	for i in 80:
 		await get_tree().process_frame
 	await _snap("battle")
+	for u: BattleUnit in f.room_flow.runner.ctx.units:
+		u.energy = f.room_flow.runner.ctx.config.energy_max
+	for i in 12:
+		await get_tree().process_frame
+	await _snap("ultimate")
 	var v: BattleView = root.find_children("*", "BattleView", true, false)[0]
 	v.skip_to_end()
 	await _snap("settle")

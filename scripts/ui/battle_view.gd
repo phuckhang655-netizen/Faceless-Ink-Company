@@ -22,6 +22,13 @@ var _over := false
 var stage_number := 1   # ải hiện tại (1 đến 5) để chọn nền
 
 
+var fx_hook := BattleFx.new()
+var _fx: Array = []                 # hiệu ứng đang chạy (vẽ trên _overlay)
+var _lunge: Dictionary = {}         # BattleUnit -> {t0, dir}
+var _hit: Dictionary = {}           # BattleUnit -> thời điểm bị trúng
+var _pulse: Dictionary = {}         # BattleUnit -> thời điểm tung chiêu
+var _shake_until := 0.0
+var _cam_home := Vector3.ZERO
 var _last_alive := -1
 var _last_hp := 0.0
 
@@ -32,6 +39,8 @@ func setup(p_flow: RoomFlow, p_on_over: Callable) -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_build_stage()
 	_build_hud()
+	if flow.runner != null:
+		flow.runner.hooks.append(fx_hook)
 	sync_units()
 
 
@@ -73,6 +82,7 @@ func _build_stage() -> void:
 	camera.fov = 40.0
 	_stage.add_child(camera)
 	camera.look_at_from_position(Vector3(0.0, 2.2, 10.0), Vector3(0.0, 1.2, 0.0), Vector3.UP)
+	_cam_home = camera.position
 	var floor_mesh := PlaneMesh.new()
 	floor_mesh.size = Vector2(22, 8)
 	var mat := StandardMaterial3D.new()
@@ -137,6 +147,7 @@ func advance(real_dt: float) -> void:
 	for i in clock.advance(real_dt):
 		if not flow.update():
 			break
+	_consume_fx()
 	sync_units()
 	_battle_sounds()
 	_check_over()
@@ -164,6 +175,8 @@ func _battle_sounds() -> void:
 func skip_to_end() -> void:
 	if _over:
 		return
+	fx_hook.enabled = false
+	fx_hook.events.clear()
 	flow.run_battle_to_end()
 	sync_units()
 	_check_over()
@@ -199,7 +212,8 @@ func sync_units() -> void:
 			_stage.add_child(sprite)
 			_sprites[unit] = sprite
 		sprite.visible = unit.alive
-		sprite.position = Vector3(unit.position.x, SPRITE_HEIGHT, unit.position.y)
+		sprite.position = Vector3(unit.position.x, SPRITE_HEIGHT, unit.position.y) + _sprite_offset(unit)
+		_style_sprite(unit, sprite)
 	var t := flow.runner.ctx.time
 	var limit := flow.runner.ctx.config.match_time_limit_s
 	var warn := "  (hết giờ sắp tới, sát thương tăng dần)" if t >= flow.runner.ctx.config.overtime_start_s else ""
@@ -210,7 +224,197 @@ func sprite_count() -> int:
 	return _sprites.size()
 
 
+# ---------- Hiệu ứng đánh và chiêu cuối ----------
+func _now() -> float:
+	return Time.get_ticks_msec() / 1000.0
+
+
+func _world_to_screen(u: BattleUnit, height: float = SPRITE_HEIGHT) -> Vector2:
+	return camera.unproject_position(Vector3(u.position.x, height, u.position.y))
+
+
+## Đọc các lượt đánh mới và dựng hiệu ứng tương ứng.
+func _consume_fx() -> void:
+	var now := _now()
+	for e: Dictionary in fx_hook.take():
+		var a: BattleUnit = e["attacker"]
+		var t: BattleUnit = e["target"]
+		if bool(e["ability"]):
+			_ultimate_fx(a, now)
+			continue
+		if t == null:
+			continue
+		var dir := Vector3(t.position.x - a.position.x, 0.0, t.position.y - a.position.y).normalized()
+		_lunge[a] = {"t0": now, "dir": dir}
+		var ranged := a.attack_range > 1
+		if ranged:
+			_fx.append({"type": "proj", "from": a, "to": t, "t0": now, "dur": 0.16})
+		if bool(e["dodged"]):
+			_fx.append({"type": "num", "unit": t, "text": "Né", "t0": now, "dur": 0.7, "color": Color(0.7, 0.9, 1.0)})
+		elif bool(e["blocked"]):
+			_fx.append({"type": "num", "unit": t, "text": "Chặn", "t0": now, "dur": 0.7, "color": Color(0.6, 0.8, 1.0)})
+		else:
+			_hit[t] = now
+			_fx.append({"type": "spark", "unit": t, "t0": now + (0.12 if ranged else 0.0), "dur": 0.28, "enemy": t.side == BattleUnit.Side.ENEMY})
+			_fx.append({"type": "num", "unit": t, "text": str(roundi(float(e["damage"]))), "t0": now + (0.12 if ranged else 0.0), "dur": 0.75,
+				"color": Color(1.0, 0.85, 0.3) if t.side == BattleUnit.Side.ENEMY else Color(1.0, 0.45, 0.4)})
+		if bool(e["killed"]):
+			_fx.append({"type": "splat", "unit": t, "pos": Vector2(t.position.x, t.position.y), "t0": now, "dur": 0.7, "seed": randi()})
+	if _fx.size() > 150:
+		_fx = _fx.slice(_fx.size() - 150)
+
+
+func _ultimate_fx(a: BattleUnit, now: float) -> void:
+	Sfx.play("ultimate", 150)
+	_pulse[a] = now
+	_shake_until = now + 0.3
+	var kind: String = BattleFx.KIND.get(a.data.id, "self")
+	var col := Color(1.0, 0.85, 0.3)
+	match kind:
+		"allies": col = Color(0.4, 1.0, 0.6)
+		"enemies": col = Color(0.8, 0.4, 1.0)
+		"dash", "snipe": col = Color(1.0, 0.45, 0.35)
+	_fx.append({"type": "flash", "t0": now, "dur": 0.25, "color": col})
+	_fx.append({"type": "ring", "unit": a, "t0": now, "dur": 0.6, "color": col, "size": 150.0})
+	_fx.append({"type": "banner", "text": BattleFx.ability_title(a), "t0": now, "dur": 1.2, "color": col, "enemy": a.side == BattleUnit.Side.ENEMY})
+	for u: BattleUnit in flow.runner.ctx.units:
+		if not u.alive or u == a:
+			continue
+		var same := u.side == a.side
+		if (kind == "allies" and same) or (kind == "enemies" and not same):
+			_fx.append({"type": "ring", "unit": u, "t0": now + 0.15, "dur": 0.55, "color": col, "size": 90.0})
+		elif (kind == "snipe" or kind == "dash") and u == a.target:
+			_fx.append({"type": "proj", "from": a, "to": u, "t0": now, "dur": 0.2})
+			_fx.append({"type": "spark", "unit": u, "t0": now + 0.15, "dur": 0.4, "enemy": not same})
+	if kind == "snipe":
+		for u: BattleUnit in flow.runner.ctx.units:
+			if u.alive and u.side != a.side and u != a.target and a.position.distance_to(u.position) < 6.0:
+				_fx.append({"type": "proj", "from": a, "to": u, "t0": now + 0.05, "dur": 0.2})
+				_fx.append({"type": "spark", "unit": u, "t0": now + 0.2, "dur": 0.3, "enemy": true})
+
+
+func _sprite_offset(unit: BattleUnit) -> Vector3:
+	var l: Dictionary = _lunge.get(unit, {})
+	if l.is_empty():
+		return Vector3.ZERO
+	var p := (_now() - float(l["t0"])) / 0.18
+	if p >= 1.0:
+		_lunge.erase(unit)
+		return Vector3.ZERO
+	return (l["dir"] as Vector3) * 0.45 * sin(p * PI)
+
+
+## Nháy đỏ khi trúng đòn, phồng lên và ánh vàng khi tung chiêu.
+func _style_sprite(unit: BattleUnit, sprite: Sprite3D) -> void:
+	var now := _now()
+	var tint := Color.WHITE
+	var h: float = float(_hit.get(unit, -10.0))
+	if now - h < 0.2:
+		tint = Color.WHITE.lerp(Color(1.0, 0.35, 0.3), 1.0 - (now - h) / 0.2)
+	var scale_k := 1.0
+	var pu: float = float(_pulse.get(unit, -10.0))
+	if now - pu < 0.45:
+		var q := (now - pu) / 0.45
+		scale_k = 1.0 + 0.22 * sin(q * PI)
+		tint = tint.lerp(Color(1.6, 1.4, 0.8), sin(q * PI) * 0.7)
+	sprite.modulate = tint
+	sprite.scale = Vector3.ONE * scale_k
+
+
+func _update_shake() -> void:
+	if camera == null:
+		return
+	var now := _now()
+	if now < _shake_until:
+		var k := (_shake_until - now) / 0.3
+		camera.position = _cam_home + Vector3(randf_range(-1, 1), randf_range(-1, 1), 0) * 0.12 * k
+	elif camera.position != _cam_home:
+		camera.position = _cam_home
+
+
+func _draw_fx() -> void:
+	if camera == null:
+		return
+	_update_shake()
+	var now := _now()
+	var keep: Array = []
+	var size := _overlay.size
+	var font := ThemeDB.fallback_font
+	var banner_slot := 0
+	for e: Dictionary in _fx:
+		var age := now - float(e["t0"])
+		var dur := float(e["dur"])
+		if age >= dur:
+			continue
+		keep.append(e)
+		if age < 0.0:
+			continue
+		var q := age / dur
+		match str(e["type"]):
+			"spark":
+				var u: BattleUnit = e["unit"]
+				var c := _world_to_screen(u)
+				var col := Color(1.0, 0.95, 0.7, 1.0 - q) if bool(e["enemy"]) else Color(1.0, 0.6, 0.55, 1.0 - q)
+				for i in 8:
+					var ang := i * TAU / 8.0 + 0.3
+					var d := Vector2(cos(ang), sin(ang))
+					_overlay.draw_line(c + d * (10.0 + 30.0 * q), c + d * (22.0 + 44.0 * q), col, 4.0 * (1.0 - q) + 1.0)
+				_overlay.draw_circle(c, 18.0 * (1.0 - q), Color(1, 1, 1, 0.8 * (1.0 - q)))
+			"num":
+				var u: BattleUnit = e["unit"]
+				var c := _world_to_screen(u, HEAD_HEIGHT - 0.3) + Vector2(0, -50.0 * q)
+				var col: Color = e["color"]
+				col.a = 1.0 - maxf(0.0, (q - 0.6) / 0.4)
+				var txt := str(e["text"])
+				_overlay.draw_string_outline(font, c - Vector2(14, 0), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 26, 6, Color(0, 0, 0, col.a))
+				_overlay.draw_string(font, c - Vector2(14, 0), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 26, col)
+			"proj":
+				var a: BattleUnit = e["from"]
+				var b: BattleUnit = e["to"]
+				var pa := _world_to_screen(a)
+				var pb := _world_to_screen(b)
+				var head := pa.lerp(pb, q)
+				var tail := pa.lerp(pb, maxf(0.0, q - 0.35))
+				_overlay.draw_line(tail, head, Color(1.0, 0.95, 0.6, 0.9), 5.0)
+				_overlay.draw_circle(head, 6.0, Color.WHITE)
+			"ring":
+				var u: BattleUnit = e["unit"]
+				var c := _world_to_screen(u)
+				var col: Color = e["color"]
+				col.a = 0.9 * (1.0 - q)
+				var r := lerpf(20.0, float(e["size"]), 1.0 - pow(1.0 - q, 3.0))
+				_overlay.draw_arc(c, r, 0.0, TAU, 40, col, 6.0 * (1.0 - q) + 2.0)
+				_overlay.draw_circle(c, r * 0.6, Color(col.r, col.g, col.b, 0.18 * (1.0 - q)))
+			"flash":
+				var col: Color = e["color"]
+				_overlay.draw_rect(Rect2(Vector2.ZERO, size), Color(col.r, col.g, col.b, 0.28 * (1.0 - q)))
+			"banner":
+				var col: Color = e["color"]
+				var a := minf(1.0, q * 6.0) * (1.0 - maxf(0.0, (q - 0.7) / 0.3))
+				var fs := int(lerpf(56.0, 42.0, minf(1.0, q * 5.0)))
+				var txt := str(e["text"])
+				var ts := font.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs)
+				var y := size.y * 0.2 + banner_slot * 58.0
+				banner_slot += 1
+				_overlay.draw_rect(Rect2(0, y - ts.y * 0.8, size.x, ts.y * 1.1), Color(0, 0, 0, 0.55 * a))
+				var pos := Vector2((size.x - ts.x) * 0.5, y)
+				_overlay.draw_string_outline(font, pos, txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, 10, Color(0, 0, 0, a))
+				_overlay.draw_string(font, pos, txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color(col.r, col.g, col.b, a))
+			"splat":
+				var u: BattleUnit = e["unit"]
+				var c := _world_to_screen(u, SPRITE_HEIGHT * 0.8)
+				var rng := RandomNumberGenerator.new()
+				rng.seed = int(e["seed"])
+				for i in 9:
+					var ang := rng.randf() * TAU
+					var dist := (20.0 + rng.randf() * 60.0) * (1.0 - pow(1.0 - minf(q * 2.0, 1.0), 2.0))
+					var rad := (4.0 + rng.randf() * 9.0) * (1.0 - q * 0.6)
+					_overlay.draw_circle(c + Vector2(cos(ang), sin(ang) * 0.7) * dist + Vector2(0, 14.0 * q), rad, Color(0.05, 0.05, 0.07, 0.9 * (1.0 - q * q)))
+	_fx = keep
+
+
 func _draw_bars() -> void:
+	_draw_fx()
 	if flow.runner == null or camera == null:
 		return
 	var energy_max := flow.runner.ctx.config.energy_max
