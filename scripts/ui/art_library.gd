@@ -35,3 +35,34 @@ static func _load_cached(path: String) -> Texture2D:
 	if not _cache.has(path):
 		_cache[path] = load(path) if ResourceLoader.exists(path) else null
 	return _cache[path]
+
+
+# ---------- Hoạt ảnh (sprite sheet) ----------
+const ANIM_DIR := "res://assets/art/anims/"
+## Tốc độ khung hình cho từng hoạt ảnh; loop = lặp, ngược lại chạy một lần rồi về trạng thái cũ.
+const ANIMS := {
+	"idle": {"fps": 6.0, "loop": true},
+	"walk": {"fps": 10.0, "loop": true},
+	"attack": {"fps": 14.0, "loop": false},
+	"ultimate": {"fps": 12.0, "loop": false},
+	"hit": {"fps": 10.0, "loop": false},
+	"death": {"fps": 10.0, "loop": false},
+}
+
+
+## Sprite sheet ngang assets/art/anims/<id quân>/<tên>.png, mọi khung cùng cỡ tỉ lệ 1:2 (rộng : cao).
+## Trả về {tex, frames, fps, loop} hoặc rỗng nếu chưa có file. Số khung = rộng ảnh / (cao ảnh / 2).
+static func anim(unit_id: String, anim_name: String) -> Dictionary:
+	var key := "anim:%s:%s" % [unit_id, anim_name]
+	if not _cache.has(key):
+		var tex := _load_cached(ANIM_DIR + unit_id + "/" + anim_name + ".png")
+		var d: Dictionary = {}
+		if tex != null and tex.get_height() > 0:
+			var frames := maxi(1, roundi(float(tex.get_width()) / (float(tex.get_height()) * 0.5)))
+			d = {"tex": tex, "frames": frames, "fps": ANIMS[anim_name]["fps"], "loop": ANIMS[anim_name]["loop"]}
+		_cache[key] = d
+	return _cache[key]
+
+
+static func anim_duration(a: Dictionary) -> float:
+	return float(a["frames"]) / float(a["fps"])

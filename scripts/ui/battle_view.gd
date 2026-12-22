@@ -28,6 +28,11 @@ var _lunge: Dictionary = {}         # BattleUnit -> {t0, dir}
 var _hit: Dictionary = {}           # BattleUnit -> thời điểm bị trúng
 var _pulse: Dictionary = {}         # BattleUnit -> thời điểm tung chiêu
 var _shake_until := 0.0
+var _anim_override: Dictionary = {}   # BattleUnit -> {name, t0}: hoạt ảnh một lần đang chạy
+var _last_pos: Dictionary = {}        # BattleUnit -> vị trí lần trước (để biết đang di chuyển)
+var _static_tex: Dictionary = {}      # BattleUnit -> hình tĩnh gốc
+var _dying: Dictionary = {}           # BattleUnit -> thời điểm bắt đầu chết
+var _uses_sheet: Dictionary = {}      # BattleUnit -> đang dùng sprite sheet
 var _cam_home := Vector3.ZERO
 var _last_alive := -1
 var _last_hp := 0.0
@@ -211,8 +216,12 @@ func sync_units() -> void:
 			sprite.flip_h = art == null and unit.side == BattleUnit.Side.ENEMY
 			_stage.add_child(sprite)
 			_sprites[unit] = sprite
-		sprite.visible = unit.alive
+			_static_tex[unit] = sprite.texture
+		if not unit.alive and not _dying.has(unit):
+			_dying[unit] = _now()
+		sprite.visible = unit.alive or _death_visible(unit)
 		sprite.position = Vector3(unit.position.x, SPRITE_HEIGHT, unit.position.y) + _sprite_offset(unit)
+		_apply_anim(unit, sprite)
 		_style_sprite(unit, sprite)
 	var t := flow.runner.ctx.time
 	var limit := flow.runner.ctx.config.match_time_limit_s
@@ -241,11 +250,13 @@ func _consume_fx() -> void:
 		var t: BattleUnit = e["target"]
 		if bool(e["ability"]):
 			_ultimate_fx(a, now)
+			_set_anim(a, "ultimate", now)
 			continue
 		if t == null:
 			continue
 		var dir := Vector3(t.position.x - a.position.x, 0.0, t.position.y - a.position.y).normalized()
 		_lunge[a] = {"t0": now, "dir": dir}
+		_set_anim(a, "attack", now)
 		var ranged := a.attack_range > 1
 		if ranged:
 			_fx.append({"type": "proj", "from": a, "to": t, "t0": now, "dur": 0.16})
@@ -255,6 +266,8 @@ func _consume_fx() -> void:
 			_fx.append({"type": "num", "unit": t, "text": "Chặn", "t0": now, "dur": 0.7, "color": Color(0.6, 0.8, 1.0)})
 		else:
 			_hit[t] = now
+			if not _anim_override.has(t):
+				_set_anim(t, "hit", now)
 			_fx.append({"type": "spark", "unit": t, "t0": now + (0.12 if ranged else 0.0), "dur": 0.28, "enemy": t.side == BattleUnit.Side.ENEMY})
 			_fx.append({"type": "num", "unit": t, "text": str(roundi(float(e["damage"]))), "t0": now + (0.12 if ranged else 0.0), "dur": 0.75,
 				"color": Color(1.0, 0.85, 0.3) if t.side == BattleUnit.Side.ENEMY else Color(1.0, 0.45, 0.4)})
@@ -293,7 +306,65 @@ func _ultimate_fx(a: BattleUnit, now: float) -> void:
 				_fx.append({"type": "spark", "unit": u, "t0": now + 0.2, "dur": 0.3, "enemy": true})
 
 
+func _set_anim(unit: BattleUnit, anim_name: String, now: float) -> void:
+	if not ArtLibrary.anim(unit.data.id, anim_name).is_empty():
+		_anim_override[unit] = {"name": anim_name, "t0": now}
+
+
+func _death_visible(unit: BattleUnit) -> bool:
+	var a := ArtLibrary.anim(unit.data.id, "death")
+	return not a.is_empty() and _now() - float(_dying.get(unit, 0.0)) < ArtLibrary.anim_duration(a)
+
+
+## Chọn hoạt ảnh cho quân: chết, rồi hoạt ảnh một lần đang chạy (đánh, chiêu cuối, trúng đòn), rồi đi, rồi đứng.
+## Thiếu file nào thì rơi về hình tĩnh (kèm hiệu ứng lao tới và nháy đỏ ở dưới).
+func _apply_anim(unit: BattleUnit, sprite: Sprite3D) -> void:
+	var now := _now()
+	var want := "idle"
+	var t0 := 0.0
+	if not unit.alive:
+		want = "death"
+		t0 = float(_dying.get(unit, now))
+	else:
+		var moved := unit.position.distance_to(_last_pos.get(unit, unit.position)) > 0.002
+		_last_pos[unit] = unit.position
+		var ov: Dictionary = _anim_override.get(unit, {})
+		if not ov.is_empty():
+			var a0 := ArtLibrary.anim(unit.data.id, str(ov["name"]))
+			if not a0.is_empty() and now - float(ov["t0"]) < ArtLibrary.anim_duration(a0):
+				want = str(ov["name"])
+				t0 = float(ov["t0"])
+			else:
+				_anim_override.erase(unit)
+		if want == "idle":
+			want = "walk" if moved else "idle"
+			if ArtLibrary.anim(unit.data.id, want).is_empty():
+				want = "idle"
+	var a := ArtLibrary.anim(unit.data.id, want)
+	if a.is_empty():
+		if _uses_sheet.get(unit, false):
+			sprite.texture = _static_tex[unit]
+			sprite.hframes = 1
+			sprite.frame = 0
+			sprite.flip_h = false
+			sprite.pixel_size = 2.56 / float(sprite.texture.get_height())
+			_uses_sheet[unit] = false
+		return
+	var tex: Texture2D = a["tex"]
+	if sprite.texture != tex:
+		sprite.texture = tex
+		sprite.hframes = int(a["frames"])
+		sprite.pixel_size = 2.56 / float(tex.get_height())
+	var n := int(a["frames"])
+	var f := int((now - t0) * float(a["fps"]))
+	sprite.frame = f % n if bool(a["loop"]) else mini(f, n - 1)
+	sprite.flip_h = unit.side == BattleUnit.Side.ENEMY   # hình vẽ nhìn sang phải, địch nhìn sang trái
+	_uses_sheet[unit] = true
+
+
 func _sprite_offset(unit: BattleUnit) -> Vector3:
+	if _uses_sheet.get(unit, false) and not ArtLibrary.anim(unit.data.id, "attack").is_empty():
+		return Vector3.ZERO   # đã có hoạt ảnh đánh thật, không cần lao tới giả
 	var l: Dictionary = _lunge.get(unit, {})
 	if l.is_empty():
 		return Vector3.ZERO
