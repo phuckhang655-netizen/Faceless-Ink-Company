@@ -1,3 +1,14 @@
+# Art của Faceless Ink Company
+
+**Đã có đủ hình do bạn vẽ** (đã xử lý: xóa nền, bỏ dấu sao ở góc, thu nhỏ cho nhẹ APK):
+- `units/<id>.png`: 17 nhân vật (12 quân và 5 boss), 352x704, nền trong suốt.
+- `backgrounds/stage_N_*.jpg`: nền trận 5 ải, 1280x720.
+- `masks/<id>.png`: icon 12 mặt nạ, cắt từ bảng icon.
+
+Game tự nhận theo tên file; thay hình chỉ cần ghi đè file cùng tên. Phần dưới là tài liệu prompt cũ để tham khảo khi cần vẽ thêm.
+
+---
+
 # Hướng dẫn art cho Faceless Ink Company
 
 Game tự nhận hình theo tên file, **không cần sửa code**. Chưa có file thì game dùng hình tạm.

@@ -126,6 +126,7 @@ func _build_room() -> void:
 			prep_screen.setup(flow.prep, func(): flow.begin_battle())
 		GameFlow.Phase.BATTLE:
 			var view := BattleView.new()
+			view.stage_number = flow.run.stage
 			_content.add_child(view)
 			view.setup(flow.room_flow, flow.on_battle_over)
 		_:

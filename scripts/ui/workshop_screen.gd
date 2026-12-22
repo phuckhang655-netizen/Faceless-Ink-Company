@@ -32,6 +32,16 @@ static func build(p_root: Control, p_run: RunState, p_catalog: MaskCatalog, p_db
 	return s
 
 
+func _icon(id: String) -> Control:
+	var tex := ArtLibrary.mask_texture(id)
+	var tr := TextureRect.new()
+	tr.texture = tex
+	tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	tr.custom_minimum_size = Vector2(64, 66) if tex != null else Vector2.ZERO
+	return tr
+
+
 func mask_text(m: Mask) -> String:
 	return "%s (%s): %s" % [catalog.display_name(m.id), m.quality_name(), str(catalog.masks.get(m.id, {}).get("mo_ta", ""))]
 
@@ -77,6 +87,7 @@ func _blueprints(box: VBoxContainer) -> void:
 			info += " Có thể làm hỏng bản vẽ!"
 		var p := UiKit.panel(UiKit.COLOR_PANEL, 12)
 		var row := UiKit.hbox(12)
+		row.add_child(_icon(id))
 		var t := UiKit.label(info, UiKit.FONT_SMALL)
 		t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		row.add_child(t)
@@ -109,6 +120,7 @@ func _inventory(box: VBoxContainer) -> void:
 		var m: Mask = run.mask_inventory[i]
 		var p := UiKit.panel(UiKit.COLOR_ACCENT.darkened(0.55) if m == selected else UiKit.COLOR_PANEL, 12)
 		var row := UiKit.hbox(12)
+		row.add_child(_icon(m.id))
 		var t := UiKit.label(mask_text(m), UiKit.FONT_SMALL)
 		t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		row.add_child(t)

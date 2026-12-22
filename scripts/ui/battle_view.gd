@@ -19,6 +19,7 @@ var _sprites: Dictionary = {}   # BattleUnit -> Sprite3D
 var _overlay: Control
 var _time_label: Label
 var _over := false
+var stage_number := 1   # ải hiện tại (1 đến 5) để chọn nền
 
 
 var _last_alive := -1
@@ -35,6 +36,15 @@ func setup(p_flow: RoomFlow, p_on_over: Callable) -> void:
 
 
 func _build_stage() -> void:
+	var bg := ArtLibrary.stage_background(stage_number)
+	if bg != null:
+		var tr := TextureRect.new()
+		tr.texture = bg
+		tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+		tr.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		add_child(tr)
 	var container := SubViewportContainer.new()
 	container.stretch = true
 	container.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -43,11 +53,12 @@ func _build_stage() -> void:
 	var vp := SubViewport.new()
 	vp.own_world_3d = true
 	vp.size = Vector2i(1232, 560)
+	vp.transparent_bg = bg != null
 	container.add_child(vp)
 	_stage = Node3D.new()
 	vp.add_child(_stage)
 	var env := Environment.new()
-	env.background_mode = Environment.BG_COLOR
+	env.background_mode = Environment.BG_CLEAR_COLOR if bg != null else Environment.BG_COLOR
 	env.background_color = Color(0.82, 0.82, 0.8)
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	env.ambient_light_color = Color.WHITE
@@ -69,7 +80,10 @@ func _build_stage() -> void:
 	var floor_node := MeshInstance3D.new()
 	floor_node.mesh = floor_mesh
 	floor_node.material_override = mat
-	_stage.add_child(floor_node)
+	if bg == null:
+		_stage.add_child(floor_node)
+	else:
+		floor_node.free()
 	_overlay = Control.new()
 	_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -83,7 +97,7 @@ func _build_hud() -> void:
 	add_child(top)
 	var left := UiKit.vbox(4)
 	left.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_time_label = UiKit.label("", 28, Color(0.1, 0.1, 0.12))
+	_time_label = UiKit.label("", 28, Color(0.95, 0.95, 0.9))
 	left.add_child(_time_label)
 	var spec := flow.spec
 	if spec.type == RoomSpec.Type.BOSS:
@@ -92,7 +106,7 @@ func _build_hud() -> void:
 		left.add_child(rule)
 	var syn := _synergy_text()
 	if syn != "":
-		left.add_child(UiKit.label(syn, 18, Color(0.1, 0.1, 0.12)))
+		left.add_child(UiKit.label(syn, 18, Color(0.95, 0.95, 0.9)))
 	top.add_child(left)
 	var skip := UiKit.button("Bỏ qua", Vector2(160, 80))
 	skip.name = "SkipBattle"
@@ -181,7 +195,7 @@ func sync_units() -> void:
 			sprite.pixel_size = 2.56 / float(sprite.texture.get_height())
 			sprite.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 			sprite.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
-			sprite.flip_h = unit.side == BattleUnit.Side.ENEMY
+			sprite.flip_h = art == null and unit.side == BattleUnit.Side.ENEMY
 			_stage.add_child(sprite)
 			_sprites[unit] = sprite
 		sprite.visible = unit.alive
