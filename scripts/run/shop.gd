@@ -14,18 +14,39 @@ var db: UnitDatabase
 ## Các lần gộp xảy ra sau lần mua gần nhất: mỗi phần tử {"id": String, "star": int}.
 var last_merges: Array = []
 var offers: Array = []  # id quân ở mỗi ô; "" nếu đã bán hết ô đó
+var rerolls: int = 0     # số lần làm mới ở phòng này (mỗi lần ra hàng khác, vẫn xác định theo hạt giống)
+var _room_index: int = -1
 
 
 func _init(p_run: RunState, p_db: UnitDatabase, room_index: int = -1) -> void:
 	run = p_run
 	db = p_db
+	_room_index = room_index
+	_roll()
+
+
+func _roll() -> void:
 	var pool: Array = []
 	for u: UnitData in db.purchasable():
 		pool.append(u.id)
 	pool.sort()  # thứ tự cố định để cùng hạt giống ra cùng hàng
-	var rng := run.room_rng(room_index, SHOP_SALT)
+	var rng := run.room_rng(_room_index, SHOP_SALT + 1000 * rerolls)
+	offers = []
 	for i in run.rules.shop_offer_size:
 		offers.append(pool[rng.randi_range(0, pool.size() - 1)])
+
+
+func reroll_cost() -> int:
+	return run.rules.shop_reroll_cost
+
+
+## Làm mới cả hàng (kể cả ô đã mua), tốn mực.
+func reroll() -> int:
+	if not run.spend_ink(reroll_cost()):
+		return Result.NOT_ENOUGH_INK
+	rerolls += 1
+	_roll()
+	return Result.OK
 
 
 func roster_capacity() -> int:

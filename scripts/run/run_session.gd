@@ -45,7 +45,7 @@ func checkpoint(field: Array = [], extra: Dictionary = {}) -> bool:
 ## Gọi khi phòng `spec` đã xong hẳn (sau tổng kết, ống tiêm và nhận thưởng). Ván kết thúc thì xóa ô lưu và trả về Outcome;
 ## chưa kết thúc thì sang phòng kế, lưu, và trả về null.
 func complete_room(spec: RoomSpec, won: bool) -> Endings.Outcome:
-	var eo := Endings.check(run, spec, won)
+	var eo := Endings.check(run, spec, won, Endings.cheapest_unit_price(run, db))
 	if eo != null:
 		store.finish_run(run, eo, spec.index + 1)
 		return eo

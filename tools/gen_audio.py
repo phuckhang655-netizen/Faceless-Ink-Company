@@ -36,7 +36,7 @@ def save(name, x, vol=0.6):
 N = {"C4": 261.63, "D4": 293.66, "E4": 329.63, "F4": 349.23, "G4": 392.0, "A4": 440.0, "B4": 493.88, "C5": 523.25, "E5": 659.25, "G5": 783.99, "C6": 1046.5}
 os.makedirs(OUT, exist_ok=True)
 # --- hiệu ứng ---
-save("click", sq(900, 0.05) * env(int(SR * 0.05), 0.001, 0.04), 0.35)
+save("click", lp(sine(520, 0.06) * env(int(SR * 0.06), 0.004, 0.05), 3), 0.12)
 save("hit", mix(lp(noise(0.09), 6) * env(int(SR * 0.09), 0.001, 0.08), sweep(300, 90, 0.09, "sine")), 0.5)
 save("death", mix(sweep(400, 60, 0.35, "sq") * env(int(SR * 0.35), 0.003, 0.3), lp(noise(0.3), 12) * 0.4 * env(int(SR * 0.3), 0.001, 0.28)), 0.55)
 save("ultimate", mix(sweep(200, 1200, 0.45, "sq") * env(int(SR * 0.45), 0.01, 0.2) * 0.6, sweep(100, 600, 0.45, "sine")), 0.6)

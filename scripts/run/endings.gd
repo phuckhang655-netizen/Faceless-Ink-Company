@@ -45,7 +45,7 @@ static func is_final_boss(spec: RoomSpec) -> bool:
 
 ## Gọi sau khi phòng `spec` đã tổng kết xong (kể cả ống tiêm, hợp đồng hết hạn). `won_room`: người chơi thắng trận phòng đó.
 ## Trả về Outcome nếu ván kết thúc ở đây, ngược lại null (ván còn tiếp).
-static func check(run: RunState, spec: RoomSpec, won_room: bool) -> Outcome:
+static func check(run: RunState, spec: RoomSpec, won_room: bool, min_price: int = -1) -> Outcome:
 	var o := Outcome.new()
 	o.ink = run.ink
 	o.needed = run.rules.wage_debt
@@ -64,7 +64,25 @@ static func check(run: RunState, spec: RoomSpec, won_room: bool) -> Outcome:
 		o.reason = "Bạn hết máu trước khi gặp được Chủ tịch."
 		run.ending = o.ending
 		return o
+	# Hết quân mà không đủ mực mua quân rẻ nhất thì không thể đánh tiếp: kết thúc ván thay vì kẹt.
+	if min_price >= 0 and run.ink < min_price and run.roster.all(func(u: BattleUnit): return u.injured):
+		o.ending = Ending.ROBBERY
+		o.reason = "Bạn không còn quân nào ra trận được và chỉ có %d mực, không đủ mua quân rẻ nhất (%d mực)." % [run.ink, min_price]
+		run.ending = o.ending
+		return o
 	return null
+
+
+## Giá quân rẻ nhất đang bán (tính cả phụ phí hợp đồng).
+static func cheapest_unit_price(run: RunState, db: UnitDatabase) -> int:
+	var best := -1
+	for u: UnitData in db.purchasable():
+		var price := u.gia
+		if ContractManager.active(run, "bao_hiem"):
+			price = ceili(price * (1.0 + float(ContractManager.cfg(run, "bao_hiem")["price_up"])) - 0.000001)
+		if best < 0 or price < best:
+			best = price
+	return best
 
 
 static func _reason_final(o: Outcome, enough: bool) -> String:

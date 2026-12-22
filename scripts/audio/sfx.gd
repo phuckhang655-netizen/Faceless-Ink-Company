@@ -26,6 +26,7 @@ func _init() -> void:
 func _ready() -> void:
 	for i in POOL:
 		var p := AudioStreamPlayer.new()
+		p.volume_db = -6.0
 		add_child(p)
 		_players.append(p)
 	_music = AudioStreamPlayer.new()

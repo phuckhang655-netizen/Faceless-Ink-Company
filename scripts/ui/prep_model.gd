@@ -33,6 +33,14 @@ func can_start() -> bool:
 
 # ---------- Cửa hàng ----------
 
+func reroll() -> void:
+	if shop.reroll() == Shop.Result.OK:
+		Sfx.play("buy")
+		message = "Đã làm mới cửa hàng."
+	else:
+		message = "Không đủ mực để làm mới."
+
+
 func buy(slot: int) -> bool:
 	var bought_id: String = str(shop.offers[slot]) if slot >= 0 and slot < shop.offers.size() else ""
 	var r := shop.buy(slot)

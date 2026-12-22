@@ -2,7 +2,7 @@ class_name UnitCell
 extends PanelContainer
 ## Một ô quân (trên lưới hoặc hàng chờ). Chạm để chọn, kéo thả để đổi chỗ. Quân null là ô trống.
 
-const SIZE := Vector2(132, 104)
+const SIZE := Vector2(100, 76)
 
 var unit: BattleUnit = null
 var on_tap: Callable = Callable()          # func()
@@ -18,11 +18,11 @@ func setup(p_unit: BattleUnit, selected: bool, caption: String = "") -> void:
 	if selected:
 		sb.bg_color = Color(0.45, 0.36, 0.10)
 	sb.set_corner_radius_all(10)
-	sb.set_content_margin_all(6)
+	sb.set_content_margin_all(3)
 	sb.border_color = UiKit.COLOR_ACCENT if selected else Color(0.3, 0.3, 0.38)
 	sb.set_border_width_all(2)
 	add_theme_stylebox_override("panel", sb)
-	var l := UiKit.label("", 18)
+	var l := UiKit.label("", 15)
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	if unit == null:

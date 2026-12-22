@@ -161,7 +161,7 @@ static func _unit_from_dict(d: Variant, db: UnitDatabase) -> BattleUnit:
 ## (cùng hạt giống nên cùng hàng) rồi gọi `restore_room` để áp phần đã mua/bán.
 static func room_extra(handler: Object) -> Dictionary:
 	if handler is Shop:
-		return {"kind": "shop", "offers": handler.offers.duplicate()}
+		return {"kind": "shop", "offers": handler.offers.duplicate(), "rerolls": handler.rerolls}
 	if handler is BlackMarket:
 		return {"kind": "market", "slots": handler.slots.duplicate(true)}
 	if handler is WaterMachine:
@@ -178,6 +178,7 @@ static func restore_room(handler: Object, extra: Dictionary) -> void:
 		"shop":
 			if handler is Shop:
 				handler.offers = (extra.get("offers", []) as Array).duplicate()
+				handler.rerolls = int(extra.get("rerolls", 0))
 		"market":
 			if handler is BlackMarket:
 				handler.slots = (extra.get("slots", []) as Array).duplicate(true)

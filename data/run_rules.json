@@ -5,6 +5,7 @@
   "wage_debt": 2000,
   "bench_size": 5,
   "shop_offer_size": 5,
+  "shop_reroll_cost": 15,
   "field_slots_max": 8,
   "sell_ratio": 0.7,
   "star_multipliers": [

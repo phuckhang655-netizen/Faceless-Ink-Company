@@ -39,7 +39,7 @@ func setup(p_flow: GameFlow) -> void:
 	var column := UiKit.vbox(0)
 	column.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(column)
-	_bar = UiKit.panel(Color(0.12, 0.12, 0.16))
+	_bar = UiKit.panel(Color(0.12, 0.12, 0.16), 8)
 	column.add_child(_bar)
 	var margin := MarginContainer.new()
 	margin.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -163,9 +163,9 @@ func _build_bar() -> void:
 		return
 	var run := flow.run
 	var row := UiKit.hbox(24)
-	row.add_child(UiKit.label("Mực: %d" % run.ink, UiKit.FONT, UiKit.COLOR_ACCENT, false))
-	row.add_child(UiKit.label("Máu: %d/%d" % [run.hp, run.max_hp], UiKit.FONT, UiKit.COLOR_BAD if run.hp <= 30 else Color.WHITE, false))
-	row.add_child(UiKit.label("Ải %d, phòng %d" % [run.stage, run.room], UiKit.FONT, Color.WHITE, false))
+	row.add_child(UiKit.label("Mực: %d" % run.ink, UiKit.FONT_SMALL, UiKit.COLOR_ACCENT, false))
+	row.add_child(UiKit.label("Máu: %d/%d" % [run.hp, run.max_hp], UiKit.FONT_SMALL, UiKit.COLOR_BAD if run.hp <= 30 else Color.WHITE, false))
+	row.add_child(UiKit.label("Ải %d, phòng %d" % [run.stage, run.room], UiKit.FONT_SMALL, Color.WHITE, false))
 	if run.contract_id != "":
 		row.add_child(UiKit.label(ContractManager.display_name(run.contract_id), UiKit.FONT_SMALL, Color.WHITE, false))
 	row.add_child(UiKit.label("Ống tiêm: %d" % run.syringes, UiKit.FONT_SMALL, Color.WHITE, false))
@@ -173,7 +173,7 @@ func _build_bar() -> void:
 		var spacer := Control.new()
 		spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		row.add_child(spacer)
-		var wb := UiKit.button("Xưởng", Vector2(140, 52))
+		var wb := UiKit.button("Xưởng", Vector2(120, 44))
 		wb.name = "OpenWorkshop"
 		wb.pressed.connect(open_workshop)
 		row.add_child(wb)
