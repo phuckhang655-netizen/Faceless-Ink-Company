@@ -33,7 +33,27 @@ func setup(p_unit: BattleUnit, selected: bool, caption: String = "") -> void:
 		var mask := " [M]" if unit.mask != null else ""
 		var hurt := " (thương)" if unit.injured else ""
 		l.text = "%s\n%s%s%s" % [unit.data.ten, stars, mask, hurt]
-	add_child(l)
+	var art := ArtLibrary.unit_texture(unit.data.id) if unit != null else null
+	if art != null:
+		var box := VBoxContainer.new()
+		box.mouse_filter = Control.MOUSE_FILTER_PASS
+		var tr := TextureRect.new()
+		tr.texture = art
+		tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		tr.custom_minimum_size = Vector2(0, 0)
+		tr.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		tr.mouse_filter = Control.MOUSE_FILTER_PASS
+		box.add_child(tr)
+		l.size_flags_vertical = Control.SIZE_SHRINK_END
+		l.autowrap_mode = TextServer.AUTOWRAP_OFF
+		l.clip_text = true
+		l.text = l.text.replace("\n", " ")
+		clip_contents = true
+		box.add_child(l)
+		add_child(box)
+	else:
+		add_child(l)
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	l.mouse_filter = Control.MOUSE_FILTER_PASS
 

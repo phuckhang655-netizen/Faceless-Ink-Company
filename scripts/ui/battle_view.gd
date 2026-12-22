@@ -175,8 +175,10 @@ func sync_units() -> void:
 		var sprite: Sprite3D = _sprites.get(unit)
 		if sprite == null:
 			sprite = Sprite3D.new()
-			sprite.texture = ALLY_TEXTURE if unit.side == BattleUnit.Side.PLAYER else ENEMY_TEXTURE
-			sprite.pixel_size = 0.01
+			var art := ArtLibrary.unit_texture(unit.data.id)
+			sprite.texture = art if art != null else (ALLY_TEXTURE if unit.side == BattleUnit.Side.PLAYER else ENEMY_TEXTURE)
+			# Hình vẽ tay mọi cỡ đều quy về cao 2,56 đơn vị như hình tạm.
+			sprite.pixel_size = 2.56 / float(sprite.texture.get_height())
 			sprite.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 			sprite.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
 			sprite.flip_h = unit.side == BattleUnit.Side.ENEMY
