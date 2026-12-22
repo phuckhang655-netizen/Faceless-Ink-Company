@@ -8,6 +8,7 @@ var _bar: PanelContainer
 var _content: Control
 var _in_settings := false
 var _in_workshop := false
+var _in_contracts := false
 var sfx: Sfx
 var _last_ink := -1
 var _low_hp := false
@@ -92,6 +93,9 @@ func _refresh() -> void:
 			_refresh()
 		)
 		return
+	if _in_contracts:
+		ContractsScreen.build(_content, flow, close_contracts)
+		return
 	if _in_workshop:
 		WorkshopScreen.build(_content, flow.run, flow.catalog, flow.db, close_workshop)
 		return
@@ -148,6 +152,17 @@ func open_workshop() -> void:
 		_refresh()
 
 
+func open_contracts() -> void:
+	if flow.run != null and not _in_settings:
+		_in_contracts = true
+		_refresh()
+
+
+func close_contracts() -> void:
+	_in_contracts = false
+	_refresh()
+
+
 func close_workshop() -> void:
 	_in_workshop = false
 	flow.checkpoint()
@@ -159,6 +174,7 @@ func _build_bar() -> void:
 	UiKit.clear(_bar)
 	if flow.screen == GameFlow.Screen.MENU or flow.screen == GameFlow.Screen.ENDING:
 		_in_workshop = false
+		_in_contracts = false
 	var show := flow.run != null and flow.screen != GameFlow.Screen.MENU and flow.screen != GameFlow.Screen.ENDING and not _in_settings
 	_bar.visible = show
 	if not show:
@@ -168,13 +184,17 @@ func _build_bar() -> void:
 	row.add_child(UiKit.label("Mực: %d" % run.ink, UiKit.FONT_SMALL, UiKit.COLOR_ACCENT, false))
 	row.add_child(UiKit.label("Máu: %d/%d" % [run.hp, run.max_hp], UiKit.FONT_SMALL, UiKit.COLOR_BAD if run.hp <= 30 else Color.WHITE, false))
 	row.add_child(UiKit.label("Ải %d, phòng %d" % [run.stage, run.room], UiKit.FONT_SMALL, Color.WHITE, false))
-	if run.contract_id != "":
-		row.add_child(UiKit.label(ContractManager.display_name(run.contract_id), UiKit.FONT_SMALL, Color.WHITE, false))
 	row.add_child(UiKit.label("Ống tiêm: %d" % run.syringes, UiKit.FONT_SMALL, Color.WHITE, false))
-	if can_open_workshop() and not _in_workshop:
-		var spacer := Control.new()
-		spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		row.add_child(spacer)
+	var spacer := Control.new()
+	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(spacer)
+	var in_battle := flow.screen == GameFlow.Screen.ROOM and flow.phase == GameFlow.Phase.BATTLE and flow.special == null
+	if not _in_contracts and not in_battle and flow.screen != GameFlow.Screen.CONTRACT:
+		var cb := UiKit.button("Hợp đồng", Vector2(150, 44))
+		cb.name = "OpenContracts"
+		cb.pressed.connect(open_contracts)
+		row.add_child(cb)
+	if can_open_workshop() and not _in_workshop and not _in_contracts:
 		var wb := UiKit.button("Xưởng", Vector2(120, 44))
 		wb.name = "OpenWorkshop"
 		wb.pressed.connect(open_workshop)

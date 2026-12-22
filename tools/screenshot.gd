@@ -47,6 +47,10 @@ func _ready() -> void:
 	MaskWorkshop.craft(f.run, cat.ids()[0])
 	root.open_workshop()
 	await _snap("workshop")
+	var m: Mask = f.run.mask_inventory[0]
+	root.close_workshop()
+	root.open_contracts()
+	await _snap("contracts")
 	get_tree().quit()
 
 func _snap(name: String) -> void:

@@ -21,6 +21,7 @@ func _init() -> void:
 	_test_event_resume()
 	_test_market()
 	_test_workshop()
+	_test_contract_view()
 	for r in _roots:
 		r.queue_free()
 	AbilityRegistry.clear()
@@ -39,6 +40,14 @@ func _press(root: Node, name: String) -> bool:
 	var b := root.find_child(name, true, false)
 	if b is Button and not b.disabled:
 		b.pressed.emit()
+		return true
+	return false
+
+
+func _tap(root: Node, name: String) -> bool:
+	var c := root.find_child(name, true, false)
+	if c is UnitCell and (c as UnitCell).on_tap.is_valid():
+		(c as UnitCell).on_tap.call()
 		return true
 	return false
 
@@ -171,16 +180,17 @@ func _test_workshop() -> void:
 	MaskWorkshop.take_blueprint(f.run, _cat, id)
 	f.run.add_unit(BattleUnit.new(_db.get_unit("ke_toan_vien"), BattleUnit.Side.PLAYER))
 	_expect(_press(root, "OpenWorkshop"), "mở xưởng")
-	_expect(root.find_child("Craft_" + id, true, false) != null and root.find_child("CloseWorkshop", true, false) != null, "xưởng hiện bản vẽ")
+	_expect(root.find_child("Craft_" + id, true, false) != null and root.find_child("CloseWorkshop", true, false) != null, "xưởng hiện bản vẽ và nút chế")
 	var ink0 := f.run.ink
 	_press(root, "Craft_" + id)
 	_expect(f.run.mask_inventory.size() == 1 and f.run.ink == ink0 - MaskWorkshop.craft_cost(f.run), "chế được mặt nạ, trừ mực")
-	_expect(root.find_child("Attach_0", true, false) == null, "chưa chọn mặt nạ thì chưa có nút Gắn")
-	_press(root, "SelectMask_0")
-	_expect(_press(root, "Attach_0"), "chọn rồi gắn")
+	_expect(_press(root, "AttachMask_0"), "bấm Gắn trên mặt nạ")
+	_expect(root.find_child("AttachUnit_0", true, false) != null, "hiện lưới quân để chọn")
+	_expect(_tap(root, "AttachUnit_0"), "chạm quân để gắn")
 	_expect(f.run.roster[0].mask != null and f.run.mask_inventory.is_empty(), "mặt nạ lên quân")
 	var ink1 := f.run.ink
-	_press(root, "Detach_0")
+	_expect(_press(root, "DetachMode") and root.find_child("DetachUnit_0", true, false) != null, "chế độ gỡ hiện lưới quân")
+	_tap(root, "DetachUnit_0")
 	_expect(f.run.roster[0].mask == null and f.run.mask_inventory.size() == 1 and f.run.ink == ink1 - int(_rules.masks["swap_cost"]), "gỡ về kho tốn mực")
 	_press(root, "DiscardMask_0")
 	_expect(f.run.mask_inventory.is_empty(), "bỏ mặt nạ")
@@ -188,4 +198,37 @@ func _test_workshop() -> void:
 	_expect(root.find_child("LeaveRoom", true, false) != null and root.find_child("CloseWorkshop", true, false) == null, "đóng xưởng về phòng")
 	f.leave_special()
 	_expect(root.find_child("OpenWorkshop", true, false) != null, "màn đường đi cũng có nút xưởng")
+	f.store.clear_run()
+
+
+func _test_contract_view() -> void:
+	var s := _setup("cv", RoomSpec.Type.REST)
+	var f: GameFlow = s[0]
+	var root: GameRoot = s[1]
+	f.enter_room()
+	_expect(root.find_child("OpenContracts", true, false) != null, "có nút Hợp đồng")
+	_expect(_press(root, "OpenContracts"), "mở màn hợp đồng")
+	_expect(root.find_child("CloseContracts", true, false) != null, "màn hợp đồng hiện")
+	var found := false
+	for l in root.find_children("*", "Label", true, false):
+		if (l as Label).text.contains(ContractManager.display_name(f.run.contract_id)) and f.run.contract_id != "":
+			found = true
+	_expect(found, "hiện tên hợp đồng đang hiệu lực")
+	_press(root, "CloseContracts")
+	_expect(root.find_child("CloseContracts", true, false) == null, "đóng màn hợp đồng")
+	# Mở rộng biên chế: ký xong có thêm ô; sang ải sau giữ thì tốn mực, bỏ thì mất ô
+	var run := f.run
+	var slots0 := run.field_slots()
+	run.contract_id = ""
+	run.ink = 1000
+	_expect(ContractManager.sign(run, "mo_rong") == ContractManager.Result.OK, "ký Mở rộng biên chế")
+	_expect(run.field_slots() == slots0 + 1 and run.ink < 1000, "ký xong có thêm 1 ô và tốn mực")
+	_expect(ContractsScreen.slot_summary(run).contains("mở rộng 1"), "bảng tóm tắt ô có ghi ô mở rộng")
+	run.stage += 1
+	var ink1 := run.ink
+	var kept := ContractManager.maintain_expansion(run, 1)
+	_expect(kept == 1 and run.ink == ink1 - ContractManager.expansion_keep_price(run) and run.field_slots() == run.rules.field_slots(run.stage, 0) + 1, "giữ ô sang ải sau: tốn mực, còn ô")
+	run.stage += 1
+	var ink2 := run.ink
+	_expect(ContractManager.maintain_expansion(run, 0) == 0 and run.ink == ink2 and run.field_slots() == run.rules.field_slots(run.stage, 0), "bỏ ô: không tốn mực, mất ô")
 	f.store.clear_run()

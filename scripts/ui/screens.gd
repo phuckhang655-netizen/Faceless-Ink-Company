@@ -97,6 +97,7 @@ static func contract(root: Control, flow: GameFlow) -> void:
 	var box := UiKit.vbox(14)
 	box.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	box.add_child(UiKit.label("Ải %d: chọn một hợp đồng quỷ" % run.stage, UiKit.FONT_BIG, UiKit.COLOR_ACCENT))
+	box.add_child(UiKit.label(ContractsScreen.slot_summary(run), UiKit.FONT_SMALL))
 	var msg := UiKit.label("", UiKit.FONT_SMALL, UiKit.COLOR_BAD)
 	var kept_note := UiKit.label("", UiKit.FONT_SMALL)
 	if flow.expansion_to_keep() > 0:
@@ -173,6 +174,8 @@ static func path(root: Control, flow: GameFlow) -> void:
 	var box := UiKit.vbox(18)
 	box.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	box.add_child(UiKit.label("Ải %d: %s" % [run.stage, flow.stage_name()], UiKit.FONT_BIG, UiKit.COLOR_ACCENT))
+	if run.contract_id != "":
+		box.add_child(UiKit.label("Hợp đồng: %s. %s" % [ContractManager.display_name(run.contract_id), ContractsScreen.slot_summary(run)], UiKit.FONT_SMALL))
 	var strip := UiKit.hbox(12)
 	strip.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	for r: Dictionary in flow.path_rooms():

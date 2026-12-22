@@ -17,7 +17,9 @@ var catalog: MaskCatalog
 var db: UnitDatabase
 var on_back: Callable
 var root: Control
-var selected: Mask = null
+var selected_bp := ""        # bản vẽ đang chọn ở cột giữa
+var mode := "main"           # main, attach (chọn quân để gắn), detach (chọn quân để gỡ)
+var pending: Mask = null     # mặt nạ đang chờ gắn
 var message := ""
 
 
@@ -32,16 +34,6 @@ static func build(p_root: Control, p_run: RunState, p_catalog: MaskCatalog, p_db
 	return s
 
 
-func _icon(id: String) -> Control:
-	var tex := ArtLibrary.mask_texture(id)
-	var tr := TextureRect.new()
-	tr.texture = tex
-	tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	tr.custom_minimum_size = Vector2(64, 66) if tex != null else Vector2.ZERO
-	return tr
-
-
 func mask_text(m: Mask) -> String:
 	return "%s (%s): %s" % [catalog.display_name(m.id), m.quality_name(), str(catalog.masks.get(m.id, {}).get("mo_ta", ""))]
 
@@ -51,57 +43,138 @@ func _report(r: int, ok_text: String) -> void:
 	_build()
 
 
+func _icon(id: String, size: Vector2 = Vector2(64, 66)) -> Control:
+	var tex := ArtLibrary.mask_texture(id)
+	var tr := TextureRect.new()
+	tr.texture = tex
+	tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	tr.custom_minimum_size = size if tex != null else Vector2.ZERO
+	tr.mouse_filter = Control.MOUSE_FILTER_PASS
+	return tr
+
+
+func _small_button(text: String, name: String, w: float = 0.0) -> Button:
+	var b := UiKit.button(text, Vector2(w, 52))
+	b.name = name
+	b.add_theme_font_size_override("font_size", 20)
+	return b
+
+
+## Một cột có tiêu đề và vùng cuộn riêng (ngưỡng kéo lớn để chạm nút không bị nhầm với vuốt).
+func _column(title: String) -> VBoxContainer:
+	var p := UiKit.panel(UiKit.COLOR_PANEL, 8)
+	p.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	p.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	var outer := UiKit.vbox(6)
+	outer.add_child(UiKit.label(title, 22, UiKit.COLOR_ACCENT, false))
+	var sc := ScrollContainer.new()
+	sc.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	sc.scroll_deadzone = 30
+	outer.add_child(sc)
+	var inner := UiKit.vbox(8)
+	inner.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	sc.add_child(inner)
+	p.add_child(outer)
+	_body.add_child(p)
+	return inner
+
+
+var _body: HBoxContainer
+
+
 func _build() -> void:
 	UiKit.clear(root)
-	var scroll := ScrollContainer.new()
-	scroll.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	root.add_child(scroll)
-	var box := UiKit.vbox(12)
-	box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	box.custom_minimum_size = Vector2(1100, 0)
-	scroll.add_child(box)
-	var head := UiKit.hbox(20)
-	head.add_child(UiKit.label("Xưởng mặt nạ", UiKit.FONT_BIG, UiKit.COLOR_ACCENT, false))
-	var back := UiKit.button("Đóng xưởng", Vector2(280, 72))
-	back.name = "CloseWorkshop"
-	back.pressed.connect(on_back)
+	var page := UiKit.vbox(8)
+	page.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	root.add_child(page)
+	var head := UiKit.hbox(16)
+	head.add_child(UiKit.label("Xưởng mặt nạ", 34, UiKit.COLOR_ACCENT, false))
+	var spacer := Control.new()
+	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	head.add_child(spacer)
+	var back := UiKit.button("Đóng xưởng" if mode == "main" else "Hủy", Vector2(240, 56))
+	back.name = "CloseWorkshop" if mode == "main" else "CancelMode"
+	back.pressed.connect(on_back if mode == "main" else func():
+		mode = "main"
+		pending = null
+		message = ""
+		_build()
+	)
 	head.add_child(back)
-	box.add_child(head)
+	page.add_child(head)
 	if message != "":
-		box.add_child(UiKit.label(message, UiKit.FONT, UiKit.COLOR_ACCENT))
-	_blueprints(box)
-	_inventory(box)
-	_units(box)
+		page.add_child(UiKit.label(message, 20, UiKit.COLOR_ACCENT))
+	_body = HBoxContainer.new()
+	_body.add_theme_constant_override("separation", 8)
+	_body.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	page.add_child(_body)
+	if mode == "main":
+		_blueprint_column()
+		_work_column()
+		_mask_column()
+	else:
+		_pick_unit()
 
 
-func _blueprints(box: VBoxContainer) -> void:
-	box.add_child(UiKit.label("Bản vẽ (chế tốn %d mực)" % MaskWorkshop.craft_cost(run), UiKit.FONT, Color.WHITE))
+# ---------- Cột 1: kho bản vẽ ----------
+func _blueprint_column() -> void:
+	var col := _column("Kho bản vẽ")
 	if run.blueprint_wear.is_empty():
-		box.add_child(UiKit.label("Chưa có bản vẽ nào. Nhặt ở phần thưởng, sự kiện hoặc Chợ đen.", UiKit.FONT_SMALL, Color(0.7, 0.7, 0.78)))
+		col.add_child(UiKit.label("Chưa có bản vẽ. Nhặt ở phần thưởng, sự kiện hoặc Chợ đen.", 16, Color(0.7, 0.7, 0.78)))
+		return
+	if not run.blueprint_wear.has(selected_bp):
+		selected_bp = str(run.blueprint_wear.keys()[0])
 	for id: String in run.blueprint_wear.keys():
-		var wear: int = run.blueprint_wear[id]
-		var ch := MaskWorkshop.quality_chances(run, wear)
-		var info := "%s\n%s\nĐộ mòn %d%%. Thường %d%%, Hiếm %d%%, Truyền thuyết %d%%." % [catalog.display_name(id), str(catalog.masks[id].get("mo_ta", "")), wear, int(ch[0]), int(ch[1]), int(ch[2])]
-		if MaskWorkshop.may_break(run, id):
-			info += " Có thể làm hỏng bản vẽ!"
-		var p := UiKit.panel(UiKit.COLOR_PANEL, 12)
-		var row := UiKit.hbox(12)
-		row.add_child(_icon(id))
-		var t := UiKit.label(info, UiKit.FONT_SMALL)
+		var p := UiKit.panel(UiKit.COLOR_ACCENT.darkened(0.55) if id == selected_bp else Color(0.1, 0.1, 0.14), 6)
+		var row := UiKit.hbox(8)
+		row.add_child(_icon(id, Vector2(48, 50)))
+		var t := UiKit.label("%s\nMòn %d%%" % [catalog.display_name(id), int(run.blueprint_wear[id])], 17)
 		t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		row.add_child(t)
-		var craft := UiKit.button("Chế", Vector2(160, 64))
-		craft.name = "Craft_" + id
+		var b := _small_button("Chọn", "SelectBp_" + id, 100)
+		b.pressed.connect(func():
+			selected_bp = id
+			message = ""
+			_build()
+		)
+		row.add_child(b)
+		p.add_child(row)
+		col.add_child(p)
+
+
+# ---------- Cột 2: chế và sửa ----------
+func _work_column() -> void:
+	var col := _column("Chế và sửa")
+	if selected_bp == "" or not run.blueprint_wear.has(selected_bp):
+		col.add_child(UiKit.label("Chọn một bản vẽ ở cột bên trái.", 16, Color(0.7, 0.7, 0.78)))
+	else:
+		var id := selected_bp
+		var wear: int = run.blueprint_wear[id]
+		var ch := MaskWorkshop.quality_chances(run, wear)
+		col.add_child(_icon(id, Vector2(0, 150)))
+		col.add_child(UiKit.label(catalog.display_name(id), 22, Color.WHITE))
+		col.add_child(UiKit.label(str(catalog.masks[id].get("mo_ta", "")), 16))
+		var info := "Độ mòn %d%%\nThường %d%%, Hiếm %d%%, Truyền thuyết %d%%" % [wear, int(ch[0]), int(ch[1]), int(ch[2])]
+		if MaskWorkshop.may_break(run, id):
+			info += "\nCó thể làm hỏng bản vẽ!"
+		col.add_child(UiKit.label(info, 16))
+		var craft := _small_button("Chế (%d mực)" % MaskWorkshop.craft_cost(run), "Craft_" + id)
 		craft.pressed.connect(func(): _craft(id))
-		row.add_child(craft)
-		var rep := UiKit.button("Sửa 10%", Vector2(200, 64))
-		rep.name = "Repair_" + id
+		col.add_child(craft)
+		var rep := _small_button("Sửa 10%", "Repair_" + id)
 		rep.disabled = wear < 10
 		rep.pressed.connect(func(): _report(MaskWorkshop.repair(run, id, 10), "Đã sửa 10%."))
-		row.add_child(rep)
-		p.add_child(row)
-		box.add_child(p)
+		col.add_child(rep)
+	col.add_child(HSeparator.new())
+	var det := _small_button("Gỡ mặt nạ khỏi quân", "DetachMode")
+	det.pressed.connect(func():
+		mode = "detach"
+		message = "Chọn quân cần gỡ mặt nạ (tốn %d mực)." % int(run.rules.masks["swap_cost"])
+		_build()
+	)
+	col.add_child(det)
 
 
 func _craft(id: String) -> void:
@@ -114,63 +187,97 @@ func _craft(id: String) -> void:
 		_report(r, "")
 
 
-func _inventory(box: VBoxContainer) -> void:
-	box.add_child(UiKit.label("Kho mặt nạ (%d/%d). Chạm mặt nạ để chọn rồi gắn lên quân." % [run.mask_inventory.size(), int(run.rules.masks["inventory_max"])], UiKit.FONT, Color.WHITE))
+# ---------- Cột 3: kho mặt nạ ----------
+func _mask_column() -> void:
+	var col := _column("Kho mặt nạ (%d/%d)" % [run.mask_inventory.size(), int(run.rules.masks["inventory_max"])])
+	if run.mask_inventory.is_empty():
+		col.add_child(UiKit.label("Chưa có mặt nạ. Chế từ bản vẽ.", 16, Color(0.7, 0.7, 0.78)))
 	for i in run.mask_inventory.size():
 		var m: Mask = run.mask_inventory[i]
-		var p := UiKit.panel(UiKit.COLOR_ACCENT.darkened(0.55) if m == selected else UiKit.COLOR_PANEL, 12)
-		var row := UiKit.hbox(12)
-		row.add_child(_icon(m.id))
-		var t := UiKit.label(mask_text(m), UiKit.FONT_SMALL)
+		var p := UiKit.panel(Color(0.1, 0.1, 0.14), 6)
+		var v := UiKit.vbox(4)
+		var row := UiKit.hbox(8)
+		row.add_child(_icon(m.id, Vector2(48, 50)))
+		var t := UiKit.label(mask_text(m), 16)
 		t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		row.add_child(t)
-		var sel := UiKit.button("Bỏ chọn" if m == selected else "Chọn", Vector2(180, 60))
-		sel.name = "SelectMask_%d" % i
-		sel.pressed.connect(func():
-			selected = null if m == selected else m
-			message = ""
+		v.add_child(row)
+		var btns := UiKit.hbox(6)
+		var attach := _small_button("Gắn", "AttachMask_%d" % i)
+		attach.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		attach.pressed.connect(func():
+			pending = m
+			mode = "attach"
+			message = "Chạm vào quân để gắn: %s." % catalog.display_name(m.id)
 			_build()
 		)
-		row.add_child(sel)
-		var drop := UiKit.button("Bỏ đi", Vector2(160, 60))
-		drop.name = "DiscardMask_%d" % i
+		var drop := _small_button("Bỏ đi", "DiscardMask_%d" % i)
+		drop.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		drop.pressed.connect(func():
 			MaskWorkshop.discard(run, m)
-			if selected == m:
-				selected = null
 			_report(MaskWorkshop.Result.OK, "Đã bỏ mặt nạ.")
 		)
-		row.add_child(drop)
-		p.add_child(row)
-		box.add_child(p)
+		btns.add_child(attach)
+		btns.add_child(drop)
+		v.add_child(btns)
+		p.add_child(v)
+		col.add_child(p)
 
 
-func _units(box: VBoxContainer) -> void:
-	box.add_child(UiKit.label("Quân (gỡ mặt nạ tốn %d mực)" % int(run.rules.masks["swap_cost"]), UiKit.FONT, Color.WHITE))
-	for i in run.roster.size():
-		var u: BattleUnit = run.roster[i]
-		var p := UiKit.panel(UiKit.COLOR_PANEL, 12)
-		var row := UiKit.hbox(12)
-		var txt := "%s ★%d: %s" % [u.data.ten, u.star, mask_text(u.mask) if u.mask != null else "chưa đeo mặt nạ"]
-		var t := UiKit.label(txt, UiKit.FONT_SMALL)
-		t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		row.add_child(t)
+# ---------- Chọn quân trên lưới (gắn hoặc gỡ) ----------
+func _pick_unit() -> void:
+	Formation.sync(run)
+	var left := UiKit.vbox(6)
+	left.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_body.add_child(left)
+	var grid := GridContainer.new()
+	grid.columns = FormationGrid.ROWS
+	grid.add_theme_constant_override("h_separation", 6)
+	grid.add_theme_constant_override("v_separation", 6)
+	for col in FormationGrid.COLS:
+		for row in range(FormationGrid.ROWS - 1, -1, -1):
+			var cell := Formation.cell_index(row, col)
+			grid.add_child(_unit_cell(run.layout[cell]))
+	left.add_child(UiKit.label("Trên lưới", 18, UiKit.COLOR_ACCENT, false))
+	left.add_child(grid)
+	left.add_child(UiKit.label("Hàng chờ", 18, Color.WHITE, false))
+	var bench := HBoxContainer.new()
+	bench.add_theme_constant_override("separation", 6)
+	var bu := Formation.bench_units(run)
+	for i in run.rules.bench_size:
+		bench.add_child(_unit_cell(bu[i] if i < bu.size() else null))
+	left.add_child(bench)
+
+
+func _unit_cell(u: BattleUnit) -> Control:
+	var c := UnitCell.new()
+	var highlight := u != null and ((mode == "attach" and u.mask == null) or (mode == "detach" and u.mask != null))
+	c.setup(u, highlight, "")
+	if u != null:
+		var idx := run.roster.find(u)
+		c.name = ("AttachUnit_%d" if mode == "attach" else "DetachUnit_%d") % idx
+		c.on_tap = func(): _tap_unit(u)
+	return c
+
+
+func _tap_unit(u: BattleUnit) -> void:
+	if mode == "attach":
 		if u.mask != null:
-			var d := UiKit.button("Gỡ", Vector2(160, 60))
-			d.name = "Detach_%d" % i
-			d.pressed.connect(func(): _report(MaskWorkshop.detach(run, u), "Đã gỡ mặt nạ về kho."))
-			row.add_child(d)
-		elif selected != null:
-			var a := UiKit.button("Gắn", Vector2(160, 60))
-			a.name = "Attach_%d" % i
-			a.pressed.connect(func():
-				var m := selected
-				selected = null
-				var r := MaskWorkshop.attach(run, m, u)
-				if r == MaskWorkshop.Result.OK:
-					Sfx.play("attach")
-				_report(r, "Đã gắn mặt nạ.")
-			)
-			row.add_child(a)
-		p.add_child(row)
-		box.add_child(p)
+			message = "%s đã đeo mặt nạ. Hãy gỡ mặt nạ cũ trước." % u.data.ten
+			_build()
+			return
+		var m := pending
+		var r := MaskWorkshop.attach(run, m, u)
+		if r == MaskWorkshop.Result.OK:
+			Sfx.play("attach")
+		mode = "main"
+		pending = null
+		_report(r, "Đã gắn mặt nạ lên %s." % u.data.ten)
+	else:
+		if u.mask == null:
+			message = "%s chưa đeo mặt nạ." % u.data.ten
+			_build()
+			return
+		var r := MaskWorkshop.detach(run, u)
+		mode = "main"
+		_report(r, "Đã gỡ mặt nạ của %s về kho." % u.data.ten)
