@@ -1,15 +1,43 @@
 #!/usr/bin/env python3
-"""Vẽ hình nhân vật bằng code (phong cách: nét đen đậm, tô phẳng, không có mặt). Chạy: python3 tools/gen_art.py
+"""Vẽ hình nhân vật bằng code theo GDD mục 11: đen trắng, hoạt hình thập niên 90, viền dày, đổ bóng bằng nét gạch chéo, đầu trống trơn. Chạy: python3 tools/gen_art.py
 Kết quả: assets/art/units/<id>.png (256x512, nền trong suốt, nhìn sang phải). Bạn có thể ghi đè bằng hình vẽ tay cùng tên."""
 from PIL import Image, ImageDraw
+import numpy as np
 import os
 S = 3
 W, H = 256 * S, 512 * S
 OUT = os.path.join(os.path.dirname(__file__), "..", "assets", "art", "units")
 INK = (18, 18, 24, 255)
 SKIN = (233, 224, 210, 255)
-LW = 5 * S
+LW = 7 * S
 DEP = {"Pháp chế": (112, 72, 168), "Kế toán": (62, 140, 92), "Marketing": (226, 138, 52), "Bảo vệ": (60, 100, 176), "Boss": (150, 30, 40)}
+
+TONES = np.array([78, 128, 182, 228, 252])
+def toon(im):
+    """Đổi sang đen trắng 5 mức xám, rồi vẽ nét gạch chéo ở mép phải và mép dưới mỗi hình (đổ bóng kiểu hoạt hình cũ)."""
+    a = np.array(im).astype(np.int32)
+    alpha = a[..., 3] > 128
+    lum = (0.3 * a[..., 0] + 0.59 * a[..., 1] + 0.11 * a[..., 2])
+    is_ink = lum < 26
+    idx = np.abs(lum[..., None] - TONES[None, None, :]).argmin(-1)
+    gray = TONES[idx]
+    gray[is_ink] = 12
+    out = np.zeros_like(a)
+    out[..., 0] = out[..., 1] = out[..., 2] = gray
+    out[..., 3] = np.where(alpha, 255, 0)
+    # bóng gạch: vùng mép phải/dưới của từng mảng màu (so với chính nó dịch lên trái)
+    d = 7 * S
+    yy, xx = np.mgrid[0:a.shape[0], 0:a.shape[1]]
+    shadow = np.zeros(alpha.shape, bool)
+    for t in np.unique(gray):
+        if t < 120 or t == 12: continue
+        m = (gray == t) & alpha
+        sh = np.roll(np.roll(m, -d, axis=0), -d, axis=1)
+        shadow |= m & ~sh
+    hatch = ((xx - yy) % (6 * S) < 2 * S)
+    h = shadow & hatch
+    out[h, 0] = out[h, 1] = out[h, 2] = 12
+    return Image.fromarray(out.astype(np.uint8), "RGBA")
 
 def sh(c, f): return tuple(max(0, min(255, int(v * f))) for v in c[:3]) + (255,)
 
@@ -31,7 +59,7 @@ class Fig:
     def body(s, hair=None, hat=None, tie=True):
         k, w, x = s.k, s.w, s.x
         f = s.feet
-        leg_h, tor_h, head_r = 120 * k, 130 * k, 36 * k
+        leg_h, tor_h, head_r = 105 * k, 118 * k, 46 * k
         hip = f - leg_h; sho = hip - tor_h; hy = sho - head_r - 6
         tw = 48 * w * k
         # chân
@@ -56,6 +84,7 @@ class Fig:
         x, sho = s.x, s.sho + 14 * s.k
         s.line([(x - s.tw + 6, sho), (x - s.tw - 14, sho + 80 * s.k)], 16, INK); s.line([(x - s.tw + 6, sho), (x - s.tw - 14, sho + 80 * s.k)], 9, sh(s.c, 0.8))
     def save(s, name):
+        s.im = toon(s.im)
         s.im.resize((256, 512), Image.LANCZOS).save(os.path.join(OUT, name + ".png"))
 
 def paper(f, x, y, w=44, h=56, col=(245, 245, 235, 255)):
