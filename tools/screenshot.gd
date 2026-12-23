@@ -21,7 +21,10 @@ func _ready() -> void:
 	await _snap("path")
 	f.enter_room()
 	f.run.ink = 600
-	f.prep.buy(0); f.prep.buy(1); f.prep.buy(2); f.prep.buy(3)
+	f.prep.buy(0); f.prep.buy(1)
+	for uid in ["bao_ve_tuan_tra", "ke_toan_vien", "thu_ky_phap_che"]:
+		f.run.add_unit(BattleUnit.new(db.get_unit(uid), BattleUnit.Side.PLAYER))
+	f.prep.auto_arrange()
 	f.prep.select(f.prep.field_units()[0])
 	f.screen_changed.emit(f.screen)
 	await _snap("prep")

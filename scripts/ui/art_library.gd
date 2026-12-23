@@ -55,7 +55,9 @@ const ANIMS := {
 static func anim(unit_id: String, anim_name: String) -> Dictionary:
 	var key := "anim:%s:%s" % [unit_id, anim_name]
 	if not _cache.has(key):
-		var tex := _load_cached(ANIM_DIR + unit_id + "/" + anim_name + ".png")
+		var tex := _load_cached(ANIM_DIR + unit_id + "/" + anim_name + ".webp")
+		if tex == null:
+			tex = _load_cached(ANIM_DIR + unit_id + "/" + anim_name + ".png")
 		var d: Dictionary = {}
 		if tex != null and tex.get_height() > 0:
 			var frames := maxi(1, roundi(float(tex.get_width()) / (float(tex.get_height()) * 0.5)))

@@ -79,3 +79,9 @@ Boss lớn hơn: khung khuyến nghị **384 x 768** (vẫn tỉ lệ 1:2). Boss
 
 ## 8. Kiểm tra sau khi bỏ file vào
 Đẩy lên GitHub (hoặc mở project Godot một lần để import). Vào trận thấy nhân vật chuyển động đúng: đứng thì `idle`, đi thì `walk`, đánh thì `attack`, tung chiêu thì `ultimate`. Nếu nhân vật bị giật hoặc nhảy cỡ, thường do khung không cùng cỡ hoặc sheet có khoảng trống thừa.
+
+## Xử lý tự động: tools/clean_sheets.py
+Nếu sheet có nền trắng hoặc tỉ lệ nhân vật lệch nhau, chạy:
+`python3 tools/clean_sheets.py <thư mục chứa idle.png...> <id quân>`
+Công cụ xoá nền trắng, đồng bộ cỡ nhân vật/chân chạm đất, rồi lưu WebP (`assets/art/anims/<id>/*.webp`). Game ưu tiên .webp, sau đó mới tới .png.
+Lần sau nên xuất sẵn nền trong suốt, cùng khung hình, cùng tỉ lệ nhân vật ở mọi sheet, và không để đạo cụ bị cắt ở mép khung.
