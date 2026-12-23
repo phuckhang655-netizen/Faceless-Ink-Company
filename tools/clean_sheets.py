@@ -27,6 +27,11 @@ def remove_bg(im):
     for i, (sz, c) in enumerate(zip(sizes, ys), start=1):
         if sz > 0.004 * a.shape[0] * a.shape[1] and c[0] > fh * 0.72:
             bg |= lab == i
+    # lỗ trắng tinh nằm giữa tay và thân (nền bị kẹt trong nhân vật): bỏ nếu đủ lớn
+    pure = (rgb.min(-1) > 238) & ((rgb.max(-1) - rgb.min(-1)) < 12)
+    plab, pn = ndimage.label(pure)
+    for i, sz in enumerate(ndimage.sum(pure, plab, range(1, pn + 1)), start=1):
+        if sz > 250: bg |= plab == i
     # viền mềm: điểm ảnh sát nền mờ dần
     edge = ndimage.binary_dilation(bg, iterations=2) & ~bg
     out = a.copy()
@@ -43,7 +48,7 @@ def process(path, n_override=0):
         # khung do AI vẽ không nằm đều trên lưới: gom các mảng liên thông, mảng lớn là thân nhân vật,
         # mảnh nhỏ (sách, giấy, tay rời) gán cho thân gần nhất
         A = np.array(im)[:, :, 3] > 40
-        lab, m = ndimage.label(ndimage.binary_dilation(A, iterations=10))
+        lab, m = ndimage.label(ndimage.binary_dilation(A, iterations=3))
         areas = ndimage.sum(A, lab, range(1, m + 1))
         cent = ndimage.center_of_mass(A, lab, range(1, m + 1))
         big = sorted(np.argsort(areas)[-n:], key=lambda j: cent[j][1])
