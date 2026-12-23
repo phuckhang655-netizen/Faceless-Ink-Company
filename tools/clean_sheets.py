@@ -52,15 +52,46 @@ def process(path, n_override=0):
         areas = ndimage.sum(A, lab, range(1, m + 1))
         cent = ndimage.center_of_mass(A, lab, range(1, m + 1))
         big = sorted(np.argsort(areas)[-n:], key=lambda j: cent[j][1])
-        bx = [cent[j][1] for j in big]
-        owner = np.zeros(m + 1, int)
-        for j in range(m):
-            owner[j + 1] = min(range(n), key=lambda i: abs(cent[j][1] - bx[i]))
-        for i, j in enumerate(big): owner[j + 1] = i
+        sl = ndimage.find_objects(lab)
+        merged = m < n or any((sl[j][1].stop - sl[j][1].start) > 1.6 * fw for j in big)
+        if merged:
+            # các khung dính nhau (tay/vũ khí chạm khung bên): cắt tại cột ít mực nhất gần ranh giới danh nghĩa
+            col = A.sum(0); cuts = [0]
+            for i in range(1, n):
+                c = i * fw; w = int(fw * 0.3)
+                seg = col[c - w:c + w]; cuts.append(c - w + int(np.median(np.nonzero(seg <= seg.min() + 2)[0])))
+            cuts.append(im.width)
+            colown = np.zeros(im.width, int)
+            for i in range(n): colown[cuts[i]:cuts[i + 1]] = i
+            bx = [(cuts[i] + cuts[i + 1]) / 2 for i in range(n)]
+            ownimg = np.zeros(lab.shape, int)
+            for j in range(m):
+                msk = lab == j + 1
+                if sl[j][1].stop - sl[j][1].start > 1.6 * fw:
+                    ownimg[msk] = colown[np.nonzero(msk)[1]]          # mảng dính nhiều khung: cắt theo cột
+                else:
+                    ownimg[msk] = min(range(n), key=lambda i: abs(cent[j][1] - bx[i]))  # mảng riêng: theo tâm
+            # mảnh rời nhỏ (đầu đèn pin, giấy...) theo chủ của điểm ảnh lớn gần nhất, không theo cột
+            l0, c0 = ndimage.label(A, structure=np.ones((3, 3)))
+            ar0 = ndimage.sum(A, l0, range(1, c0 + 1))
+            small = np.isin(l0, [i + 1 for i, v in enumerate(ar0) if v < 3000])
+            bigpx = A & ~small
+            if small.any() and bigpx.any():
+                _, (iy, ix) = ndimage.distance_transform_edt(~bigpx, return_indices=True)
+                ownimg[small] = ownimg[iy[small], ix[small]]
+            lab = ownimg + 1
+            owner = np.arange(n + 1) - 1
+            owner[0] = 0
+        else:
+            bx = [cent[j][1] for j in big]
+            owner = np.zeros(m + 1, int)
+            for j in range(m):
+                owner[j + 1] = min(range(n), key=lambda i: abs(cent[j][1] - bx[i]))
+            for i, j in enumerate(big): owner[j + 1] = i
         full = np.array(im); frames = []
         for i in range(n):
             mask = (owner[lab] == i) & ndimage.binary_dilation(A, iterations=0) if False else (owner[lab] == i)
-            arr = full.copy(); arr[~mask, 3] = 0
+            arr = full.copy(); arr[~mask | ~A, 3] = 0
             ys, xs = np.nonzero(arr[:, :, 3] > 0)
             canvas = Image.new("RGBA", (fw * 3, fh), (0, 0, 0, 0))
             canvas.paste(Image.fromarray(arr), (fw * 3 // 2 - int(bx[i]), 0))
