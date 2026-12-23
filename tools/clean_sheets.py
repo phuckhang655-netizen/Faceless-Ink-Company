@@ -59,21 +59,24 @@ def process(path, n_override=0):
             col = A.sum(0); cuts = [0]
             for i in range(1, n):
                 c = i * fw; w = int(fw * 0.3)
-                seg = col[c - w:c + w]; cuts.append(c - w + int(np.median(np.nonzero(seg <= seg.min() + 2)[0])))
+                seg = col[c - w:c + w]; cuts.append(c - w + int(np.nonzero(seg <= seg.min() + 8)[0].max()))
             cuts.append(im.width)
             colown = np.zeros(im.width, int)
             for i in range(n): colown[cuts[i]:cuts[i + 1]] = i
             bx = [(cuts[i] + cuts[i + 1]) / 2 for i in range(n)]
             ownimg = np.zeros(lab.shape, int)
-            for j in range(m):
-                msk = lab == j + 1
-                if sl[j][1].stop - sl[j][1].start > 1.6 * fw:
-                    ownimg[msk] = colown[np.nonzero(msk)[1]]          # mảng dính nhiều khung: cắt theo cột
-                else:
-                    ownimg[msk] = min(range(n), key=lambda i: abs(cent[j][1] - bx[i]))  # mảng riêng: theo tâm
-            # mảnh rời nhỏ (đầu đèn pin, giấy...) theo chủ của điểm ảnh lớn gần nhất, không theo cột
-            l0, c0 = ndimage.label(A, structure=np.ones((3, 3)))
+            l0, c0 = ndimage.label(A, structure=np.ones((3, 3)))   # mảng liên thông thật (không bành)
             ar0 = ndimage.sum(A, l0, range(1, c0 + 1))
+            sl0 = ndimage.find_objects(l0)
+            cen0 = ndimage.center_of_mass(A, l0, range(1, c0 + 1))
+            for j in range(c0):
+                msk = l0 == j + 1
+                if ar0[j] < 3000: continue
+                if sl0[j][1].stop - sl0[j][1].start > 1.6 * fw:
+                    ownimg[msk] = colown[np.nonzero(msk)[1]]          # dính nhiều khung: cắt theo cột
+                else:
+                    ownimg[msk] = min(range(n), key=lambda i: abs(cen0[j][1] - bx[i]))
+            # mảnh rời nhỏ (giấy, tia, đốm) theo chủ của điểm ảnh lớn gần nhất
             small = np.isin(l0, [i + 1 for i, v in enumerate(ar0) if v < 3000])
             bigpx = A & ~small
             if small.any() and bigpx.any():
