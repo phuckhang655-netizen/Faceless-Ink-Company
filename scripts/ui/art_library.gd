@@ -61,7 +61,24 @@ static func anim(unit_id: String, anim_name: String) -> Dictionary:
 		var d: Dictionary = {}
 		if tex != null and tex.get_height() > 0:
 			var frames := maxi(1, roundi(float(tex.get_width()) / (float(tex.get_height()) * 0.5)))
+			var meta := _frames_meta(unit_id)
+			if meta.has(anim_name):
+				frames = int(meta[anim_name].get("frames", frames))
 			d = {"tex": tex, "frames": frames, "fps": ANIMS[anim_name]["fps"], "loop": ANIMS[anim_name]["loop"]}
+		_cache[key] = d
+	return _cache[key]
+
+
+## frames.json (tuỳ chọn) trong thư mục hoạt ảnh của quân: {"attack": {"frames": 6}} cho sheet có khung rộng hơn 1:2.
+static func _frames_meta(unit_id: String) -> Dictionary:
+	var key := "meta:" + unit_id
+	if not _cache.has(key):
+		var d: Dictionary = {}
+		var path := ANIM_DIR + unit_id + "/frames.json"
+		if FileAccess.file_exists(path):
+			var parsed = JSON.parse_string(FileAccess.get_file_as_string(path))
+			if parsed is Dictionary:
+				d = parsed
 		_cache[key] = d
 	return _cache[key]
 

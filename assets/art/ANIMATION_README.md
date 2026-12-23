@@ -85,3 +85,8 @@ Nếu sheet có nền trắng hoặc tỉ lệ nhân vật lệch nhau, chạy:
 `python3 tools/clean_sheets.py <thư mục chứa idle.png...> <id quân>`
 Công cụ xoá nền trắng, đồng bộ cỡ nhân vật/chân chạm đất, rồi lưu WebP (`assets/art/anims/<id>/*.webp`). Game ưu tiên .webp, sau đó mới tới .png.
 Lần sau nên xuất sẵn nền trong suốt, cùng khung hình, cùng tỉ lệ nhân vật ở mọi sheet, và không để đạo cụ bị cắt ở mép khung.
+
+### Sheet có khung không đều / động tác vươn xa
+Không cần vẽ động tác trong ô 1:2 chật chội. Cứ vẽ thoải mái trên một dải ngang, rồi chạy:
+`python3 tools/clean_sheets.py <thư mục> <id quân> attack=6` (số khung thật của sheet đó).
+Công cụ tự tách từng khung theo nhân vật (kể cả tay, sách bay sang ô bên cạnh), xuất khung rộng 384 hoặc 512 và ghi `frames.json` để game biết số khung.
