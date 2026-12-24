@@ -28,7 +28,7 @@ def remove_bg(im):
         if sz > 0.004 * a.shape[0] * a.shape[1] and c[0] > fh * 0.72:
             bg |= lab == i
     # lỗ trắng tinh nằm giữa tay và thân (nền bị kẹt trong nhân vật): bỏ nếu đủ lớn
-    pure = (rgb.min(-1) > 238) & ((rgb.max(-1) - rgb.min(-1)) < 12)
+    pure = (rgb.min(-1) > 246) & ((rgb.max(-1) - rgb.min(-1)) < 6)
     plab, pn = ndimage.label(pure)
     for i, sz in enumerate(ndimage.sum(pure, plab, range(1, pn + 1)), start=1):
         if sz > 250: bg |= plab == i
