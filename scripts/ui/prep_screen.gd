@@ -74,7 +74,7 @@ func _build() -> void:
 	scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	scroll.scroll_deadzone = 30
+	SwipeScroll.attach(scroll)
 	outer.add_child(scroll)
 	var right := UiKit.vbox(8)
 	right.size_flags_horizontal = Control.SIZE_EXPAND_FILL

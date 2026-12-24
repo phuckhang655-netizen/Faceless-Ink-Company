@@ -12,6 +12,8 @@ var wage_debt: int = 4000
 var bench_size: int = 5
 var shop_offer_size: int = 5
 var shop_reroll_cost: int = 15
+var shop_reroll_step: int = 5    # mỗi lần làm mới ở cùng phòng đắt thêm
+var shop_reroll_max: int = 50
 var field_slots_max: int = 8
 var sell_ratio: float = 0.7
 ## Hệ số máu và sát thương theo sao: chỉ số 0 là ★1, 1 là ★2, 2 là ★3 (★3 = 1.8² là giả định).
@@ -65,6 +67,8 @@ static func from_dict(d: Dictionary) -> RunRules:
 	r.bench_size = int(d.get("bench_size", r.bench_size))
 	r.shop_offer_size = int(d.get("shop_offer_size", r.shop_offer_size))
 	r.shop_reroll_cost = int(d.get("shop_reroll_cost", r.shop_reroll_cost))
+	r.shop_reroll_step = int(d.get("shop_reroll_step", r.shop_reroll_step))
+	r.shop_reroll_max = int(d.get("shop_reroll_max", r.shop_reroll_max))
 	r.field_slots_max = int(d.get("field_slots_max", r.field_slots_max))
 	r.sell_ratio = float(d.get("sell_ratio", r.sell_ratio))
 	r.star_multipliers = d.get("star_multipliers", r.star_multipliers)

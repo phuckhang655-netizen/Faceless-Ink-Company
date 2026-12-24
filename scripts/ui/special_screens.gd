@@ -35,7 +35,7 @@ static func _frame(root: Control, title: String) -> VBoxContainer:
 	var scroll := ScrollContainer.new()
 	scroll.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	scroll.scroll_deadzone = 30
+	SwipeScroll.attach(scroll)
 	root.add_child(scroll)
 	var box := UiKit.vbox(14)
 	box.custom_minimum_size = Vector2(1100, 0)

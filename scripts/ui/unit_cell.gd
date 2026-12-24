@@ -33,10 +33,18 @@ func setup(p_unit: BattleUnit, selected: bool, caption: String = "") -> void:
 		var mask := " [M]" if unit.mask != null else ""
 		var hurt := " (thương)" if unit.injured else ""
 		l.text = "%s\n%s%s%s" % [unit.data.ten, stars, mask, hurt]
+		if ArtLibrary.unit_texture(unit.data.id) != null:
+			l.text = "%s%s%s" % [unit.data.ten, mask, hurt]  # sao hiện phía trên nhân vật
 	var art := ArtLibrary.unit_texture(unit.data.id) if unit != null else null
 	if art != null:
 		var box := VBoxContainer.new()
 		box.mouse_filter = Control.MOUSE_FILTER_PASS
+		box.add_theme_constant_override("separation", 0)
+		var star_label := UiKit.label("★".repeat(unit.star), 14, Color(1.0, 0.82, 0.25), false)
+		star_label.name = "Stars"
+		star_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		star_label.mouse_filter = Control.MOUSE_FILTER_PASS
+		box.add_child(star_label)
 		var tr := TextureRect.new()
 		tr.texture = art
 		tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE

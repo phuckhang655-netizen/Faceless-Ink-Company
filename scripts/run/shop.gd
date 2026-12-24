@@ -36,8 +36,9 @@ func _roll() -> void:
 		offers.append(pool[rng.randi_range(0, pool.size() - 1)])
 
 
+## Giá làm mới tăng dần theo số lần đã làm mới ở phòng này, có trần.
 func reroll_cost() -> int:
-	return run.rules.shop_reroll_cost
+	return mini(run.rules.shop_reroll_cost + run.rules.shop_reroll_step * rerolls, run.rules.shop_reroll_max)
 
 
 ## Làm mới cả hàng (kể cả ô đã mua), tốn mực.
@@ -75,15 +76,20 @@ func buy(slot: int) -> int:
 		return Result.INVALID_SLOT
 	if offers[slot] == "":
 		return Result.SOLD_OUT
-	if run.roster.size() >= roster_capacity():
-		return Result.ROSTER_FULL
 	var data := db.get_unit(offers[slot])
+	if run.roster.size() >= roster_capacity() and not would_merge(data):
+		return Result.ROSTER_FULL
 	if not run.spend_ink(price(slot)):
 		return Result.NOT_ENOUGH_INK
 	run.add_unit(BattleUnit.new(data, BattleUnit.Side.PLAYER))
 	offers[slot] = ""
 	last_merges = UnitMerge.auto_merge(run)
 	return Result.OK
+
+
+## Mua thêm quân này có tự gộp (đã có 2 quân ★1 cùng loại) thì đội hình đầy vẫn mua được.
+func would_merge(data: UnitData) -> bool:
+	return data.cap < 3 and UnitMerge.matching(run, data.id, 1).size() >= UnitMerge.GROUP_SIZE - 1
 
 
 ## Bán một quân trong đội hình, nhận lại 70% vốn mực (làm tròn).

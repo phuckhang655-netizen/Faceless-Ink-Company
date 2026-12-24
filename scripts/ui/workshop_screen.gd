@@ -71,7 +71,7 @@ func _column(title: String) -> VBoxContainer:
 	var sc := ScrollContainer.new()
 	sc.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	sc.scroll_deadzone = 30
+	SwipeScroll.attach(sc)
 	outer.add_child(sc)
 	var inner := UiKit.vbox(8)
 	inner.size_flags_horizontal = Control.SIZE_EXPAND_FILL

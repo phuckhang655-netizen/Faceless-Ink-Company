@@ -85,7 +85,13 @@ func _test_capacity() -> void:
 	_check(last == Shop.Result.ROSTER_FULL, "đầy đội hình thì báo ROSTER_FULL")
 	var ink := run.ink
 	var shop2 := Shop.new(run, _db, 9)
-	_check(shop2.buy(0) == Shop.Result.ROSTER_FULL and run.ink == ink, "đầy thì không trừ mực")
+	var full_slot := -1
+	for i in shop2.offers.size():
+		if shop2.offers[i] != "" and not shop2.would_merge(_db.get_unit(shop2.offers[i])):
+			full_slot = i
+			break
+	if full_slot >= 0:
+		_check(shop2.buy(full_slot) == Shop.Result.ROSTER_FULL and run.ink == ink, "đầy thì không trừ mực")
 	run.advance_room()
 	for i in 4:
 		run.advance_room()  # sang ải 2

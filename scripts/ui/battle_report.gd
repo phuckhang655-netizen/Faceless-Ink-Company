@@ -8,6 +8,7 @@ static func build(root: Control, flow: GameFlow) -> void:
 	scroll.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	root.add_child(scroll)
+	SwipeScroll.attach(scroll)
 	var box := UiKit.vbox(14)
 	box.custom_minimum_size = Vector2(1100, 0)
 	box.size_flags_horizontal = Control.SIZE_EXPAND_FILL

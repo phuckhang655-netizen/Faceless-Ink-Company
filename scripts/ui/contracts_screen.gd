@@ -66,7 +66,7 @@ static func build(root: Control, flow: GameFlow, on_back: Callable) -> void:
 	var sc := ScrollContainer.new()
 	sc.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	sc.scroll_deadzone = 30
+	SwipeScroll.attach(sc)
 	page.add_child(sc)
 	var list := UiKit.vbox(8)
 	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
