@@ -90,3 +90,7 @@ Lần sau nên xuất sẵn nền trong suốt, cùng khung hình, cùng tỉ l�
 Không cần vẽ động tác trong ô 1:2 chật chội. Cứ vẽ thoải mái trên một dải ngang, rồi chạy:
 `python3 tools/clean_sheets.py <thư mục> <id quân> attack=6` (số khung thật của sheet đó).
 Công cụ tự tách từng khung theo nhân vật (kể cả tay, sách bay sang ô bên cạnh), xuất khung rộng 384 hoặc 512 và ghi `frames.json` để game biết số khung.
+
+## Trạng thái
+Cả 17 quân đã có hoạt ảnh trong `assets/art/anims/<id>/` (6 sheet WebP, boss chỉ 5 sheet, không có ultimate) kèm `frames.json` khi khung rộng hơn 1:2.
+Công cụ: `tools/remove_bg_gray.py` (nền xám, tham số dung sai 40 đến 80 tuỳ độ loang) rồi `tools/clean_sheets.py` (tách khung, đồng bộ cỡ, lưu WebP).
