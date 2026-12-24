@@ -101,3 +101,54 @@ jobs:
         with:
           files: build/android/${{ env.EXPORT_NAME }}-debug.apk
           prerelease: true
+
+  android-release:
+    name: Android APK (release, ký bằng keystore)
+    # Chỉ chạy khi gắn tag v* và đã khai báo secrets ANDROID_KEYSTORE_BASE64 / ANDROID_KEYSTORE_PASSWORD / ANDROID_KEY_ALIAS.
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-22.04
+    container:
+      image: barichello/godot-ci:4.3
+    env:
+      KS_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+      KS_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+      KS_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Chuẩn bị Godot
+        run: |
+          if [ "$HOME" != "/root" ]; then
+            mkdir -p "$HOME/.config" "$HOME/.local/share"
+            cp -r /root/.config/godot "$HOME/.config/" || true
+            cp -r /root/.local/share/godot "$HOME/.local/share/" || true
+          fi
+          mkdir -p build/android
+
+      - name: Giải mã keystore
+        run: |
+          test -n "$KS_B64" || { echo "Thiếu secret ANDROID_KEYSTORE_BASE64"; exit 1; }
+          echo "$KS_B64" | base64 -d > "$RUNNER_TEMP/release.keystore"
+
+      - name: Import tài nguyên
+        run: godot --headless --verbose --import || true
+
+      - name: Export APK release
+        env:
+          GODOT_ANDROID_KEYSTORE_RELEASE_PATH: ${{ runner.temp }}/release.keystore
+          GODOT_ANDROID_KEYSTORE_RELEASE_USER: ${{ env.KS_ALIAS }}
+          GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD: ${{ env.KS_PASS }}
+        run: godot --headless --verbose --export-release "Android" "build/android/${EXPORT_NAME}-release.apk"
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ env.EXPORT_NAME }}-release-apk
+          path: build/android/${{ env.EXPORT_NAME }}-release.apk
+          if-no-files-found: error
+
+      - name: Đính kèm APK vào Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: build/android/${{ env.EXPORT_NAME }}-release.apk
