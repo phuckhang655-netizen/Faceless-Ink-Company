@@ -46,11 +46,11 @@ func setup(p_unit: BattleUnit, selected: bool, caption: String = "") -> void:
 		var box := VBoxContainer.new()
 		box.mouse_filter = Control.MOUSE_FILTER_PASS
 		box.add_theme_constant_override("separation", 0)
-		var star_label := UiKit.label("★".repeat(unit.star), 16, Color(0.78, 0.56, 0.10), false)
+		var star_label := UiKit.label("★".repeat(unit.star), 13, Color(0.78, 0.56, 0.10), false)
 		star_label.name = "Stars"
 		star_label.add_theme_constant_override("outline_size", 4)
 		star_label.add_theme_color_override("font_outline_color", UiKit.COLOR_INK)
-		star_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		star_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 		star_label.mouse_filter = Control.MOUSE_FILTER_PASS
 		var top := HBoxContainer.new()
 		top.mouse_filter = Control.MOUSE_FILTER_PASS
@@ -63,7 +63,7 @@ func setup(p_unit: BattleUnit, selected: bool, caption: String = "") -> void:
 			mi.texture = mask_tex
 			mi.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 			mi.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-			mi.custom_minimum_size = Vector2(24, 24)
+			mi.custom_minimum_size = Vector2(20, 20)
 			mi.mouse_filter = Control.MOUSE_FILTER_PASS
 			top.add_child(mi)
 			l.text = l.text.replace(" [M]", "")
@@ -74,7 +74,11 @@ func setup(p_unit: BattleUnit, selected: bool, caption: String = "") -> void:
 		tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		tr.mouse_filter = Control.MOUSE_FILTER_PASS
-		add_child(tr)
+		var tr_wrap := MarginContainer.new()
+		tr_wrap.add_theme_constant_override("margin_top", 8)
+		tr_wrap.mouse_filter = Control.MOUSE_FILTER_PASS
+		tr_wrap.add_child(tr)
+		add_child(tr_wrap)
 		var spacer := Control.new()
 		spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
 		spacer.mouse_filter = Control.MOUSE_FILTER_PASS
