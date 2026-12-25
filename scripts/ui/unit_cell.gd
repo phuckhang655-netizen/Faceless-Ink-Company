@@ -48,7 +48,7 @@ func setup(p_unit: BattleUnit, selected: bool, caption: String = "") -> void:
 		box.add_theme_constant_override("separation", 0)
 		var star_label := UiKit.label("★".repeat(unit.star), 16, Color(0.78, 0.56, 0.10), false)
 		star_label.name = "Stars"
-		star_label.add_theme_constant_override("outline_size", 5)
+		star_label.add_theme_constant_override("outline_size", 4)
 		star_label.add_theme_color_override("font_outline_color", UiKit.COLOR_INK)
 		star_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		star_label.mouse_filter = Control.MOUSE_FILTER_PASS
@@ -83,7 +83,12 @@ func setup(p_unit: BattleUnit, selected: bool, caption: String = "") -> void:
 		l.autowrap_mode = TextServer.AUTOWRAP_OFF
 		l.clip_text = true
 		l.text = l.text.replace("\n", " ")
-		l.add_theme_font_size_override("font_size", 13)
+		# Thu nhỏ chữ cho vừa bề ngang ô (tên dài không bị cắt).
+		var fs := 14
+		var font := ThemeDB.fallback_font
+		while fs > 9 and font.get_string_size(l.text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > SIZE.x - 14:
+			fs -= 1
+		l.add_theme_font_size_override("font_size", fs)
 		l.add_theme_constant_override("outline_size", 5)
 		l.add_theme_color_override("font_outline_color", Color(0.86, 0.82, 0.70) if not selected else UiKit.COLOR_ACCENT)
 		clip_contents = true
