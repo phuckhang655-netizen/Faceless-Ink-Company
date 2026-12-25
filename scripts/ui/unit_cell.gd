@@ -14,21 +14,27 @@ func setup(p_unit: BattleUnit, selected: bool, caption: String = "") -> void:
 	unit = p_unit
 	custom_minimum_size = SIZE
 	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(0.22, 0.22, 0.28) if unit != null else Color(0.12, 0.12, 0.16)
+	# Quân là thẻ giấy kem viền mực (tranh đen trắng nổi trên giấy); ô trống tối.
+	sb.bg_color = Color(0.86, 0.82, 0.70) if unit != null else Color(0.10, 0.095, 0.09)
 	if selected:
-		sb.bg_color = Color(0.45, 0.36, 0.10)
-	sb.set_corner_radius_all(10)
+		sb.bg_color = UiKit.COLOR_ACCENT
+	sb.set_corner_radius_all(8)
 	sb.set_content_margin_all(3)
-	sb.border_color = UiKit.COLOR_ACCENT if selected else Color(0.3, 0.3, 0.38)
-	sb.set_border_width_all(2)
+	sb.border_color = UiKit.COLOR_INK if unit != null else UiKit.COLOR_EDGE
+	sb.set_border_width_all(3 if unit != null else 2)
+	if unit != null:
+		sb.shadow_color = Color(0, 0, 0, 0.9)
+		sb.shadow_size = 1
+		sb.shadow_offset = Vector2(0, 4)
 	add_theme_stylebox_override("panel", sb)
 	var l := UiKit.label("", 15)
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	if unit == null:
 		l.text = caption
-		l.add_theme_color_override("font_color", Color(0.5, 0.5, 0.58))
+		l.add_theme_color_override("font_color", Color(0.5, 0.47, 0.42))
 	else:
+		l.add_theme_color_override("font_color", UiKit.COLOR_INK)
 		var stars := "★".repeat(unit.star)
 		var mask := " [M]" if unit.mask != null else ""
 		var hurt := " (thương)" if unit.injured else ""
@@ -40,8 +46,10 @@ func setup(p_unit: BattleUnit, selected: bool, caption: String = "") -> void:
 		var box := VBoxContainer.new()
 		box.mouse_filter = Control.MOUSE_FILTER_PASS
 		box.add_theme_constant_override("separation", 0)
-		var star_label := UiKit.label("★".repeat(unit.star), 14, Color(1.0, 0.82, 0.25), false)
+		var star_label := UiKit.label("★".repeat(unit.star), 16, Color(0.93, 0.62, 0.05), false)
 		star_label.name = "Stars"
+		star_label.add_theme_constant_override("outline_size", 5)
+		star_label.add_theme_color_override("font_outline_color", UiKit.COLOR_INK)
 		star_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		star_label.mouse_filter = Control.MOUSE_FILTER_PASS
 		box.add_child(star_label)

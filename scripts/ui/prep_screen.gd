@@ -123,7 +123,7 @@ func _build() -> void:
 		model.auto_arrange()
 		_build()
 	)
-	var start := UiKit.button("Bắt đầu trận", Vector2(0, 56))
+	var start := UiKit.primary(UiKit.button("Bắt đầu trận", Vector2(0, 56)))
 	start.name = "StartBattle"
 	start.add_theme_font_size_override("font_size", 22)
 	start.size_flags_horizontal = Control.SIZE_EXPAND_FILL

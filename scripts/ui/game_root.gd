@@ -26,6 +26,9 @@ func _ready() -> void:
 
 
 ## Tách khỏi _ready để test truyền GameFlow riêng (file lưu thử).
+var _backdrop: TextureRect
+
+
 func setup(p_flow: GameFlow) -> void:
 	flow = p_flow
 	sfx = Sfx.new()
@@ -37,10 +40,17 @@ func setup(p_flow: GameFlow) -> void:
 	bg.color = UiKit.COLOR_BG
 	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(bg)
+	_backdrop = TextureRect.new()
+	_backdrop.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_backdrop.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	_backdrop.modulate = Color(0.30, 0.28, 0.26)
+	_backdrop.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_backdrop.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(_backdrop)
 	var column := UiKit.vbox(0)
 	column.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(column)
-	_bar = UiKit.panel(Color(0.12, 0.12, 0.16), 8)
+	_bar = UiKit.panel(UiKit.COLOR_INK, 8)
 	column.add_child(_bar)
 	var margin := MarginContainer.new()
 	margin.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -83,7 +93,20 @@ func _sound_cues() -> void:
 	Sfx.music(_music_for_screen())
 
 
+## Chữ thanh trên cùng dùng font poster.
+func _hud(l: Label) -> Label:
+	var f := UiKit.display_font()
+	if f != null:
+		l.add_theme_font_override("font", f)
+	return l
+
+
 func _refresh() -> void:
+	if _backdrop != null:
+		var st := 1
+		if flow.run != null and flow.screen != GameFlow.Screen.MENU:
+			st = flow.run.stage
+		_backdrop.texture = ArtLibrary.stage_background(st)
 	UiKit.clear(_content)
 	_build_bar()
 	_sound_cues()
@@ -182,9 +205,9 @@ func _build_bar() -> void:
 	var run := flow.run
 	var row := UiKit.hbox(24)
 	row.add_child(UiKit.label("Mực: %d" % run.ink, UiKit.FONT_SMALL, UiKit.COLOR_ACCENT, false))
-	row.add_child(UiKit.label("Máu: %d/%d" % [run.hp, run.max_hp], UiKit.FONT_SMALL, UiKit.COLOR_BAD if run.hp <= 30 else Color.WHITE, false))
-	row.add_child(UiKit.label("Ải %d, phòng %d" % [run.stage, run.room], UiKit.FONT_SMALL, Color.WHITE, false))
-	row.add_child(UiKit.label("Ống tiêm: %d" % run.syringes, UiKit.FONT_SMALL, Color.WHITE, false))
+	row.add_child(_hud(UiKit.label("Máu: %d/%d" % [run.hp, run.max_hp], UiKit.FONT_SMALL, UiKit.COLOR_BAD if run.hp <= 30 else Color.WHITE, false)))
+	row.add_child(_hud(UiKit.label("Ải %d, phòng %d" % [run.stage, run.room], UiKit.FONT_SMALL, Color.WHITE, false)))
+	row.add_child(_hud(UiKit.label("Ống tiêm: %d" % run.syringes, UiKit.FONT_SMALL, Color.WHITE, false)))
 	var spacer := Control.new()
 	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(spacer)

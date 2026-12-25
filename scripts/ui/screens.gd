@@ -7,7 +7,7 @@ extends RefCounted
 static func menu(root: Control, flow: GameFlow, settings: SettingsStore, on_settings: Callable) -> void:
 	var box := UiKit.vbox(18)
 	box.custom_minimum_size = Vector2(760, 0)
-	box.add_child(UiKit.label("Faceless Ink Company", UiKit.FONT_BIG, UiKit.COLOR_ACCENT))
+	box.add_child(UiKit.label("FACELESS INK COMPANY", 84, UiKit.COLOR_ACCENT, false))
 	box.add_child(UiKit.label("Cựu nhân viên quay lại đòi lương.", UiKit.FONT_SMALL))
 	var msg := UiKit.label("", UiKit.FONT_SMALL, UiKit.COLOR_BAD)
 	var seed_edit := LineEdit.new()
@@ -30,7 +30,7 @@ static func menu(root: Control, flow: GameFlow, settings: SettingsStore, on_sett
 	var start_new := func():
 		if not flow.new_game(seed_edit.text):
 			msg.text = "Seed phải là số nguyên không âm."
-	var new_btn := UiKit.button("Ván mới")
+	var new_btn := UiKit.primary(UiKit.button("Ván mới"))
 	new_btn.name = "NewGame"
 	new_btn.pressed.connect(func():
 		if flow.has_save():
@@ -187,7 +187,7 @@ static func path(root: Control, flow: GameFlow) -> void:
 		var p := UiKit.panel(color)
 		p.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		var v := UiKit.vbox(8)
-		v.add_child(UiKit.label("Phòng %d" % r["room"], UiKit.FONT_SMALL))
+		v.add_child(UiKit.label("PHÒNG %d" % r["room"], UiKit.FONT_SMALL, UiKit.COLOR_ACCENT))
 		v.add_child(UiKit.label(str(r["label"]), UiKit.FONT))
 		if r["state"] == "done":
 			v.add_child(UiKit.label("Xong", UiKit.FONT_SMALL))
@@ -197,7 +197,7 @@ static func path(root: Control, flow: GameFlow) -> void:
 	var spec: RoomSpec = flow.plan.get_room(run.room_index())
 	if spec.type == RoomSpec.Type.BOSS:
 		box.add_child(UiKit.label("Boss: %s. %s" % [spec.boss_name, spec.boss_rule], UiKit.FONT_SMALL, UiKit.COLOR_BAD))
-	var go := UiKit.button("Vào phòng %d" % run.room, Vector2(420, 84))
+	var go := UiKit.primary(UiKit.button("Vào phòng %d" % run.room, Vector2(420, 84)))
 	go.name = "EnterRoom"
 	go.pressed.connect(flow.enter_room)
 	box.add_child(go)
