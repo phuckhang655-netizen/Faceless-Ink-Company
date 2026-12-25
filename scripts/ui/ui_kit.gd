@@ -8,7 +8,7 @@ const FONT_BIG := 56
 const FONT_SMALL := 24
 const COLOR_BG := Color(0.07, 0.065, 0.06)
 const COLOR_PANEL := Color(0.13, 0.12, 0.11)
-const COLOR_ACCENT := Color(0.98, 0.80, 0.25)
+const COLOR_ACCENT := Color(0.83, 0.69, 0.34)
 const COLOR_BAD := Color(0.95, 0.40, 0.35)
 const COLOR_INK := Color(0.04, 0.04, 0.04)
 const COLOR_PAPER := Color(0.93, 0.89, 0.78)
@@ -37,7 +37,7 @@ static func button(text: String, min_size: Vector2 = BUTTON_MIN) -> Button:
 
 ## Nút chính (hành động quan trọng nhất của màn): nền vàng.
 static func primary(b: Button) -> Button:
-	_apply_button_look(b, COLOR_ACCENT, Color(1.0, 0.88, 0.45), Color(0.80, 0.60, 0.12))
+	_apply_button_look(b, COLOR_ACCENT, Color(0.90, 0.77, 0.44), Color(0.64, 0.50, 0.20))
 	return b
 
 

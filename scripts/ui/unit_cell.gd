@@ -46,7 +46,7 @@ func setup(p_unit: BattleUnit, selected: bool, caption: String = "") -> void:
 		var box := VBoxContainer.new()
 		box.mouse_filter = Control.MOUSE_FILTER_PASS
 		box.add_theme_constant_override("separation", 0)
-		var star_label := UiKit.label("★".repeat(unit.star), 16, Color(0.93, 0.62, 0.05), false)
+		var star_label := UiKit.label("★".repeat(unit.star), 16, Color(0.78, 0.56, 0.10), false)
 		star_label.name = "Stars"
 		star_label.add_theme_constant_override("outline_size", 5)
 		star_label.add_theme_color_override("font_outline_color", UiKit.COLOR_INK)
