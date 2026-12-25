@@ -65,7 +65,17 @@ func setup(p_unit: BattleUnit, selected: bool, caption: String = "") -> void:
 			mi.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 			mi.custom_minimum_size = Vector2(20, 20)
 			mi.mouse_filter = Control.MOUSE_FILTER_PASS
-			top.add_child(mi)
+			var frame := PanelContainer.new()
+			var fsb := StyleBoxFlat.new()
+			fsb.bg_color = Color(0.04, 0.04, 0.04)
+			fsb.border_color = unit.mask.quality_color()
+			fsb.set_border_width_all(2)
+			fsb.set_corner_radius_all(4)
+			fsb.set_content_margin_all(1)
+			frame.add_theme_stylebox_override("panel", fsb)
+			frame.mouse_filter = Control.MOUSE_FILTER_PASS
+			frame.add_child(mi)
+			top.add_child(frame)
 			l.text = l.text.replace(" [M]", "")
 		box.add_child(top)
 		# Tranh phủ cả ô; sao, mặt nạ và tên là lớp phủ ở trên.

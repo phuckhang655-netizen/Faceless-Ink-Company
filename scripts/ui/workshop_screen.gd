@@ -21,15 +21,18 @@ var selected_bp := ""        # bản vẽ đang chọn ở cột giữa
 var mode := "main"           # main, attach (chọn quân để gắn), detach (chọn quân để gỡ)
 var pending: Mask = null     # mặt nạ đang chờ gắn
 var message := ""
+var message_color := UiKit.COLOR_ACCENT
+var on_changed: Callable = Callable()   # báo cho thanh trên cập nhật mực
 
 
-static func build(p_root: Control, p_run: RunState, p_catalog: MaskCatalog, p_db: UnitDatabase, p_on_back: Callable) -> WorkshopScreen:
+static func build(p_root: Control, p_run: RunState, p_catalog: MaskCatalog, p_db: UnitDatabase, p_on_back: Callable, p_on_changed: Callable = Callable()) -> WorkshopScreen:
 	var s := WorkshopScreen.new()
 	s.root = p_root
 	s.run = p_run
 	s.catalog = p_catalog
 	s.db = p_db
 	s.on_back = p_on_back
+	s.on_changed = p_on_changed
 	s._build()
 	return s
 
@@ -38,7 +41,8 @@ func mask_text(m: Mask) -> String:
 	return "%s (%s): %s" % [catalog.display_name(m.id), m.quality_name(), str(catalog.masks.get(m.id, {}).get("mo_ta", ""))]
 
 
-func _report(r: int, ok_text: String) -> void:
+func _report(r: int, ok_text: String, color: Color = UiKit.COLOR_ACCENT) -> void:
+	message_color = color if r == MaskWorkshop.Result.OK else UiKit.COLOR_BAD
 	message = ok_text if r == MaskWorkshop.Result.OK else str(RESULT_TEXT.get(r, "Không thực hiện được."))
 	_build()
 
@@ -85,6 +89,8 @@ var _body: HBoxContainer
 
 
 func _build() -> void:
+	if on_changed.is_valid():
+		on_changed.call()
 	UiKit.clear(root)
 	var page := UiKit.vbox(8)
 	page.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -105,7 +111,7 @@ func _build() -> void:
 	head.add_child(back)
 	page.add_child(head)
 	if message != "":
-		page.add_child(UiKit.label(message, 20, UiKit.COLOR_ACCENT))
+		page.add_child(UiKit.label(message, 20, message_color))
 	_body = HBoxContainer.new()
 	_body.add_theme_constant_override("separation", 8)
 	_body.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -156,10 +162,11 @@ func _work_column() -> void:
 		col.add_child(_icon(id, Vector2(0, 150)))
 		col.add_child(UiKit.label(catalog.display_name(id), 22, Color.WHITE))
 		col.add_child(UiKit.label(str(catalog.masks[id].get("mo_ta", "")), 16))
-		var info := "Độ mòn %d%%\nThường %d%%, Hiếm %d%%, Truyền thuyết %d%%" % [wear, int(ch[0]), int(ch[1]), int(ch[2])]
+		col.add_child(UiKit.label("Độ mòn %d%%" % wear, 16))
+		for q in 3:
+			col.add_child(UiKit.label("%s %d%%" % [Mask.QUALITY_NAMES[q], int(ch[q])], 16, Mask.color_of(q), false))
 		if MaskWorkshop.may_break(run, id):
-			info += "\nCó thể làm hỏng bản vẽ!"
-		col.add_child(UiKit.label(info, 16))
+			col.add_child(UiKit.label("Có thể làm hỏng bản vẽ!", 16, UiKit.COLOR_BAD))
 		var craft := _small_button("Chế (%d mực)" % MaskWorkshop.craft_cost(run), "Craft_" + id)
 		craft.pressed.connect(func(): _craft(id))
 		col.add_child(craft)
@@ -182,7 +189,7 @@ func _craft(id: String) -> void:
 	if r == MaskWorkshop.Result.OK:
 		Sfx.play("craft")
 		var m: Mask = run.mask_inventory.back()
-		_report(r, "Chế được: %s." % mask_text(m))
+		_report(r, "Chế được: %s." % mask_text(m), m.quality_color())
 	else:
 		_report(r, "")
 
@@ -198,7 +205,7 @@ func _mask_column() -> void:
 		var v := UiKit.vbox(4)
 		var row := UiKit.hbox(8)
 		row.add_child(_icon(m.id, Vector2(48, 50)))
-		var t := UiKit.label(mask_text(m), 16)
+		var t := UiKit.label(mask_text(m), 16, m.quality_color())
 		t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		row.add_child(t)
 		v.add_child(row)

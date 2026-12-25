@@ -127,7 +127,7 @@ func _refresh() -> void:
 		ContractsScreen.build(_content, flow, close_contracts)
 		return
 	if _in_workshop:
-		WorkshopScreen.build(_content, flow.run, flow.catalog, flow.db, close_workshop)
+		WorkshopScreen.build(_content, flow.run, flow.catalog, flow.db, close_workshop, func(): _build_bar())
 		return
 	match flow.screen:
 		GameFlow.Screen.MENU:
