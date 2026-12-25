@@ -7,6 +7,7 @@ var settings: SettingsStore
 var _bar: PanelContainer
 var _content: Control
 var _in_settings := false
+var _in_howto := false
 var _in_workshop := false
 var _in_contracts := false
 var sfx: Sfx
@@ -110,6 +111,12 @@ func _refresh() -> void:
 	UiKit.clear(_content)
 	_build_bar()
 	_sound_cues()
+	if _in_howto:
+		Screens.howto(_content, func():
+			_in_howto = false
+			_refresh()
+		)
+		return
 	if _in_settings:
 		Screens.settings(_content, settings, func():
 			_in_settings = false
@@ -126,6 +133,9 @@ func _refresh() -> void:
 		GameFlow.Screen.MENU:
 			Screens.menu(_content, flow, settings, func():
 				_in_settings = true
+				_refresh()
+			, func():
+				_in_howto = true
 				_refresh()
 			)
 		GameFlow.Screen.CONTRACT:

@@ -15,6 +15,10 @@ func _ready() -> void:
 	root.setup(f)
 	add_child(root)
 	await _snap("menu")
+	root._in_howto = true
+	root._refresh()
+	await _snap("howto")
+	root._in_howto = false
 	f.new_game("3")
 	await _snap("contract")
 	f.sign_contract(f.contract_offers()[0])
@@ -26,6 +30,9 @@ func _ready() -> void:
 		f.run.add_unit(BattleUnit.new(db.get_unit(uid), BattleUnit.Side.PLAYER))
 	f.prep.auto_arrange()
 	f.prep.select(f.prep.field_units()[0])
+	var mk: Mask = Mask.new()
+	mk.id = cat.ids()[0]
+	f.prep.field_units()[1].mask = mk
 	f.screen_changed.emit(f.screen)
 	await _snap("prep")
 	f.begin_battle()

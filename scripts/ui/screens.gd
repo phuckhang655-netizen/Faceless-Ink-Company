@@ -4,7 +4,7 @@ extends RefCounted
 ## Màn phòng (cửa hàng, trận đánh, sự kiện...) hiện là màn tạm, sẽ thay ở các việc tiếp theo.
 
 
-static func menu(root: Control, flow: GameFlow, settings: SettingsStore, on_settings: Callable) -> void:
+static func menu(root: Control, flow: GameFlow, settings: SettingsStore, on_settings: Callable, on_howto: Callable = Callable()) -> void:
 	var box := UiKit.vbox(18)
 	box.custom_minimum_size = Vector2(760, 0)
 	box.add_child(UiKit.label("FACELESS INK COMPANY", 84, UiKit.COLOR_ACCENT, false))
@@ -60,11 +60,53 @@ static func menu(root: Control, flow: GameFlow, settings: SettingsStore, on_sett
 	st.name = "Settings"
 	st.pressed.connect(on_settings)
 	box.add_child(st)
+	if on_howto.is_valid():
+		var how := UiKit.button("Cách chơi")
+		how.name = "HowTo"
+		how.pressed.connect(on_howto)
+		box.add_child(how)
 	var quit := UiKit.button("Thoát")
 	quit.name = "Quit"
 	quit.pressed.connect(func(): root.get_tree().quit())
 	box.add_child(quit)
 	root.add_child(UiKit.center(box))
+
+
+const HOWTO := [
+	["Mục tiêu", "Bạn là cựu nhân viên quay lại đòi 2000 mực lương. Vượt 5 ải, mỗi ải 5 phòng, để lấy lại tiền công."],
+	["Mực in", "Tiền của game. Dùng mua quân, làm mới cửa hàng, chế mặt nạ. Quân chết là mất vốn; thắng trận thu lại một phần vốn của quân địch chết."],
+	["Sắp quân", "Chạm quân để xem, kéo thả để đổi chỗ. Bên phải là hàng trước, bên trái là hàng sau. Hàng chờ chứa quân dự bị."],
+	["Ghép sao", "Ba quân ★1 giống nhau tự ghép thành ★2 (rồi ★3). Hàng chờ đầy vẫn mua được quân nếu mua xong sẽ ghép."],
+	["Hiệp lực", "Quân cùng phòng ban đứng chung sẽ có thưởng. Xem mục Hiệp lực ở màn sắp quân."],
+	["Phòng", "Phòng 1 trận thường, 2 tinh nhuệ, 3 máy nước/sự kiện/cửa hàng đặc biệt, 4 trận thường hoặc phòng nghỉ, 5 là boss."],
+	["Máu và ống tiêm", "Thua trận thì mất máu. Hết máu là kết thúc ván. Ống tiêm hồi lại 45% vốn quân chết nhưng gây nhiễm độc."],
+	["Mặt nạ", "Chế từ bản vẽ trong Xưởng, gắn vào quân để tăng sức mạnh. Mặt nạ bị mòn dần khi dùng."],
+	["Hợp đồng quỷ", "Đầu mỗi ải chọn 1 trong 3 hợp đồng. Có thưởng nhưng cũng có bất lợi, hãy cân nhắc."],
+]
+
+
+static func howto(root: Control, on_back: Callable) -> void:
+	var scroll := ScrollContainer.new()
+	scroll.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	SwipeScroll.attach(scroll)
+	root.add_child(scroll)
+	var box := UiKit.vbox(12)
+	box.custom_minimum_size = Vector2(1100, 0)
+	box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.add_child(box)
+	box.add_child(UiKit.label("Cách chơi", UiKit.FONT_BIG, UiKit.COLOR_ACCENT))
+	for e: Array in HOWTO:
+		var p := UiKit.panel(UiKit.COLOR_PANEL, 14)
+		var v := UiKit.vbox(4)
+		v.add_child(UiKit.label(String(e[0]), 26, UiKit.COLOR_ACCENT))
+		v.add_child(UiKit.label(String(e[1]), 22))
+		p.add_child(v)
+		box.add_child(p)
+	var back := UiKit.button("Quay lại", Vector2(420, 72))
+	back.name = "Back"
+	back.pressed.connect(on_back)
+	box.add_child(back)
 
 
 static func settings(root: Control, settings_store: SettingsStore, on_back: Callable) -> void:
@@ -179,19 +221,51 @@ static func path(root: Control, flow: GameFlow) -> void:
 	var strip := UiKit.hbox(12)
 	strip.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	for r: Dictionary in flow.path_rooms():
-		var color := UiKit.COLOR_PANEL
+		var spec: RoomSpec = r["spec"]
+		var color := Color(0.14, 0.13, 0.12)
+		var tag := Color(0.42, 0.39, 0.33)
+		if not r["hidden"]:
+			match spec.type:
+				RoomSpec.Type.ELITE:
+					tag = Color(0.62, 0.28, 0.22)
+				RoomSpec.Type.BOSS:
+					tag = Color(0.75, 0.15, 0.15)
+				RoomSpec.Type.BATTLE:
+					tag = Color(0.55, 0.52, 0.46)
+				_:
+					tag = Color(0.32, 0.50, 0.40)
 		if r["state"] == "current":
-			color = Color(0.30, 0.26, 0.10)
+			color = Color(0.30, 0.25, 0.12)
 		elif r["state"] == "done":
-			color = Color(0.12, 0.2, 0.14)
-		var p := UiKit.panel(color)
+			color = Color(0.09, 0.12, 0.09)
+		var p := UiKit.panel(color, 0)
 		p.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		var v := UiKit.vbox(8)
-		v.add_child(UiKit.label("PHÒNG %d" % r["room"], UiKit.FONT_SMALL, UiKit.COLOR_ACCENT))
-		v.add_child(UiKit.label(str(r["label"]), UiKit.FONT))
+		var v := UiKit.vbox(0)
+		var band := UiKit.panel(tag, 8)
+		band.add_child(UiKit.label("PHÒNG %d" % r["room"], UiKit.FONT_SMALL, UiKit.COLOR_INK, false))
+		var band_label: Label = band.get_child(0)
+		var f := UiKit.display_font()
+		if f != null:
+			band_label.add_theme_font_override("font", f)
+		v.add_child(band)
+		var body := MarginContainer.new()
+		for side in ["left", "right", "top", "bottom"]:
+			body.add_theme_constant_override("margin_" + side, 14)
+		body.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		var inner := UiKit.vbox(8)
+		var title := UiKit.label(str(r["label"]), 34, Color.WHITE)
+		if f != null:
+			title.add_theme_font_override("font", f)
+		inner.add_child(title)
 		if r["state"] == "done":
-			v.add_child(UiKit.label("Xong", UiKit.FONT_SMALL))
+			inner.add_child(UiKit.label("✔ Xong", UiKit.FONT_SMALL, UiKit.COLOR_ACCENT))
+		elif r["state"] == "current":
+			inner.add_child(UiKit.label("Bạn đang ở đây", UiKit.FONT_SMALL, UiKit.COLOR_ACCENT))
+		body.add_child(inner)
+		v.add_child(body)
 		p.add_child(v)
+		if r["state"] == "done":
+			p.modulate = Color(1, 1, 1, 0.65)
 		strip.add_child(p)
 	box.add_child(strip)
 	var spec: RoomSpec = flow.plan.get_room(run.room_index())

@@ -52,7 +52,22 @@ func setup(p_unit: BattleUnit, selected: bool, caption: String = "") -> void:
 		star_label.add_theme_color_override("font_outline_color", UiKit.COLOR_INK)
 		star_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		star_label.mouse_filter = Control.MOUSE_FILTER_PASS
-		box.add_child(star_label)
+		var top := HBoxContainer.new()
+		top.mouse_filter = Control.MOUSE_FILTER_PASS
+		star_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		top.add_child(star_label)
+		var mask_tex: Texture2D = ArtLibrary.mask_texture(unit.mask.id) if unit.mask != null else null
+		if mask_tex != null:
+			var mi := TextureRect.new()
+			mi.name = "MaskIcon"
+			mi.texture = mask_tex
+			mi.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			mi.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+			mi.custom_minimum_size = Vector2(24, 24)
+			mi.mouse_filter = Control.MOUSE_FILTER_PASS
+			top.add_child(mi)
+			l.text = l.text.replace(" [M]", "")
+		box.add_child(top)
 		var tr := TextureRect.new()
 		tr.texture = art
 		tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
