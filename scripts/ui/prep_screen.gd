@@ -148,7 +148,7 @@ func _shop_card(slot: int) -> Control:
 	var id: String = str(model.shop.offers[slot])
 	var p := UiKit.panel(UiKit.COLOR_PANEL, 8)
 	p.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	p.custom_minimum_size = Vector2(0, 138)
+	p.custom_minimum_size = Vector2(0, 0)
 	var col := UiKit.vbox(4)
 	if id == "":
 		col.add_child(UiKit.label("(đã mua)", 18, Color(0.5, 0.5, 0.58), false))

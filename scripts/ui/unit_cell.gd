@@ -2,7 +2,7 @@ class_name UnitCell
 extends PanelContainer
 ## Một ô quân (trên lưới hoặc hàng chờ). Chạm để chọn, kéo thả để đổi chỗ. Quân null là ô trống.
 
-const SIZE := Vector2(100, 76)
+const SIZE := Vector2(104, 76)
 
 var unit: BattleUnit = null
 var on_tap: Callable = Callable()          # func()
@@ -68,18 +68,24 @@ func setup(p_unit: BattleUnit, selected: bool, caption: String = "") -> void:
 			top.add_child(mi)
 			l.text = l.text.replace(" [M]", "")
 		box.add_child(top)
+		# Tranh phủ cả ô; sao, mặt nạ và tên là lớp phủ ở trên.
 		var tr := TextureRect.new()
 		tr.texture = art
 		tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		tr.custom_minimum_size = Vector2(0, 0)
-		tr.size_flags_vertical = Control.SIZE_EXPAND_FILL
 		tr.mouse_filter = Control.MOUSE_FILTER_PASS
-		box.add_child(tr)
+		add_child(tr)
+		var spacer := Control.new()
+		spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		spacer.mouse_filter = Control.MOUSE_FILTER_PASS
+		box.add_child(spacer)
 		l.size_flags_vertical = Control.SIZE_SHRINK_END
 		l.autowrap_mode = TextServer.AUTOWRAP_OFF
 		l.clip_text = true
 		l.text = l.text.replace("\n", " ")
+		l.add_theme_font_size_override("font_size", 13)
+		l.add_theme_constant_override("outline_size", 5)
+		l.add_theme_color_override("font_outline_color", Color(0.86, 0.82, 0.70) if not selected else UiKit.COLOR_ACCENT)
 		clip_contents = true
 		box.add_child(l)
 		add_child(box)
