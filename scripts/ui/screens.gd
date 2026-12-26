@@ -15,9 +15,10 @@ static func menu(root: Control, flow: GameFlow, settings: SettingsStore, on_sett
 	seed_edit.custom_minimum_size = Vector2(0, 64)
 	seed_edit.add_theme_font_size_override("font_size", UiKit.FONT)
 	seed_edit.virtual_keyboard_type = LineEdit.KEYBOARD_TYPE_NUMBER
-	var confirm := UiKit.hbox()
+	var confirm := UiKit.hbox(12)
+	confirm.alignment = BoxContainer.ALIGNMENT_BEGIN
 	confirm.visible = false
-	var confirm_label := UiKit.label("Bỏ ván dở để chơi ván mới?", UiKit.FONT_SMALL, UiKit.COLOR_ACCENT)
+	var confirm_label := UiKit.label("Bỏ ván dở để chơi ván mới?", UiKit.FONT_SMALL, UiKit.COLOR_ACCENT, false)
 
 	if flow.has_save():
 		var cont := UiKit.button("Tiếp tục")

@@ -8,6 +8,7 @@ var _bar: PanelContainer
 var _content: Control
 var _in_settings := false
 var _in_howto := false
+var _confirm_exit := false   # nút Thoát ván cần bấm hai lần
 var _in_workshop := false
 var _in_contracts := false
 var sfx: Sfx
@@ -103,6 +104,7 @@ func _hud(l: Label) -> Label:
 
 
 func _refresh() -> void:
+	_confirm_exit = false
 	if _backdrop != null:
 		var st := 1
 		if flow.run != null and flow.screen != GameFlow.Screen.MENU:
@@ -232,6 +234,22 @@ func _build_bar() -> void:
 		wb.name = "OpenWorkshop"
 		wb.pressed.connect(open_workshop)
 		row.add_child(wb)
+	var xb := UiKit.button("Bấm lần nữa để thoát" if _confirm_exit else "Thoát ván", Vector2(150 if not _confirm_exit else 260, 44))
+	xb.name = "ExitRun"
+	xb.pressed.connect(func():
+		if not _confirm_exit:
+			_confirm_exit = true
+			_build_bar()
+			return
+		_confirm_exit = false
+		_in_contracts = false
+		_in_workshop = false
+		flow.checkpoint()   # ván đã lưu: vào lại bằng nút Tiếp tục
+		flow.to_menu()
+	)
+	if _confirm_exit:
+		UiKit.primary(xb)
+	row.add_child(xb)
 	_bar.add_child(row)
 
 
