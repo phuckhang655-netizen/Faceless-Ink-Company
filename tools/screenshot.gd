@@ -19,6 +19,11 @@ func _ready() -> void:
 	root._refresh()
 	await _snap("howto")
 	root._in_howto = false
+	root._in_settings = true
+	root._refresh()
+	await _snap("settings")
+	root._in_settings = false
+	root._refresh()
 	f.new_game("3")
 	await _snap("contract")
 	f.sign_contract(f.contract_offers()[0])

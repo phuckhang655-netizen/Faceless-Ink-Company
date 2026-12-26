@@ -120,13 +120,40 @@ static func settings(root: Control, settings_store: SettingsStore, on_back: Call
 	slider.max_value = 1.0
 	slider.step = 0.05
 	slider.value = settings_store.volume
-	slider.custom_minimum_size = Vector2(0, 56)
+	slider.custom_minimum_size = Vector2(560, 56)
 	slider.value_changed.connect(func(v: float):
 		settings_store.volume = v
 		settings_store.apply()
 		settings_store.save()
 	)
 	box.add_child(slider)
+	var scale_label := UiKit.label("Tỉ lệ giao diện: %d%%" % roundi(settings_store.ui_scale * 100.0), UiKit.FONT)
+	box.add_child(scale_label)
+	var scale_slider := HSlider.new()
+	scale_slider.name = "UiScale"
+	scale_slider.min_value = SettingsStore.UI_SCALE_MIN
+	scale_slider.max_value = SettingsStore.UI_SCALE_MAX
+	scale_slider.step = 0.05
+	scale_slider.value = settings_store.ui_scale
+	scale_slider.custom_minimum_size = Vector2(560, 56)
+	# Chỉ áp dụng khi thả tay để màn cài đặt không giật khi đang kéo.
+	scale_slider.value_changed.connect(func(v: float): scale_label.text = "Tỉ lệ giao diện: %d%%" % roundi(v * 100.0))
+	scale_slider.drag_ended.connect(func(changed: bool):
+		if changed:
+			settings_store.ui_scale = scale_slider.value
+			settings_store.apply()
+			settings_store.save()
+	)
+	box.add_child(scale_slider)
+	var reset := UiKit.button("Đặt lại 100%", Vector2(280, 64))
+	reset.name = "ResetScale"
+	reset.pressed.connect(func():
+		scale_slider.value = 1.0
+		settings_store.ui_scale = 1.0
+		settings_store.apply()
+		settings_store.save()
+	)
+	box.add_child(reset)
 	var back := UiKit.button("Quay lại")
 	back.name = "Back"
 	back.pressed.connect(on_back)
