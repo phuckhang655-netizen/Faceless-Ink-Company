@@ -136,6 +136,9 @@ func _test_ui() -> void:
 	get_root().add_child(root)
 	_expect(root.find_child("NewGame", true, false) != null and root.find_child("Continue", true, false) == null, "menu: có Ván mới, chưa có Tiếp tục")
 	_expect(root.find_child("Settings", true, false) != null and root.find_child("Quit", true, false) != null, "menu: có Cài đặt và Thoát")
+	# Cố định hạt giống (nếu để trống, ván ngẫu nhiên có thể cho cửa hàng không mua nổi ô đầu và làm test chập chờn).
+	for le in root.find_children("*", "LineEdit", true, false):
+		(le as LineEdit).text = "7"
 	_press(root, "NewGame")
 	_expect(f.screen == GameFlow.Screen.CONTRACT, "bấm Ván mới sang chọn hợp đồng")
 	var signs := 0
