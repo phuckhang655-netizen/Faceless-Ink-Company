@@ -16,6 +16,8 @@ static func enemy_count(rules: RunRules, spec: RoomSpec) -> int:
 		n += rules.enemy_elite_extra
 	elif spec.type == RoomSpec.Type.BOSS:
 		n += rules.enemy_boss_extra + 1  # quân hộ tống cộng chính boss
+	if spec.type != RoomSpec.Type.BOSS:
+		n += int(Difficulty.factor(rules.difficulty, "extra_enemies"))   # độ khó cao: thêm quân
 	return mini(n, FormationGrid.ROWS * FormationGrid.COLS)
 
 
