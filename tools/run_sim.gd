@@ -7,6 +7,7 @@ func _init() -> void:
 	var n := 300
 	var p_seed := 1
 	var skill := 1
+	var diff := 0
 	var args := OS.get_cmdline_user_args()
 	for i in args.size():
 		match args[i]:
@@ -14,6 +15,8 @@ func _init() -> void:
 				n = int(args[i + 1])
 			"--seed":
 				p_seed = int(args[i + 1])
+			"--diff":
+				diff = int(args[i + 1])
 			"--skill":
 				skill = int(args[i + 1])
 	AbilityRegistry.clear()
@@ -34,6 +37,7 @@ func _init() -> void:
 	var sv: Dictionary = {}
 	var battles := 0
 	var final_inks: Array = []
+	rules.difficulty = diff
 	for i in n:
 		var o: RunBot.Outcome = RunBot.play(rules, db, config, table, p_seed * 100003 + i, skill)
 		if o.ending >= 0:
@@ -55,7 +59,7 @@ func _init() -> void:
 			sw[k2] = int(sw.get(k2, 0)) + (1 if e[2] else 0)
 			sv[k2] = int(sv.get(k2, 0)) + int(e[5])
 		battles += o.battles
-	print("== %d ván, bot skill %d ==" % [n, skill])
+	print("== %d ván, bot skill %d, độ khó %s ==" % [n, skill, Difficulty.level_name(diff)])
 	print("Thắng cả ván: %.1f%% (HP còn lại trung bình khi thắng: %.0f)" % [100.0 * cleared / n, float(hp_sum) / maxf(cleared, 1)])
 	for s in range(1, 6):
 		print("Chết ở ải %d: %.1f%%" % [s, 100.0 * died_stage[s] / n])

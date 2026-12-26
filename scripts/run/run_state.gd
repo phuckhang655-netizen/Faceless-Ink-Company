@@ -4,6 +4,7 @@ extends RefCounted
 
 var rules: RunRules
 var run_seed: int = 0
+var difficulty: int = 0   # Difficulty.*, lấy từ rules lúc tạo ván và được lưu cùng ván
 var ink: int = 0
 var hp: int = 0
 var max_hp: int = 0
@@ -49,7 +50,8 @@ var completed: bool = false
 func _init(p_rules: RunRules, p_seed: int = 0) -> void:
 	rules = p_rules
 	run_seed = p_seed
-	ink = p_rules.start_ink
+	difficulty = p_rules.difficulty
+	ink = roundi(p_rules.start_ink * Difficulty.factor(difficulty, "start_ink"))
 	max_hp = p_rules.max_hp
 	hp = p_rules.max_hp
 

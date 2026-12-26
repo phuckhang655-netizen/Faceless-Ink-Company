@@ -216,7 +216,7 @@ func _build_bar() -> void:
 	var row := UiKit.hbox(24)
 	row.add_child(UiKit.label("Mực: %d" % run.ink, UiKit.FONT_SMALL, UiKit.COLOR_ACCENT, false))
 	row.add_child(_hud(UiKit.label("Máu: %d/%d" % [run.hp, run.max_hp], UiKit.FONT_SMALL, UiKit.COLOR_BAD if run.hp <= 30 else Color.WHITE, false)))
-	row.add_child(_hud(UiKit.label("Ải %d, phòng %d" % [run.stage, run.room], UiKit.FONT_SMALL, Color.WHITE, false)))
+	row.add_child(_hud(UiKit.label("Ải %d, phòng %d · %s" % [run.stage, run.room, Difficulty.level_name(run.difficulty)], UiKit.FONT_SMALL, Color.WHITE, false)))
 	row.add_child(_hud(UiKit.label("Ống tiêm: %d" % run.syringes, UiKit.FONT_SMALL, Color.WHITE, false)))
 	var spacer := Control.new()
 	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL

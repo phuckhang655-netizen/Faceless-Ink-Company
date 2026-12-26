@@ -53,14 +53,18 @@ func has_save() -> bool:
 
 
 ## Ván mới. `seed_text` là chuỗi người chơi nhập ("" = ngẫu nhiên). Trả về false nếu chuỗi không phải số nguyên không âm.
-func new_game(seed_text: String = "") -> bool:
+var last_difficulty: int = 0
+
+
+func new_game(seed_text: String = "", difficulty: int = 0) -> bool:
 	var s := -1
 	var t := seed_text.strip_edges()
 	if t != "":
 		if not t.is_valid_int() or t.to_int() < 0:
 			return false
 		s = t.to_int() & 0x7FFFFFFF
-	session.new_game(s)
+	last_difficulty = Difficulty.clamp_level(difficulty)
+	session.new_game(s, last_difficulty)
 	last_seed = run.run_seed
 	_after_load()
 	return true
@@ -72,6 +76,7 @@ func continue_game() -> bool:
 	if session.resume([], _pending_extra) == null:
 		return false
 	last_seed = run.run_seed
+	last_difficulty = run.difficulty
 	_after_load()
 	return true
 

@@ -45,6 +45,8 @@ var rewards: Dictionary = {"elite_blueprint": 0.7, "offer_size": 3, "fallback_in
 var black_market: Dictionary = {"unit_slots": 3, "unit_discount": 0.3, "blueprint_price": 150, "syringe_price": 120}
 var stages: Array = []              # mỗi phần tử là Dictionary của một ải
 var valid: bool = false
+## Độ khó đang áp dụng (Difficulty), đặt trước khi tạo hoặc nạp một ván.
+var difficulty: int = 0
 
 
 static func load_from_file(path: String = DEFAULT_PATH) -> RunRules:
@@ -107,7 +109,7 @@ func base_wage(stage_n: int) -> int:
 
 
 func enemy_power(stage_n: int) -> float:
-	return float(stage(stage_n).get("enemy_power", 1.0))
+	return float(stage(stage_n).get("enemy_power", 1.0)) * Difficulty.factor(difficulty, "power")
 
 
 ## Số ô ra trận: 4 ở ải 1, mỗi ải thêm 1, tối đa field_slots_max.

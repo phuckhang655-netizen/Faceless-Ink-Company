@@ -26,6 +26,7 @@ static func to_dict(run: RunState, field: Array = [], extra: Dictionary = {}) ->
 		d[k] = str(run.get(k))
 	for k in _ARRAY_FIELDS:
 		d[k] = (run.get(k) as Array).duplicate()
+	d["difficulty"] = run.difficulty
 	d["next_battle_enemy_hp"] = _enc(run.next_battle_enemy_hp)
 	d["blueprint_wear"] = run.blueprint_wear.duplicate()
 	var masks: Array = []
@@ -57,6 +58,7 @@ static func from_dict(d: Variant, rules: RunRules, db: UnitDatabase, out_field: 
 	for k in _INT_FIELDS:
 		if not d.has(k):
 			return null
+	rules.difficulty = Difficulty.clamp_level(int(d.get("difficulty", 0)))   # ván cũ chưa có trường này là Dễ
 	var run := RunState.new(rules, int(d["run_seed"]))
 	for k in _INT_FIELDS:
 		run.set(k, int(d[k]))

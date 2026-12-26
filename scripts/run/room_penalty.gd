@@ -26,7 +26,7 @@ const PENALTY_SALT := 3
 
 
 static func hp_loss_amount(rules: RunRules, stage: int, surviving_enemies: int) -> int:
-	return int(rules.stage(stage).get("lose_hp_base", 0)) + rules.lose_hp_per_surviving_enemy * maxi(surviving_enemies, 0)
+	return roundi((int(rules.stage(stage).get("lose_hp_base", 0)) + rules.lose_hp_per_surviving_enemy * maxi(surviving_enemies, 0)) * Difficulty.factor(rules.difficulty, "hp_loss"))
 
 
 static func apply(run: RunState, spec: RoomSpec, result: BattleRunner.BattleResult) -> PenaltyReport:
@@ -41,12 +41,13 @@ static func apply(run: RunState, spec: RoomSpec, result: BattleRunner.BattleResu
 	var stage_data := run.rules.stage(spec.stage)
 	var rng := run.room_rng(spec.index, PENALTY_SALT)
 	var roll := rng.randf()
-	var cap := float(stage_data.get("ink_loss_max", 0.0))
+	var ink_k := Difficulty.factor(run.difficulty, "ink_loss")
+	var cap := minf(float(stage_data.get("ink_loss_max", 0.0)) * ink_k, 0.9)
 	var ratio := rng.randf_range(cap * run.rules.ink_loss_min_fraction, cap)
 	rep.hp_lost = run.lose_hp(hp_loss_amount(run.rules, spec.stage, result.enemy_survivors.size()))
 	rep.hp_after = run.hp
 	rep.run_over = not run.alive
-	if roll < float(stage_data.get("ink_loss_chance", 0.0)):
+	if roll < minf(float(stage_data.get("ink_loss_chance", 0.0)) * ink_k, 0.95):
 		rep.ink_loss_triggered = true
 		rep.ink_loss_ratio = ratio
 		var lost := mini(roundi(run.ink * ratio), run.ink)

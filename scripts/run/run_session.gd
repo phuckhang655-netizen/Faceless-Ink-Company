@@ -21,10 +21,11 @@ func has_unfinished() -> bool:
 
 
 ## Bắt đầu ván mới (bỏ ô lưu cũ nếu có; giao diện phải hỏi xác nhận trước). seed < 0 nghĩa là chọn ngẫu nhiên.
-func new_game(seed: int = -1) -> RunState:
+func new_game(seed: int = -1, difficulty: int = 0) -> RunState:
 	_drop_current()
 	store.clear_run()
 	var s := seed if seed >= 0 else (Time.get_ticks_usec() ^ int(Time.get_unix_time_from_system())) & 0x7FFFFFFF
+	rules.difficulty = Difficulty.clamp_level(difficulty)
 	run = RunState.new(rules, s)
 	checkpoint()
 	return run

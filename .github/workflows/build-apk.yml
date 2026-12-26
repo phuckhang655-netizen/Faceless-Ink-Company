@@ -74,6 +74,7 @@ jobs:
           godot --headless --script res://scripts/tests/test_stuck.gd
           godot --headless --script res://scripts/tests/test_swipe.gd
           godot --headless --script res://scripts/tests/test_ui_scale.gd
+          godot --headless --script res://scripts/tests/test_difficulty.gd
           godot --headless --script res://scripts/tests/test_shop_merge_full.gd
           godot --headless --script res://scripts/tests/test_art.gd
           godot --headless --script res://scripts/tests/test_fx.gd

@@ -7,7 +7,7 @@ extends RefCounted
 static func menu(root: Control, flow: GameFlow, settings: SettingsStore, on_settings: Callable, on_howto: Callable = Callable()) -> void:
 	var box := UiKit.vbox(18)
 	box.custom_minimum_size = Vector2(760, 0)
-	box.add_child(UiKit.label("FACELESS INK COMPANY", 84, UiKit.COLOR_ACCENT, false))
+	box.add_child(UiKit.label("FACELESS INK COMPANY", 72, UiKit.COLOR_ACCENT, false))
 	box.add_child(UiKit.label("Cựu nhân viên quay lại đòi lương.", UiKit.FONT_SMALL))
 	var msg := UiKit.label("", UiKit.FONT_SMALL, UiKit.COLOR_BAD)
 	var seed_edit := LineEdit.new()
@@ -28,7 +28,7 @@ static func menu(root: Control, flow: GameFlow, settings: SettingsStore, on_sett
 		)
 		box.add_child(cont)
 	var start_new := func():
-		if not flow.new_game(seed_edit.text):
+		if not flow.new_game(seed_edit.text, settings.difficulty):
 			msg.text = "Seed phải là số nguyên không âm."
 	var new_btn := UiKit.primary(UiKit.button("Ván mới"))
 	new_btn.name = "NewGame"
@@ -39,11 +39,27 @@ static func menu(root: Control, flow: GameFlow, settings: SettingsStore, on_sett
 			start_new.call()
 	)
 	box.add_child(new_btn)
+	var diff_btn := UiKit.button("")
+	diff_btn.name = "Difficulty"
+	var diff_desc := UiKit.label("", UiKit.FONT_SMALL, Color(0.75, 0.72, 0.65))
+	var refresh_diff := func():
+		diff_btn.text = "Độ khó: %s" % Difficulty.level_name(settings.difficulty)
+		diff_btn.add_theme_color_override("font_color", Color(0.04, 0.04, 0.04))
+		diff_desc.text = Difficulty.DESCS[settings.difficulty]
+		diff_desc.add_theme_color_override("font_color", Difficulty.COLORS[settings.difficulty])
+	refresh_diff.call()
+	diff_btn.pressed.connect(func():
+		settings.difficulty = (settings.difficulty + 1) % Difficulty.COUNT
+		settings.save()
+		refresh_diff.call()
+	)
+	box.add_child(diff_btn)
+	box.add_child(diff_desc)
 	box.add_child(seed_edit)
 	var yes := UiKit.button("Bỏ ván cũ", Vector2(200, 64))
 	yes.name = "ConfirmYes"
 	yes.pressed.connect(func():
-		if flow.new_game(seed_edit.text):
+		if flow.new_game(seed_edit.text, settings.difficulty):
 			return
 		confirm.visible = false
 		msg.text = "Seed phải là số nguyên không âm."
@@ -56,19 +72,24 @@ static func menu(root: Control, flow: GameFlow, settings: SettingsStore, on_sett
 	confirm.add_child(no)
 	box.add_child(confirm)
 	box.add_child(msg)
-	var st := UiKit.button("Cài đặt")
+	var row := UiKit.hbox(10)
+	var st := UiKit.button("Cài đặt", Vector2(0, 64))
 	st.name = "Settings"
+	st.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	st.pressed.connect(on_settings)
-	box.add_child(st)
+	row.add_child(st)
 	if on_howto.is_valid():
-		var how := UiKit.button("Cách chơi")
+		var how := UiKit.button("Cách chơi", Vector2(0, 64))
 		how.name = "HowTo"
+		how.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		how.pressed.connect(on_howto)
-		box.add_child(how)
-	var quit := UiKit.button("Thoát")
+		row.add_child(how)
+	var quit := UiKit.button("Thoát", Vector2(0, 64))
 	quit.name = "Quit"
+	quit.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	quit.pressed.connect(func(): root.get_tree().quit())
-	box.add_child(quit)
+	row.add_child(quit)
+	box.add_child(row)
 	root.add_child(UiKit.center(box))
 
 
@@ -347,11 +368,11 @@ static func ending(root: Control, flow: GameFlow, on_menu: Callable) -> void:
 	box.add_child(UiKit.label("Seed: %d" % seed_value, UiKit.FONT_SMALL))
 	var again := UiKit.button("Chơi lại seed này")
 	again.name = "ReplaySeed"
-	again.pressed.connect(func(): flow.new_game(str(seed_value)))
+	again.pressed.connect(func(): flow.new_game(str(seed_value), flow.last_difficulty))
 	box.add_child(again)
 	var fresh := UiKit.button("Ván mới")
 	fresh.name = "NewRun"
-	fresh.pressed.connect(func(): flow.new_game(""))
+	fresh.pressed.connect(func(): flow.new_game("", flow.last_difficulty))
 	box.add_child(fresh)
 	var menu_btn := UiKit.button("Về menu")
 	menu_btn.name = "ToMenu"

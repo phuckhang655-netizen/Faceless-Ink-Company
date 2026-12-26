@@ -5,6 +5,7 @@ extends RefCounted
 const PATH := "user://settings.json"
 
 var volume: float = 0.8   # 0 đến 1
+var difficulty: int = 0   # độ khó chọn cho ván mới (Difficulty.*), mặc định Dễ
 var ui_scale: float = 1.0  # tỉ lệ giao diện (HUD), 0.8 đến 1.3
 
 const UI_SCALE_MIN := 0.8
@@ -17,6 +18,7 @@ static func load_settings(path: String = PATH) -> SettingsStore:
 		var d: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
 		if typeof(d) == TYPE_DICTIONARY:
 			s.volume = clampf(float(d.get("volume", s.volume)), 0.0, 1.0)
+			s.difficulty = Difficulty.clamp_level(int(d.get("difficulty", 0)))
 			s.ui_scale = clampf(float(d.get("ui_scale", s.ui_scale)), UI_SCALE_MIN, UI_SCALE_MAX)
 	return s
 
@@ -25,7 +27,7 @@ func save(path: String = PATH) -> bool:
 	var f := FileAccess.open(path, FileAccess.WRITE)
 	if f == null:
 		return false
-	f.store_string(JSON.stringify({"volume": volume, "ui_scale": ui_scale}))
+	f.store_string(JSON.stringify({"volume": volume, "ui_scale": ui_scale, "difficulty": difficulty}))
 	return true
 
 

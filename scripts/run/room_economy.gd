@@ -44,7 +44,7 @@ static func settle(run: RunState, spec: RoomSpec, result: BattleRunner.BattleRes
 		if recovery_ratio_override >= 0.0:
 			rep.recovery_ratio = recovery_ratio_override
 		else:
-			rep.recovery_ratio = run.room_rng(spec.index, RECOVERY_SALT).randf_range(_recovery_min(run), _recovery_max(run)) + result.mask_recovery_bonus
+			rep.recovery_ratio = run.room_rng(spec.index, RECOVERY_SALT).randf_range(_recovery_min(run), _recovery_max(run)) * Difficulty.factor(run.difficulty, "recovery") + result.mask_recovery_bonus
 		rep.recovery = roundi(rep.enemy_dead_value * rep.recovery_ratio)
 		run.add_ink(rep.wage + rep.recovery)
 	for u: BattleUnit in result.player_dead:
