@@ -64,7 +64,7 @@ func _test_wage_by_room() -> void:
 	}
 	for key: Vector2i in expect:
 		var run := RunState.new(_rules, 1)
-		var spec := _plan.get_room_at(key.x, key.y)
+		var spec := TestSpecs.boss(_plan, key.x) if key.y == 5 else (TestSpecs.elite(_plan, key.x, _rules) if key.y == 2 else _plan.get_room_at(key.x, key.y))
 		var rep := RoomEconomy.settle(run, spec, wins)
 		_check(rep.won and rep.wage == expect[key], "lương ải %d phòng %d = %d (được %d)" % [key.x, key.y, expect[key], rep.wage])
 		_check(run.ink == 150 + expect[key], "ví tăng đúng bằng lương (ải %d phòng %d)" % [key.x, key.y])
@@ -92,12 +92,12 @@ func _test_recovery() -> void:
 	_check(is_equal_approx(rep.recovery_ratio, rep2.recovery_ratio), "tỉ lệ thu hồi không đổi dù ví và máu khác nhau")
 	# phòng khác thì tỉ lệ khác (đa số trường hợp)
 	var ratios: Dictionary = {}
-	for i in 25:
+	for i in _plan.rooms.size():
 		var rr := RunState.new(_rules, 5)
-		var rp := RoomEconomy.settle(rr, _plan.get_room(i), _result(BattleUnit.Side.PLAYER, dead, []))
+		var rp := RoomEconomy.settle(rr, _plan.rooms[i], _result(BattleUnit.Side.PLAYER, dead, []))
 		ratios[snappedf(rp.recovery_ratio, 0.0001)] = true
 		_check(rp.recovery_ratio >= 0.15 and rp.recovery_ratio <= 0.25, "tỉ lệ phòng %d trong khoảng" % i)
-	_check(ratios.size() >= 20, "25 phòng cho nhiều tỉ lệ thu hồi khác nhau (được %d)" % ratios.size())
+	_check(ratios.size() >= 20, "mọi phòng của kế hoạch cho nhiều tỉ lệ thu hồi khác nhau (được %d)" % ratios.size())
 	# thống kê: trung bình quanh 20%
 	var sum := 0.0
 	var n := 400

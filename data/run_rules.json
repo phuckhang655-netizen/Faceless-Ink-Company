@@ -50,7 +50,9 @@
       "boss_unit": "quan_doc_xuong",
       "boss_rules": [
         "ink_splash"
-      ]
+      ],
+      "layers_min": 5,
+      "layers_max": 6
     },
     {
       "name": "Thư viện cấm",
@@ -69,7 +71,9 @@
       "boss_unit": "thu_thu",
       "boss_rules": [
         "ultimate_lock"
-      ]
+      ],
+      "layers_min": 6,
+      "layers_max": 7
     },
     {
       "name": "Phòng biên tập",
@@ -88,7 +92,9 @@
       "boss_unit": "tong_bien_tap",
       "boss_rules": [
         "masks_off"
-      ]
+      ],
+      "layers_min": 6,
+      "layers_max": 8
     },
     {
       "name": "Kho lưu trữ chìm",
@@ -108,7 +114,9 @@
       "boss_rules": [
         "tax"
       ],
-      "boss_tax_ratio": 0.05
+      "boss_tax_ratio": 0.05,
+      "layers_min": 7,
+      "layers_max": 9
     },
     {
       "name": "Tòa tháp Chủ tịch",
@@ -128,7 +136,9 @@
       "boss_rules": [
         "summon"
       ],
-      "boss_disables_synergy": true
+      "boss_disables_synergy": true,
+      "layers_min": 8,
+      "layers_max": 10
     }
   ],
   "syringe": {
@@ -295,5 +305,13 @@
     "unit_discount": 0.3,
     "blueprint_price": 150,
     "syringe_price": 120
+  },
+  "room_weights": {
+    "battle": 32,
+    "elite": 16,
+    "event": 16,
+    "water_machine": 10,
+    "special_shop": 10,
+    "rest": 16
   }
 }

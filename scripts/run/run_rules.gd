@@ -4,7 +4,9 @@ extends RefCounted
 
 const DEFAULT_PATH := "res://data/run_rules.json"
 const STAGE_COUNT := 5
-const ROOMS_PER_STAGE := 5
+const ROOMS_PER_STAGE := 5   # số phòng tối thiểu của một ải (ải thật có 5 đến 10 lớp, xem RunPlan.layer_count)
+const MAX_LAYERS := 10       # số lớp tối đa của một ải
+const MAX_NODES := 3         # số lựa chọn tối đa ở mỗi lớp
 
 var start_ink: int = 150
 var max_hp: int = 100
@@ -28,6 +30,8 @@ var enemy_elite_extra: int = 1
 var enemy_boss_extra: int = 0  # quân hộ tống thêm ở phòng boss; chưa tính chính boss
 ## Khi mất mực, tỉ lệ mất lấy ngẫu nhiên đều trong [min_fraction × trần, trần] của ải (giả định, GDD chỉ ghi trần).
 var ink_loss_min_fraction: float = 0.5
+## Trọng số loại phòng ở các lớp lối rẽ (không tính lớp đầu và lớp boss).
+var room_weights: Dictionary = {}
 var room3_weights: Dictionary = {}  # tên loại phòng -> trọng số
 var room4_weights: Dictionary = {}
 ## Ống tiêm, máy nước, phòng nghỉ (mục 7 GDD); giá trị mặc định khớp file JSON.
@@ -82,6 +86,7 @@ static func from_dict(d: Dictionary) -> RunRules:
 	r.ink_loss_min_fraction = float(d.get("ink_loss_min_fraction", r.ink_loss_min_fraction))
 	r.enemy_elite_extra = int(d.get("enemy_elite_extra", r.enemy_elite_extra))
 	r.enemy_boss_extra = int(d.get("enemy_boss_extra", r.enemy_boss_extra))
+	r.room_weights = d.get("room_weights", {})
 	r.room3_weights = d.get("room3_weights", {})
 	r.room4_weights = d.get("room4_weights", {})
 	r.syringe = d.get("syringe", r.syringe)
@@ -93,9 +98,9 @@ static func from_dict(d: Dictionary) -> RunRules:
 	r.rewards = d.get("rewards", r.rewards)
 	r.black_market = d.get("black_market", r.black_market)
 	r.stages = d.get("stages", [])
-	r.valid = r.stages.size() == STAGE_COUNT and not r.room3_weights.is_empty() and not r.room4_weights.is_empty()
+	r.valid = r.stages.size() == STAGE_COUNT and not r.room_weights.is_empty()
 	if not r.valid:
-		push_error("RunRules: cần đủ %d ải và bảng trọng số phòng 3, phòng 4" % STAGE_COUNT)
+		push_error("RunRules: cần đủ %d ải và bảng trọng số loại phòng (room_weights)" % STAGE_COUNT)
 	return r
 
 

@@ -103,7 +103,7 @@ func _test_state_order() -> void:
 
 func _test_non_battle_room() -> void:
 	var run := _run_with(["ke_toan_vien"])
-	var spec := _plan.get_room(4)  # boss
+	var spec := TestSpecs.boss(_plan, 1)
 	var other: RoomSpec = null
 	for r: RoomSpec in _plan.rooms:
 		if not r.has_battle():
@@ -158,7 +158,7 @@ func _test_deterministic() -> void:
 	var outcomes: Array = []
 	for i in 2:
 		var run := _run_with(["ke_toan_vien", "luat_su", "thu_quy", "bao_ve_ca_dem"])
-		var flow := RoomFlow.new(run, _plan.get_room(1), _config)
+		var flow := RoomFlow.new(run, TestSpecs.elite(_plan, 1, _rules), _config)
 		flow.set_field(run.roster)
 		flow.start_battle(_enemies(["bao_ve_tuan_tra", "nhan_vien_marketing", "chuyen_vien_truyen_thong"]))
 		flow.run_battle_to_end()
@@ -168,7 +168,7 @@ func _test_deterministic() -> void:
 	_check(outcomes[0] == outcomes[1], "cùng phòng, cùng đội thì kết quả giống hệt")
 	# hạt giống phòng khác thì trận có thể khác nhưng vẫn hợp lệ
 	var run := _run_with(["ke_toan_vien", "luat_su"])
-	var flow := RoomFlow.new(run, _plan.get_room(6), _config)
+	var flow := RoomFlow.new(run, TestSpecs.elite(_plan, 2, _rules), _config)
 	flow.set_field(run.roster)
 	flow.start_battle(_enemies(["thu_quy"]))
 	flow.run_battle_to_end()
@@ -195,7 +195,7 @@ func _test_heal_between_rooms() -> void:
 		if u.alive:
 			survivors.append(u)
 	run.advance_room()
-	var f2 := RoomFlow.new(run, _plan.get_room(1), _config)
+	var f2 := RoomFlow.new(run, TestSpecs.elite(_plan, 1, _rules), _config)
 	_check(f2.set_field(survivors), "quân sống sót chọn ra trận phòng sau")
 	f2.start_battle(_enemies(["thu_ky_phap_che"]))
 	var all_full := true

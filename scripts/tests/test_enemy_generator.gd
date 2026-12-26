@@ -45,9 +45,9 @@ func _test_counts() -> void:
 		var n: BattleUnit = null
 		var e := EnemyGenerator.generate(_rules, _db, plan.get_room_at(st, 1))
 		_check(e.size() == normal[st - 1], "ải %d phòng thường: %d quân (được %d)" % [st, normal[st - 1], e.size()])
-		var el := EnemyGenerator.generate(_rules, _db, plan.get_room_at(st, 2))
+		var el := EnemyGenerator.generate(_rules, _db, TestSpecs.elite(plan, st, _rules))
 		_check(el.size() == normal[st - 1] + 1, "ải %d tinh nhuệ thêm 1 quân" % st)
-		var boss := EnemyGenerator.generate(_rules, _db, plan.get_room_at(st, 5))
+		var boss := EnemyGenerator.generate(_rules, _db, TestSpecs.boss(plan, st))
 		_check(boss.size() == normal[st - 1] + 1, "ải %d boss: quân hộ tống thường + chính boss" % st)
 		_check(boss[0].data.cap == 4 and boss[0].data.id == String(_rules.stage(st)["boss_unit"]), "ải %d: boss đứng đầu danh sách" % st)
 		for u: BattleUnit in e + el + boss:
@@ -92,7 +92,7 @@ func _test_tiers() -> void:
 	var plan5 := RunPlan.generate(_rules, 1)
 	var found := false
 	for s in 30:
-		var e := EnemyGenerator.generate(_rules, _db, RunPlan.generate(_rules, s).get_room_at(5, 5))
+		var e := EnemyGenerator.generate(_rules, _db, TestSpecs.boss(RunPlan.generate(_rules, s), 5))
 		for u: BattleUnit in e:
 			if u.data.cap == 3:
 				found = true
@@ -104,7 +104,7 @@ func _test_tiers() -> void:
 
 func _test_determinism() -> void:
 	var plan := RunPlan.generate(_rules, 9)
-	var spec := plan.get_room_at(3, 2)
+	var spec := TestSpecs.elite(plan, 3, _rules)
 	var a := EnemyGenerator.generate(_rules, _db, spec)
 	var b := EnemyGenerator.generate(_rules, _db, spec)
 	var ids_a: Array = []
@@ -115,7 +115,7 @@ func _test_determinism() -> void:
 		ids_b.append(u.data.id)
 	_check(ids_a == ids_b, "cùng phòng thì cùng đội địch")
 	var plan2 := RunPlan.generate(_rules, 10)
-	var c := EnemyGenerator.generate(_rules, _db, plan2.get_room_at(3, 2))
+	var c := EnemyGenerator.generate(_rules, _db, TestSpecs.elite(plan2, 3, _rules))
 	var ids_c: Array = []
 	for u: BattleUnit in c:
 		ids_c.append(u.data.id)

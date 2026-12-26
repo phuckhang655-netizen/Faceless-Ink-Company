@@ -48,7 +48,7 @@ func checkpoint(field: Array = [], extra: Dictionary = {}) -> bool:
 func complete_room(spec: RoomSpec, won: bool) -> Endings.Outcome:
 	var eo := Endings.check(run, spec, won, Endings.cheapest_unit_price(run, db))
 	if eo != null:
-		store.finish_run(run, eo, spec.index + 1)
+		store.finish_run(run, eo, run.rooms_done())
 		return eo
 	run.advance_room()
 	checkpoint()

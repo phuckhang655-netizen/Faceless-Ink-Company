@@ -48,7 +48,7 @@ func _init() -> void:
 			cleared += 1
 			hp_sum += o.final_hp
 		else:
-			died_stage[o.died_at_room / RunRules.ROOMS_PER_STAGE + 1] += 1
+			died_stage[o.died_at_room / (RunRules.MAX_LAYERS * RunRules.MAX_NODES) + 1] += 1
 		for k in o.played_by_type:
 			played[k] = int(played.get(k, 0)) + int(o.played_by_type[k])
 			wins[k] = int(wins.get(k, 0)) + int(o.wins_by_type.get(k, 0))

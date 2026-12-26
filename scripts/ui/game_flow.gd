@@ -126,20 +126,25 @@ func sign_contract(id: String) -> int:
 
 # ---------- Đường đi ----------
 
-## 5 phòng của ải hiện tại. Mỗi phần tử: {room, label, state ("done", "current", "future"), hidden}.
-## Phòng 3 và 4 hiện dấu hỏi cho tới khi tới nơi.
-func path_rooms() -> Array:
-	var out: Array = []
-	for rm in range(1, RunRules.ROOMS_PER_STAGE + 1):
-		var spec := plan.get_room_at(run.stage, rm)
-		var state := "future"
-		if rm < run.room:
-			state = "done"
-		elif rm == run.room:
-			state = "current"
-		var hidden := (rm == 3 or rm == 4) and rm > run.room
-		out.append({"room": rm, "label": "?" if hidden else spec.label(), "state": state, "hidden": hidden, "spec": spec})
-	return out
+## Tiến độ ải hiện tại: {stage, layer (lớp đang đứng), total (số lớp của ải)}.
+func path_progress() -> Dictionary:
+	var spec := plan.get_room_at(run.stage, run.room)
+	return {"stage": run.stage, "layer": run.room, "total": spec.layers}
+
+
+## Các lối rẽ của lớp hiện tại (RoomSpec). Lớp chỉ có một phòng thì mảng có 1 phần tử.
+func path_options() -> Array:
+	return plan.options(run.stage, run.room)
+
+
+## Người chơi chọn lối rẽ `c` của lớp hiện tại.
+func choose_room(c: int) -> bool:
+	if run == null or not run.choice_pending or plan.get_room_at(run.stage, run.room, c) == null:
+		return false
+	run.choice = c
+	run.choice_pending = false
+	checkpoint()
+	return true
 
 
 func stage_name() -> String:
@@ -147,6 +152,8 @@ func stage_name() -> String:
 
 
 func enter_room() -> void:
+	if run.choice_pending:
+		return
 	current_spec = plan.get_room(run.room_index())
 	battle_started = false
 	phase = Phase.PREP

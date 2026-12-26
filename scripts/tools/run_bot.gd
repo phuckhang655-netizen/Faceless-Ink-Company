@@ -8,7 +8,7 @@ extends RefCounted
 class Outcome:
 	extends RefCounted
 	var completed: bool = false
-	var died_at_room: int = -1      # chỉ số phòng 0 đến 24 nơi hết máu, -1 nếu thắng cả ván
+	var died_at_room: int = -1      # mã phòng (RunState.index_of) nơi hết máu, -1 nếu thắng cả ván
 	var rooms_won: int = 0
 	var battles: int = 0
 	var final_hp: int = 0
@@ -18,6 +18,37 @@ class Outcome:
 	var timeouts: int = 0
 	var ending: int = -1
 	var stage_log: Array = []  # mỗi trận: [ải, loại phòng, thắng?, mực trước trận, số quân sống, tổng vốn mực ra trận]
+
+
+## Chọn lối rẽ. skill 0: ngẫu nhiên. skill 1: thiếu máu thì tìm chỗ hồi, khỏe thì đánh tinh nhuệ, còn lại ưu tiên trận thường.
+static func _pick_room(plan: RunPlan, run: RunState, skill: int, rng: RandomNumberGenerator) -> int:
+	var opts: Array = plan.options(run.stage, run.room)
+	if skill < 1:
+		return rng.randi_range(0, opts.size() - 1)
+	var best := 0
+	var best_score := -1000.0
+	var hp_ratio := float(run.hp) / float(run.max_hp)
+	for i in opts.size():
+		var s: RoomSpec = opts[i]
+		var score := 0.0
+		match s.type:
+			RoomSpec.Type.BATTLE:
+				score = 5.0
+			RoomSpec.Type.ELITE:
+				score = 7.0 if hp_ratio > 0.7 else 2.0
+			RoomSpec.Type.REST:
+				score = 9.0 if hp_ratio < 0.6 else 3.0
+			RoomSpec.Type.WATER_MACHINE:
+				score = 8.0 if hp_ratio < 0.75 else 2.0
+			RoomSpec.Type.EVENT:
+				score = 4.0
+			RoomSpec.Type.SPECIAL_SHOP:
+				score = 6.0 if run.ink >= 250 else 3.0
+		score += rng.randf() * 0.5
+		if score > best_score:
+			best_score = score
+			best = i
+	return best
 
 
 static func play(rules: RunRules, db: UnitDatabase, config: BattleConfig, table: SynergyTable, seed: int, skill: int, store: SaveManager = null) -> Outcome:
@@ -34,6 +65,9 @@ static func play(rules: RunRules, db: UnitDatabase, config: BattleConfig, table:
 	var brng := RandomNumberGenerator.new()
 	brng.seed = seed ^ 0x5bd1e995
 	while run.alive and not run.completed:
+		if run.choice_pending:
+			run.choice = _pick_room(plan, run, skill, brng)
+			run.choice_pending = false
 		var spec: RoomSpec = plan.get_room(run.room_index())
 		if run.room == 1:
 			_contract_phase(run, db, skill, brng)
@@ -105,7 +139,7 @@ static func play(rules: RunRules, db: UnitDatabase, config: BattleConfig, table:
 		if session != null:
 			eo = session.complete_room(spec, won_room)
 		else:
-			eo = Endings.check(run, spec, won_room)
+			eo = Endings.check(run, spec, won_room, Endings.cheapest_unit_price(run, db))
 		if eo != null:
 			out.ending = eo.ending
 			if not run.alive or not Endings.is_final_boss(spec) or not flow.player_won():

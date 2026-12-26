@@ -68,11 +68,11 @@ func _test_grant() -> void:
 	var ink := run.ink
 	_check(not run.grant_syringe() and run.syringes == 1 and run.ink == ink + 40, "ống thứ 2 trong ải đổi thành 40 mực")
 	run.stage = 2
-	run.room = 5
+	run.room = RunPlan.layer_count(_rules, run.run_seed, run.stage)
 	run.advance_room()  # sang ải 3 để reset bộ đếm
 	_check(run.grant_syringe() and run.syringes == 2, "sang ải mới nhận được ống lần nữa")
 	run.advance_room()
-	run.room = 5
+	run.room = RunPlan.layer_count(_rules, run.run_seed, run.stage)
 	run.advance_room()
 	ink = run.ink
 	_check(not run.grant_syringe() and run.syringes == 2 and run.ink == ink + 40, "giữ tối đa 2, ống vượt đổi mực")

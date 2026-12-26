@@ -74,7 +74,7 @@ func _test_data() -> void:
 func _test_boss_rooms() -> void:
 	var power := [0.9, 1.1, 1.25, 1.3, 1.3]
 	for st in range(1, 6):
-		var e := EnemyGenerator.generate(_rules, _db, _plan.get_room_at(st, 5))
+		var e := EnemyGenerator.generate(_rules, _db, TestSpecs.boss(_plan, st))
 		var boss: BattleUnit = BossRules.find_boss(e)
 		_check(boss != null and boss == e[0], "ải %d: tìm thấy boss, đứng đầu danh sách" % st)
 		_check(absf(boss.max_hp - boss.data.mau * power[st - 1]) < 0.01, "ải %d: boss nhân hệ số sức mạnh ×%.2f" % [st, power[st - 1]])
@@ -95,18 +95,18 @@ func _test_boss_rooms() -> void:
 func _test_hook_setup() -> void:
 	var expect := [1, 1, 1, 0, 1]  # số hook mỗi ải (ải 4 là thuế, xử lý ở RoomFlow)
 	for st in range(1, 6):
-		var spec := _plan.get_room_at(st, 5)
+		var spec := TestSpecs.boss(_plan, st)
 		var e := EnemyGenerator.generate(_rules, _db, spec)
 		var hooks := BossRules.make_hooks(_rules, spec, _db, e)
 		_check(hooks.size() == expect[st - 1], "ải %d có %d hook (được %d)" % [st, expect[st - 1], hooks.size()])
 		_release(e)
-	var e5 := EnemyGenerator.generate(_rules, _db, _plan.get_room_at(5, 5))
-	_check(BossRules.make_hooks(_rules, _plan.get_room_at(5, 5), null, e5).is_empty(), "không có kho quân thì bỏ qua triệu hồi")
+	var e5 := EnemyGenerator.generate(_rules, _db, TestSpecs.boss(_plan, 5))
+	_check(BossRules.make_hooks(_rules, TestSpecs.boss(_plan, 5), null, e5).is_empty(), "không có kho quân thì bỏ qua triệu hồi")
 	_release(e5)
 	_check(BossRules.make_hooks(_rules, _plan.get_room_at(1, 1), _db, []).is_empty(), "phòng thường không có hook")
-	_check(BossRules.make_hooks(_rules, _plan.get_room_at(1, 2), _db, []).is_empty(), "phòng tinh nhuệ không có hook")
-	_check(_near(BossRules.tax_ratio(_rules, _plan.get_room_at(4, 5)), 0.05), "thuế 5%% ở boss ải 4")
-	_check(BossRules.tax_ratio(_rules, _plan.get_room_at(1, 5)) == 0.0 and BossRules.tax_ratio(_rules, _plan.get_room_at(4, 1)) == 0.0, "không thuế ở boss khác và phòng thường")
+	_check(BossRules.make_hooks(_rules, TestSpecs.elite(_plan, 1, _rules), _db, []).is_empty(), "phòng tinh nhuệ không có hook")
+	_check(_near(BossRules.tax_ratio(_rules, TestSpecs.boss(_plan, 4)), 0.05), "thuế 5%% ở boss ải 4")
+	_check(BossRules.tax_ratio(_rules, TestSpecs.boss(_plan, 1)) == 0.0 and BossRules.tax_ratio(_rules, _plan.get_room_at(4, 1)) == 0.0, "không thuế ở boss khác và phòng thường")
 
 
 func _arena(player_ids: Array, rows: Array) -> Array:
@@ -220,7 +220,7 @@ func _test_masks_off() -> void:
 func _boss_flow(stage: int, run: RunState, player_units: Array) -> RoomFlow:
 	for u: BattleUnit in player_units:
 		run.add_unit(u)
-	var spec := _plan.get_room_at(stage, 5)
+	var spec := TestSpecs.boss(_plan, stage)
 	var flow := RoomFlow.new(run, spec, _config)
 	flow.unit_db = _db
 	flow.set_field(player_units)
@@ -268,7 +268,7 @@ func _test_tax() -> void:
 
 
 func _test_summon() -> void:
-	var spec := _plan.get_room_at(5, 5)
+	var spec := TestSpecs.boss(_plan, 5)
 	var e := EnemyGenerator.generate(_rules, _db, spec)
 	var boss := BossRules.find_boss(e)
 	var p: Array = [_tough(_player("ke_toan_vien"))]

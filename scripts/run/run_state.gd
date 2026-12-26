@@ -43,6 +43,9 @@ var syringe_banned: bool = false
 ## Xếp đội hình: 12 ô (4 hàng × 3 cột, ô = hàng * 3 + cột, hàng 0 là hàng trước), mỗi ô là BattleUnit thuộc roster hoặc null.
 ## Rỗng nghĩa là chưa xếp lần nào (Formation.sync tạo). Quân trong roster mà không nằm trong ô nào là quân ở hàng chờ.
 var layout: Array = []
+## Lớp hiện tại có nhiều lối rẽ và người chơi chưa chọn (choice mới là mặc định 0).
+var choice_pending: bool = false
+var choice: int = 0
 ## Đặt true khi vượt qua phòng cuối của ải 5.
 var completed: bool = false
 
@@ -61,9 +64,21 @@ var alive: bool:
 		return hp > 0
 
 
-## Số thứ tự phòng trong cả ván, từ 0 đến 24.
+## Mã phòng duy nhất trong ván (dùng làm muối hạt giống và khóa lưu): theo ải, lớp và lựa chọn.
+static func index_of(p_stage: int, p_layer: int, p_choice: int = 0) -> int:
+	return ((p_stage - 1) * RunRules.MAX_LAYERS + (p_layer - 1)) * RunRules.MAX_NODES + p_choice
+
+
 func room_index() -> int:
-	return (stage - 1) * RunRules.ROOMS_PER_STAGE + (room - 1)
+	return index_of(stage, room, choice)
+
+
+## Số phòng đã đi qua tính cả phòng hiện tại (để ghi vào hồ sơ kết thúc).
+func rooms_done() -> int:
+	var n := room
+	for st in range(1, stage):
+		n += RunPlan.layer_count(rules, run_seed, st)
+	return n
 
 
 func field_slots() -> int:
@@ -140,16 +155,19 @@ func remove_unit(unit: BattleUnit) -> bool:
 	return true
 
 
-## Sang phòng kế tiếp (hết phòng 5 thì sang ải sau). Trả về false nếu đã hết ván.
+## Sang lớp kế tiếp (hết lớp cuối thì sang ải sau). Trả về false nếu đã hết ván.
 func advance_room() -> bool:
 	if completed:
 		return false
-	if room < RunRules.ROOMS_PER_STAGE:
+	choice = 0
+	if room < RunPlan.layer_count(rules, run_seed, stage):
 		room += 1
+		choice_pending = RunPlan.node_count(rules, run_seed, stage, room) > 1
 		return true
 	if stage < RunRules.STAGE_COUNT:
 		stage += 1
 		room = 1
+		choice_pending = false
 		syringes_gained_this_stage = 0
 		return true
 	completed = true

@@ -25,9 +25,11 @@ const TYPE_LABEL := {
 	Type.REST: "Phòng nghỉ",
 }
 
-var index: int = 0       # 0 đến 24
+var index: int = 0       # duy nhất trong ván, theo RunState.index_of(ải, lớp, lựa chọn)
 var stage: int = 1       # 1 đến 5
-var room: int = 1        # 1 đến 5
+var room: int = 1        # lớp trong ải (1 đến số lớp của ải)
+var choice: int = 0      # vị trí lựa chọn trong lớp (0 đến 2)
+var layers: int = 5      # tổng số lớp của ải này
 var type: int = Type.BATTLE  # giá trị của enum Type
 var seed: int = 0        # hạt giống riêng của phòng (dùng làm hạt giống trận)
 var wage_mult: float = 1.0

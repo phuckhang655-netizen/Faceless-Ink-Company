@@ -45,7 +45,14 @@ func _setup(tag: String, room: int = 1, stage: int = 1) -> Array:
 	f.new_game("3")
 	f.sign_contract(f.contract_offers()[0])
 	f.run.stage = stage
-	f.run.room = room
+	var want: RoomSpec = f.plan.get_room_at(stage, 1)
+	if room == 5:
+		want = TestSpecs.boss(f.plan, stage)
+	elif room == 2:
+		want = TestSpecs.find_type(f.plan, stage, RoomSpec.Type.ELITE)
+	f.run.room = want.room
+	f.run.choice = want.choice
+	f.run.choice_pending = false
 	return [f, root]
 
 

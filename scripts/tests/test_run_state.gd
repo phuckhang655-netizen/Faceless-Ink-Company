@@ -84,18 +84,22 @@ func _test_progression(rules: RunRules) -> void:
 	_check(s.field_slots() == 4, "ải 1 có 4 ô")
 	var visited := 1
 	var last_index := 0
+	var expect_total := 0
+	for st in range(1, 6):
+		expect_total += RunPlan.layer_count(rules, 1, st)
 	while s.advance_room():
 		visited += 1
-		_check(s.room_index() == last_index + 1, "số thứ tự phòng tăng đúng 1 (đang ở %d)" % s.room_index())
+		_check(s.room_index() > last_index, "mã phòng luôn tăng (đang ở %d)" % s.room_index())
 		last_index = s.room_index()
-	_check(visited == 25, "đi qua đúng 25 phòng (được %d)" % visited)
-	_check(s.stage == 5 and s.room == 5 and s.completed, "hết ván ở ải 5 phòng 5, đánh dấu hoàn thành")
+	_check(visited == expect_total, "đi qua đúng %d lớp (được %d)" % [expect_total, visited])
+	_check(s.rooms_done() == expect_total, "rooms_done đếm đủ")
+	_check(s.stage == 5 and s.room == RunPlan.layer_count(rules, 1, 5) and s.completed, "hết ván ở lớp cuối ải 5, đánh dấu hoàn thành")
 	_check(not s.advance_room(), "hết ván rồi thì không đi tiếp")
 	_check(s.field_slots() == 8, "ải 5 có 8 ô")
 	var t := RunState.new(rules, 1)
-	for i in 5:
+	for i in RunPlan.layer_count(rules, 1, 1):
 		t.advance_room()
-	_check(t.stage == 2 and t.room == 1, "hết phòng 5 sang ải 2 phòng 1")
+	_check(t.stage == 2 and t.room == 1, "hết lớp cuối sang ải 2 lớp 1")
 	_check(t.field_slots() == 5, "ải 2 có 5 ô")
 
 

@@ -169,7 +169,7 @@ func _test_flow() -> void:
 
 func _test_boss_disable() -> void:
 	var run := _make_run(["ke_toan_vien", "thu_quy"])
-	var boss5 := _plan.get_room_at(5, 5)
+	var boss5 := TestSpecs.boss(_plan, 5)
 	var f := RoomFlow.new(run, boss5, _config)
 	f.synergy_table = _table
 	_check(f.synergies_disabled(), "boss ải 5 (Chủ tịch) vô hiệu hóa hiệp lực")
@@ -178,6 +178,6 @@ func _test_boss_disable() -> void:
 	_check(f.active_synergies.is_empty() and _near(run.roster[0].max_hp, 395.0), "trong trận Chủ tịch không có hiệp lực")
 	f.run_battle_to_end()
 	f.release()
-	var f1 := RoomFlow.new(run, _plan.get_room_at(1, 5), _config)
+	var f1 := RoomFlow.new(run, TestSpecs.boss(_plan, 1), _config)
 	_check(not f1.synergies_disabled(), "boss ải 1 không tắt hiệp lực")
 	run.release()
