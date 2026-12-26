@@ -131,6 +131,12 @@ func _build_hud() -> void:
 	speed.name = "SpeedButton"
 	top.add_child(speed)
 	speed.bind(clock)
+	var pause := UiKit.button("Dừng", Vector2(140, 80))
+	pause.name = "PauseButton"
+	pause.pressed.connect(func():
+		pause.text = "Tiếp" if clock.toggle_pause() else "Dừng"
+	)
+	top.add_child(pause)
 
 
 func _synergy_text() -> String:

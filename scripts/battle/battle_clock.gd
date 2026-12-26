@@ -4,7 +4,7 @@ extends RefCounted
 ## Trận luôn chạy bằng các bước cố định (BattleRunner.DEFAULT_STEP), tăng tốc chỉ làm chạy
 ## nhiều bước hơn trong mỗi khung hình, nên kết quả trận giống hệt nhau ở mọi tốc độ.
 
-const SPEEDS: Array[float] = [1.0, 2.0]
+const SPEEDS: Array[float] = [1.0, 2.0, 4.0]
 ## Giới hạn số bước mỗi khung hình. Khi máy bị giật (khung hình quá dài) thì bỏ phần thừa,
 ## tránh vòng xoáy chạy bù ngày càng nặng.
 const MAX_STEPS_PER_FRAME := 20
@@ -12,6 +12,7 @@ const EPSILON := 0.000001
 
 var step_size: float = BattleRunner.DEFAULT_STEP
 var speed: float = 1.0
+var paused: bool = false   # tạm dừng: không chạy bước nào, thời gian dồn lại bị bỏ
 var _accumulated: float = 0.0  # thời gian mô phỏng chưa chạy hết
 
 
@@ -30,6 +31,12 @@ func toggle() -> float:
 	return speed
 
 
+## Đổi trạng thái tạm dừng. Trả về trạng thái mới.
+func toggle_pause() -> bool:
+	paused = not paused
+	return paused
+
+
 ## Nhãn hiển thị trên nút, ví dụ "x1" và "x2".
 func label() -> String:
 	return "x%d" % int(speed)
@@ -42,7 +49,7 @@ func reset() -> void:
 
 ## Nhận thời gian thật của khung hình, trả về số bước mô phỏng cần chạy ngay bây giờ.
 func advance(real_dt: float) -> int:
-	if real_dt <= 0.0:
+	if paused or real_dt <= 0.0:
 		return 0
 	_accumulated += real_dt * speed
 	var steps := int(floor(_accumulated / step_size + EPSILON))
