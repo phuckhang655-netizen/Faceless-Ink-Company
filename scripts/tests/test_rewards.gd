@@ -188,6 +188,7 @@ func _test_market() -> void:
 	var run := _rs(6)
 	run.ink = 1000
 	var m := BlackMarket.new(run, _db, _cat, 2)
+	m.shopkeeper = "sau_cong_bang"   # người bán có test riêng
 	_check(m.slots.size() == 5, "5 ô hàng")
 	var kinds := m.slots.map(func(s): return s["kind"])
 	_check(kinds == [0, 0, 0, 1, 2], "3 quân, 1 bản vẽ, 1 ống tiêm")
@@ -195,35 +196,41 @@ func _test_market() -> void:
 	_check(m.price(0) == roundi(u0.gia * 0.7), "quân giảm 30%%")
 	_check(m.price(3) == 150 and m.price(4) == 120, "bản vẽ 150, ống tiêm 120")
 	var again := BlackMarket.new(run, _db, _cat, 2)
+	again.shopkeeper = "sau_cong_bang"   # người bán có test riêng
 	_check(again.slots[0]["id"] == m.slots[0]["id"] and again.slots[3]["id"] == m.slots[3]["id"], "cố định theo seed phòng")
 	_check(m.buy(0) == BlackMarket.Result.OK and run.roster.size() == 1 and run.ink == 1000 - m.price(0), "mua quân")
 	_check(m.buy(0) == BlackMarket.Result.SOLD_OUT, "mỗi ô mua một lần")
 	_check(m.buy(3) == BlackMarket.Result.OK and run.blueprints_collected.size() == 1, "mua bản vẽ")
 	_check(m.buy(4) == BlackMarket.Result.OK and run.syringes == 1 and run.syringes_gained_this_stage == 0, "mua ống tiêm, không tính vào giới hạn ải")
 	var m2 := BlackMarket.new(run, _db, _cat, 3)
+	m2.shopkeeper = "sau_cong_bang"   # người bán có test riêng
 	run.syringes = 2
 	_check(m2.buy(4) == BlackMarket.Result.UNAVAILABLE and run.syringes == 2, "đã giữ 2 ống thì không mua")
 	_check(m.buy(9) == BlackMarket.Result.INVALID_SLOT, "ô lạ")
 	var poor := _rs(6)
 	poor.ink = 10
 	var m3 := BlackMarket.new(poor, _db, _cat, 2)
+	m3.shopkeeper = "sau_cong_bang"   # người bán có test riêng
 	_check(m3.buy(3) == BlackMarket.Result.NOT_ENOUGH_INK and poor.ink == 10 and not m3.slots[3]["sold"], "thiếu mực: không đổi gì")
 	var full := _rs(6)
 	full.ink = 1000
 	for i in 9:
 		full.add_unit(BattleUnit.new(_db.get_unit("luat_su" if i % 2 == 0 else "thu_quy"), BattleUnit.Side.PLAYER))
 	var m4 := BlackMarket.new(full, _db, _cat, 2)
+	m4.shopkeeper = "sau_cong_bang"   # người bán có test riêng
 	_check(m4.buy(0) == BlackMarket.Result.ROSTER_FULL and full.ink == 1000, "đội đầy thì không mua quân")
 	# hết bản vẽ
 	var none := _rs(6)
 	for id: String in _cat.ids():
 		MaskWorkshop.take_blueprint(none, _cat, id)
 	var m5 := BlackMarket.new(none, _db, _cat, 2)
+	m5.shopkeeper = "sau_cong_bang"   # người bán có test riêng
 	_check(m5.buy(3) == BlackMarket.Result.SOLD_OUT, "hết bản vẽ thì ô bản vẽ trống")
 	# Bảo hiểm rủi ro
 	var ins := _rs(6)
 	ContractManager.sign(ins, "bao_hiem")
 	var m6 := BlackMarket.new(ins, _db, _cat, 2)
+	m6.shopkeeper = "sau_cong_bang"   # người bán có test riêng
 	var base: int = _db.get_unit(m6.slots[0]["id"]).gia
 	_check(m6.price(0) == roundi(base * 1.2 * 0.7), "Bảo hiểm rủi ro cũng áp vào Chợ đen")
 

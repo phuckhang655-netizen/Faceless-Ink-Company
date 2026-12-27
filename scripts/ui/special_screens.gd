@@ -208,6 +208,7 @@ static func _pick_unit(root: Control, flow: GameFlow, choice_id: String) -> void
 static func _market(root: Control, flow: GameFlow) -> void:
 	var m: BlackMarket = flow.special
 	var box := _frame(root, "Chợ đen")
+	box.add_child(UiKit.label("%s: \"%s\"" % [BlackMarket.KEEPERS[m.shopkeeper]["ten"], BlackMarket.KEEPERS[m.shopkeeper]["loi"]], UiKit.FONT_SMALL, UiKit.COLOR_ACCENT))
 	box.add_child(UiKit.label("Hàng mỗi ô chỉ mua một lần, không làm mới. Quân giảm %d%% giá." % roundi(float(flow.run.rules.black_market["unit_discount"]) * 100.0), UiKit.FONT_SMALL, Color(0.7, 0.7, 0.78)))
 	for i in m.slots.size():
 		var s: Dictionary = m.slots[i]
