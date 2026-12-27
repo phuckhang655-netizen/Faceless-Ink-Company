@@ -29,9 +29,9 @@ static func record(run: RunState, spec: RoomSpec, result: BattleRunner.BattleRes
 		s["won"] = int(s["won"]) + 1
 	else:
 		s["lost"] = int(s["lost"]) + 1
-	var ratio := 0.0
-	if result.winner == BattleUnit.Side.PLAYER and max_total > 0.0:
-		ratio = clampf(result.player_hp_left / max_total, 0.0, 1.0)
+	if result.winner != BattleUnit.Side.PLAYER or max_total <= 0.0:
+		return   # chỉ xét trận thắng (thua thì đã có số trận thua)
+	var ratio := clampf(result.player_hp_left / max_total, 0.0, 1.0)
 	if ratio < float(s["hardest_ratio"]):
 		s["hardest_ratio"] = ratio
 		s["hardest_stage"] = spec.stage

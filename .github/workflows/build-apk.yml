@@ -71,6 +71,7 @@ jobs:
           godot --headless --script res://scripts/tests/test_boss_order.gd
           godot --headless --script res://scripts/tests/test_relic.gd
           godot --headless --script res://scripts/tests/test_unit_trait.gd
+          godot --headless --script res://scripts/tests/test_profile.gd
           godot --headless --script res://scripts/tests/test_formation.gd
           godot --headless --script res://scripts/tests/test_prep.gd
           godot --headless --script res://scripts/tests/test_battle_ui.gd

@@ -81,6 +81,10 @@ func _ready() -> void:
 	root._in_history = true
 	root._refresh()
 	await _snap("history")
+	root._in_history = false
+	root._in_profile = true
+	root._refresh()
+	await _snap("profile")
 	get_tree().quit()
 
 func _snap(name: String) -> void:

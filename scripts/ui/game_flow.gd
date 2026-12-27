@@ -42,6 +42,7 @@ func _init(p_rules: RunRules, p_db: UnitDatabase, p_catalog: MaskCatalog, p_stor
 	store = p_store
 	session = RunSession.new(rules, db, store)
 	table = SynergyTable.load_from_file()
+	profile = PlayerProfile.new(store.result_path.get_basename() + "_profile.json")
 
 
 var run: RunState:
@@ -55,6 +56,8 @@ func has_save() -> bool:
 
 ## Ván mới. `seed_text` là chuỗi người chơi nhập ("" = ngẫu nhiên). Trả về false nếu chuỗi không phải số nguyên không âm.
 var last_difficulty: int = 0
+var profile: PlayerProfile
+var last_profile_gain: Dictionary = {}   # kết quả record_run của ván vừa xong, cho màn kết thúc
 
 
 func new_game(seed_text: String = "", difficulty: int = 0) -> bool:
@@ -66,6 +69,8 @@ func new_game(seed_text: String = "", difficulty: int = 0) -> bool:
 		s = t.to_int() & 0x7FFFFFFF
 	last_difficulty = Difficulty.clamp_level(difficulty)
 	session.new_game(s, last_difficulty)
+	run.ink += profile.start_ink_bonus()   # thưởng cấp bậc
+	session.checkpoint()
 	last_seed = run.run_seed
 	_after_load()
 	return true
@@ -363,6 +368,7 @@ func finish_room(won: bool = true) -> void:
 	var eo := session.complete_room(current_spec, won)
 	if eo != null:
 		ending = eo
+		last_profile_gain = profile.record_run(store.load_last_result())
 		_go(Screen.ENDING)
 		return
 	_go(Screen.CONTRACT if needs_contract() else Screen.PATH)

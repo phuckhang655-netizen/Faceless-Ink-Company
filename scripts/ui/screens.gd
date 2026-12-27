@@ -86,7 +86,7 @@ static func menu(root: Control, flow: GameFlow, settings: SettingsStore, on_sett
 		how.pressed.connect(on_howto)
 		row.add_child(how)
 	if on_history.is_valid():
-		var his := UiKit.button("Lịch sử", Vector2(0, 64))
+		var his := UiKit.button("Hồ sơ", Vector2(0, 64))
 		his.name = "History"
 		his.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		his.pressed.connect(on_history)
@@ -407,6 +407,11 @@ static func ending(root: Control, flow: GameFlow, on_menu: Callable) -> void:
 	box.add_child(UiKit.label("Số phòng đã qua: %d. Mực cuối: %d. Máu cuối: %d. Quân mạnh nhất: %s." % [int(rec.get("rooms", 0)), int(rec.get("ink", 0)), int(rec.get("hp", 0)), best_name], UiKit.FONT_SMALL))
 	for line in summary_lines(rec, flow.db):
 		box.add_child(UiKit.label(line, UiKit.FONT_SMALL))
+	var gain := flow.last_profile_gain
+	if not gain.is_empty():
+		box.add_child(UiKit.label("Kinh nghiệm +%d%s." % [int(gain["xp"]), " — LÊN CHỨC: " + flow.profile.rank_name() if bool(gain["level_up"]) else ""], UiKit.FONT_SMALL, UiKit.COLOR_ACCENT))
+		for id in gain["new"]:
+			box.add_child(UiKit.label("Thành tựu mới: %s" % String(PlayerProfile.ACHIEVEMENTS[id][0]), UiKit.FONT_SMALL, UiKit.COLOR_ACCENT))
 	var seed_value := int(rec.get("seed", flow.last_seed))
 	box.add_child(UiKit.label("Seed: %d" % seed_value, UiKit.FONT_SMALL))
 	var again := UiKit.button("Chơi lại seed này")
@@ -469,6 +474,45 @@ static func history(root: Control, flow: GameFlow, on_back: Callable) -> void:
 			v.add_child(UiKit.label(line, 20, Color(0.8, 0.77, 0.7)))
 		p.add_child(v)
 		box.add_child(p)
+	var back := UiKit.button("Quay lại", Vector2(420, 72))
+	back.name = "Back"
+	back.pressed.connect(on_back)
+	box.add_child(back)
+
+
+static func profile(root: Control, flow: GameFlow, on_back: Callable, on_history: Callable) -> void:
+	var p := flow.profile
+	var scroll := ScrollContainer.new()
+	scroll.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	SwipeScroll.attach(scroll)
+	root.add_child(scroll)
+	var box := UiKit.vbox(12)
+	box.custom_minimum_size = Vector2(1100, 0)
+	box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.add_child(box)
+	box.add_child(UiKit.label("Hồ sơ nhân viên", UiKit.FONT_BIG, UiKit.COLOR_ACCENT))
+	var head := UiKit.panel(UiKit.COLOR_PANEL, 14)
+	var hv := UiKit.vbox(4)
+	hv.add_child(UiKit.label("%s (cấp %d)" % [p.rank_name(), p.level()], 28, UiKit.COLOR_ACCENT))
+	var nxt := "Đã đạt cấp tối đa." if p.xp_to_next() == 0 else "Còn %d kinh nghiệm để lên cấp." % p.xp_to_next()
+	hv.add_child(UiKit.label("Kinh nghiệm %d. %s Mỗi cấp +%d mực khởi đầu (hiện +%d)." % [p.xp, nxt, PlayerProfile.START_INK_PER_LEVEL, p.start_ink_bonus()], 22))
+	hv.add_child(UiKit.label("Số ván: %d. Good ending: %d. Kỷ lục: %d phòng. Kết thúc đã xem: %d/5." % [p.runs, p.good_runs, p.best_rooms, p.endings_seen.size()], 22))
+	head.add_child(hv)
+	box.add_child(head)
+	box.add_child(UiKit.label("Thành tựu (%d/%d)" % [p.unlocked.size(), PlayerProfile.ACHIEVEMENTS.size()], 28, UiKit.COLOR_ACCENT))
+	for id in PlayerProfile.ACHIEVEMENTS:
+		var done := p.unlocked.has(id)
+		var row := UiKit.panel(UiKit.COLOR_PANEL if done else Color(0.1, 0.095, 0.09), 10)
+		var v := UiKit.vbox(2)
+		v.add_child(UiKit.label(("✔ " if done else "○ ") + String(PlayerProfile.ACHIEVEMENTS[id][0]), 24, UiKit.COLOR_ACCENT if done else Color(0.6, 0.58, 0.52)))
+		v.add_child(UiKit.label(String(PlayerProfile.ACHIEVEMENTS[id][1]), 20, Color(0.85, 0.82, 0.75) if done else Color(0.5, 0.48, 0.44)))
+		row.add_child(v)
+		box.add_child(row)
+	var his := UiKit.button("Lịch sử ván", Vector2(420, 72))
+	his.name = "OpenHistory"
+	his.pressed.connect(on_history)
+	box.add_child(his)
 	var back := UiKit.button("Quay lại", Vector2(420, 72))
 	back.name = "Back"
 	back.pressed.connect(on_back)
