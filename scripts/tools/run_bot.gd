@@ -88,7 +88,8 @@ static func play(rules: RunRules, db: UnitDatabase, config: BattleConfig, table:
 		if not (handler is RoomFlow):
 			if not run.alive:
 				out.died_at_room = spec.index
-				out.ending = Endings.check(run, spec, false).ending
+				var eod := session.complete_room(spec, false) if session != null else Endings.check(run, spec, false, Endings.cheapest_unit_price(run, db))
+				out.ending = eod.ending   # có ô lưu thì kết thúc ván đúng cách (xóa ô lưu, ghi hồ sơ)
 				break
 			if session != null:
 				session.complete_room(spec, true)
@@ -109,7 +110,7 @@ static func play(rules: RunRules, db: UnitDatabase, config: BattleConfig, table:
 			if not Endings.is_final_boss(spec):
 				run.hp = 0
 			out.died_at_room = spec.index
-			var eo0 := Endings.check(run, spec, false)
+			var eo0 := session.complete_room(spec, false) if session != null else Endings.check(run, spec, false, Endings.cheapest_unit_price(run, db))
 			if eo0 != null:
 				out.ending = eo0.ending
 			flow.release()

@@ -307,11 +307,11 @@
     "syringe_price": 120
   },
   "room_weights": {
-    "battle": 32,
-    "elite": 16,
-    "event": 16,
-    "water_machine": 10,
-    "special_shop": 10,
-    "rest": 16
+    "battle": 46,
+    "elite": 44,
+    "event": 5,
+    "water_machine": 4,
+    "special_shop": 4,
+    "rest": 5
   }
 }

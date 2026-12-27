@@ -7,7 +7,7 @@ extends RefCounted
 
 const REWARD_SALT := 17
 const RELIC_SALT := 19
-const ELITE_RELIC_CHANCE := 0.25
+const ELITE_RELIC_CHANCE := 0.12
 const RELIC_BOSS_STAGES: Array = [2, 4]
 
 enum Kind { NONE, BLUEPRINT, TIER3, INK, RELIC }
