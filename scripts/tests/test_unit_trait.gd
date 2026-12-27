@@ -68,11 +68,10 @@ func _init() -> void:
 	var mr := RunState.new(rules, 9)
 	var first := BattleUnit.new(db.by_tier(1)[0], BattleUnit.Side.PLAYER)
 	mr.add_unit(first)
-	var t := first.trait_id
 	mr.add_unit(BattleUnit.new(db.by_tier(1)[0], BattleUnit.Side.PLAYER))
 	mr.add_unit(BattleUnit.new(db.by_tier(1)[0], BattleUnit.Side.PLAYER))
 	var done := UnitMerge.auto_merge(mr)
-	_expect(done.size() == 1 and mr.roster.size() == 1 and mr.roster[0].trait_id == t, "gộp sao giữ bản tính quân đầu")
+	_expect(done.size() == 1 and mr.roster.size() == 1 and UnitTrait.DATA.has(mr.roster[0].trait_id) and mr.traits_assigned == 4, "gộp sao quay lại bản tính ngẫu nhiên")
 	AbilityRegistry.clear()
 	print("Đã kiểm tra %d điều kiện, %d lỗi." % [_checks, _failures])
 	quit(1 if _failures > 0 else 0)

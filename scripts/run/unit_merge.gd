@@ -63,7 +63,8 @@ static func merge(run: RunState, id: String, star: int) -> BattleUnit:
 	merged.star = star + 1
 	merged.ink_value = total
 	merged.mask = best_mask
-	merged.trait_id = group[0].trait_id
+	merged.trait_id = UnitTrait.roll(run.run_seed, run.traits_assigned)   # gộp sao thì quay lại bản tính ngẫu nhiên
+	run.traits_assigned += 1
 	if any_exemplary:  # quân gộp giữ thưởng Nhân viên gương mẫu
 		EventRoom.apply_exemplary(merged, run.rules)
 	run.roster.insert(mini(first_index, run.roster.size()), merged)
