@@ -44,6 +44,9 @@ func _ready() -> void:
 	for i in 80:
 		await get_tree().process_frame
 	await _snap("battle")
+	root.find_child("OrderButton", true, false).pressed.emit()
+	await _snap("order")
+	root.find_child("OrderMenu", true, false).visible = false
 	for u: BattleUnit in f.room_flow.runner.ctx.units:
 		u.energy = f.room_flow.runner.ctx.config.energy_max
 	for i in 12:

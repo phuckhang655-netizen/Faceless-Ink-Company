@@ -137,6 +137,29 @@ func _build_hud() -> void:
 		pause.text = "Tiếp" if clock.toggle_pause() else "Dừng"
 	)
 	top.add_child(pause)
+	var order := UiKit.button("Lệnh sếp", Vector2(170, 80))
+	order.name = "OrderButton"
+	top.add_child(order)
+	var menu := UiKit.vbox(8)
+	menu.name = "OrderMenu"
+	menu.visible = false
+	menu.anchor_left = 1.0
+	menu.anchor_right = 1.0
+	menu.offset_left = -560
+	menu.offset_right = -20
+	menu.offset_top = 104
+	add_child(menu)
+	for o: Dictionary in BossOrder.ORDERS:
+		var b := UiKit.button("%s: %s" % [o["ten"], o["mo_ta"]], Vector2(0, 64))
+		b.name = "Order_%s" % o["id"]
+		b.pressed.connect(func():
+			if BossOrder.issue(String(o["id"]), flow.runner):
+				order.disabled = true
+				order.text = "Đã ra lệnh"
+			menu.visible = false
+		)
+		menu.add_child(b)
+	order.pressed.connect(func(): menu.visible = not menu.visible)
 
 
 func _synergy_text() -> String:
