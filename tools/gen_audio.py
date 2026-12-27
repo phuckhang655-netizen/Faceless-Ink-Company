@@ -73,4 +73,19 @@ bat_lead = [3, 2.378, 3, 4, 3, 2.378, 2, 2.378] * 2 + [2.52, 2, 2.52, 3.36, 2.52
 save("music_battle", music(124, bass, bat_lead, 4, sq), 0.5)
 boss_lead = [4, 3, 2.378, 3, 4, 4.76, 4, 3] * 2 + [3.36, 2.52, 2, 2.52, 3.36, 4, 3.36, 2.52] * 2
 save("music_boss", music(146, [1.0, 1.0, 0.944, 0.891], boss_lead, 4, sq, 98.0), 0.5)
+
+# --- nhạc riêng từng ải: music_stageN (đường đi, hợp đồng, cốt truyện), music_battleN, music_bossN ---
+# (gốc, nhịp nền, hợp âm theo bar, giai điệu, sóng, nhịp nhạc đường đi, có hat không)
+STAGES = [
+    (110.0, [1.0, 0.794, 1.189, 0.891], [2, 0, 2.378, 0, 3, 0, 2.378, 0] * 2 + [1.682, 0, 2, 0, 2.52, 0, 2, 0] * 2, tri, 92, True),    # xưởng in: máy móc đều
+    (98.0, [1.0, 1.122, 0.841, 0.749], [3, 0, 0, 2.378, 0, 0, 2.828, 0] * 2 + [2.52, 0, 0, 2, 0, 0, 2.378, 0] * 2, sine, 66, False),     # thư viện: thưa, mơ hồ
+    (123.5, [1.0, 0.89, 1.335, 1.0], [2, 2, 0, 2.378, 2, 0, 3, 0] * 2 + [3, 3, 0, 2.52, 2, 0, 2.378, 0] * 2, sq, 104, True),            # biên tập: gõ máy chữ
+    (73.4, [1.0, 1.0, 0.944, 0.841], [4, 0, 0, 0, 3.36, 0, 0, 0] * 2 + [3, 0, 0, 0, 2.52, 0, 0, 0] * 2, sine, 58, False),               # kho chìm: trầm, nặng nề
+    (87.3, [1.0, 1.414, 0.944, 1.335], [4, 4.76, 3.36, 4.76, 4, 5.04, 3.36, 2.83] * 2 + [4.76, 4, 4.76, 5.66, 4.76, 4, 3.36, 4] * 2, sq, 112, True),  # tòa tháp: căng, lệch tông
+]
+for i, (root, bass_p, lead, wv, bpm, hat) in enumerate(STAGES, start=1):
+    save("music_stage%d" % i, music(bpm * 0.8 if i != 3 else bpm * 0.8, bass_p, lead, 4, wv, root, hat and i % 2 == 1 and False), 0.45)
+    save("music_battle%d" % i, music(bpm + 36, bass_p, lead, 4, sq if wv is not sine else tri, root, True), 0.5)
+    boss_lead = [x * 1.5 if x else 0 for x in lead]
+    save("music_boss%d" % i, music(bpm + 56, [bass_p[0], bass_p[0], bass_p[2], bass_p[3]], boss_lead, 4, sq, root * 0.9, True), 0.5)
 print("xong")

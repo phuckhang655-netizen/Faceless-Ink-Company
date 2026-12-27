@@ -71,10 +71,16 @@ func setup(p_flow: GameFlow) -> void:
 
 
 func _music_for_screen() -> String:
+	var stage := flow.run.stage if flow.run != null and flow.screen != GameFlow.Screen.MENU else 0
 	if flow.screen == GameFlow.Screen.ROOM and flow.phase == GameFlow.Phase.BATTLE and flow.special == null:
-		return "music_boss" if flow.current_spec != null and flow.current_spec.type == RoomSpec.Type.BOSS else "music_battle"
+		var boss := flow.current_spec != null and flow.current_spec.type == RoomSpec.Type.BOSS
+		if stage >= 1 and stage <= 5:
+			return ("music_boss%d" if boss else "music_battle%d") % stage
+		return "music_boss" if boss else "music_battle"
 	if flow.screen == GameFlow.Screen.ENDING:
 		return ""
+	if stage >= 1 and stage <= 5:
+		return "music_stage%d" % stage   # mỗi ải một nhạc riêng khi đi đường, mua sắm, chuẩn bị
 	return "music_menu"
 
 

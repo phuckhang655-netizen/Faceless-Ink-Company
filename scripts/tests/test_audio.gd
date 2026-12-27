@@ -24,13 +24,14 @@ func _init() -> void:
 	f.new_game("3")
 	f.sign_contract(f.contract_offers()[0])
 	f.enter_room()
+	_expect(Sfx.instance.current_music == "music_stage1", "chuẩn bị phát nhạc của ải 1")
 	f.run.ink = 500
 	f.prep.buy(0)
 	_expect(Sfx.instance.played.has("buy"), "mua quân có tiếng")
 	root.find_child("AutoArrange", true, false).pressed.emit()
 	_expect(Sfx.instance.played.has("click"), "bấm nút có tiếng click")
 	f.begin_battle()
-	_expect(Sfx.instance.current_music == "music_battle", "vào trận phát nhạc trận")
+	_expect(Sfx.instance.current_music == "music_battle1", "vào trận phát nhạc trận của ải 1")
 	var v: BattleView = root.find_children("*", "BattleView", true, false)[0]
 	for i in 600:
 		v.advance(0.05)

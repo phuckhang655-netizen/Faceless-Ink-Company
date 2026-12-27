@@ -5,7 +5,7 @@ extends Node
 
 const DIR := "res://assets/audio/"
 const EFFECTS := ["click", "hit", "death", "ultimate", "ink_gain", "ink_spend", "buy", "craft", "attach", "win", "lose", "warning"]
-const MUSIC := ["music_menu", "music_battle", "music_boss"]
+const MUSIC := ["music_menu", "music_battle", "music_boss", "music_stage1", "music_stage2", "music_stage3", "music_stage4", "music_stage5", "music_battle1", "music_battle2", "music_battle3", "music_battle4", "music_battle5", "music_boss1", "music_boss2", "music_boss3", "music_boss4", "music_boss5"]
 const POOL := 6
 
 static var instance: Sfx = null
