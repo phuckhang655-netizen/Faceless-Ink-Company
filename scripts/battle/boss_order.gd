@@ -7,11 +7,11 @@ const DURATION := 8.0
 ## Mỗi lệnh có giá bằng mực (tăng theo ải) và một cái giá trong trận, để người chơi phải cân nhắc.
 ##   Tăng ca: hết 8 giây cả đội kiệt sức, tốc đánh -25% trong 6 giây.
 ##   Cố thủ: trong 8 giây cả đội đánh chậm đi 25%.
-##   Tiếp tế: không phản phệ nhưng đắt gấp rưỡi.
+##   Tiếp tế: đắt gấp rưỡi, cả đội ăn no nên uể oải, tốc đánh -15% trong 5 giây.
 const ORDERS: Array = [
 	{"id": "tang_ca", "ten": "Tăng ca", "mo_ta": "Tốc đánh +40% 8 giây, rồi kiệt sức -25% 6 giây", "gia": 1.0},
 	{"id": "tu_thu", "ten": "Cố thủ", "mo_ta": "Nhận ít hơn 40% sát thương, đánh chậm 25%, 8 giây", "gia": 1.0},
-	{"id": "tiep_te", "ten": "Tiếp tế", "mo_ta": "Hồi 30% máu tối đa cho cả đội", "gia": 1.5},
+	{"id": "tiep_te", "ten": "Tiếp tế", "mo_ta": "Hồi 30% máu tối đa, rồi uể oải -15% tốc đánh 5 giây", "gia": 1.5},
 ]
 const ATTACK_SPEED_FACTOR := 1.4
 const DAMAGE_TAKEN_FACTOR := 0.6
@@ -19,6 +19,8 @@ const HEAL_RATIO := 0.3
 const GUARD_SLOW := 0.75
 const FATIGUE_FACTOR := 0.75
 const FATIGUE_DURATION := 6.0
+const SLUGGISH_FACTOR := 0.85
+const SLUGGISH_DURATION := 5.0
 const BASE_COST := 25
 const COST_PER_STAGE := 15
 
@@ -51,6 +53,7 @@ static func issue(id: String, runner: BattleRunner, run: RunState = null) -> boo
 				u.add_effect(StatusEffect.stat_mod("lenh_tu_thu_cham", "attack_speed_scale", GUARD_SLOW, DURATION))
 			"tiep_te":
 				u.heal(u.max_hp * HEAL_RATIO)
+				u.add_effect(StatusEffect.stat_mod("lenh_uoai", "attack_speed_scale", SLUGGISH_FACTOR, SLUGGISH_DURATION))
 	if id == "tang_ca":
 		runner.hooks.append(Fatigue.new(runner.ctx.time + DURATION))
 	return true

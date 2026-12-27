@@ -157,6 +157,7 @@ func _build_hud() -> void:
 		b.disabled = flow.run.ink < price
 		b.pressed.connect(func():
 			if BossOrder.issue(String(o["id"]), flow.runner, flow.run):
+				flow.ink_changed.emit()
 				order.disabled = true
 				order.text = "Đã ra lệnh"
 			menu.visible = false

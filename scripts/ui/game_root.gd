@@ -65,6 +65,7 @@ func setup(p_flow: GameFlow) -> void:
 	_content.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	margin.add_child(_content)
 	flow.screen_changed.connect(func(_s: int): _refresh())
+	flow.ink_changed.connect(func(): _build_bar())
 	_refresh()
 
 

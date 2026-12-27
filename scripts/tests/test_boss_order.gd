@@ -47,6 +47,7 @@ func _init() -> void:
 	for u: BattleUnit in r2.ctx.units:
 		if u.side == BattleUnit.Side.PLAYER:
 			_expect(is_equal_approx(u.hp, u.max_hp * 0.5), "hồi 30%")
+			_expect(is_equal_approx(u.attack_speed_scale, BossOrder.SLUGGISH_FACTOR), "tiếp tế làm uể oải")
 	var r3 := _make(db)
 	BossOrder.issue("tu_thu", r3)
 	var u3: BattleUnit = r3.ctx.units[0] if r3.ctx.units[0].side == BattleUnit.Side.PLAYER else r3.ctx.units[3]

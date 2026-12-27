@@ -5,6 +5,7 @@ extends RefCounted
 ## Mọi điểm chuyển đều tự lưu qua RunSession.
 
 signal screen_changed(screen: int)
+signal ink_changed   # mực đổi giữa chừng (ví dụ ra lệnh sếp), thanh trên cần vẽ lại
 
 enum Screen { MENU, CONTRACT, PATH, ROOM, ENDING }
 
