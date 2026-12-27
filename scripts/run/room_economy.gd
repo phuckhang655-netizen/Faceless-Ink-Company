@@ -63,7 +63,8 @@ static func settle(run: RunState, spec: RoomSpec, result: BattleRunner.BattleRes
 
 
 static func _wage_factor(run: RunState) -> float:
-	return 1.0 + float(ContractManager.cfg(run, "tang_ca")["wage"]) if ContractManager.active(run, "tang_ca") else 1.0
+	var f := 1.0 + float(ContractManager.cfg(run, "tang_ca")["wage"]) if ContractManager.active(run, "tang_ca") else 1.0
+	return f * Relic.wage_factor(run)
 
 
 static func _recovery_min(run: RunState) -> float:

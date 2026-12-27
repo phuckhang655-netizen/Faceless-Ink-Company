@@ -35,6 +35,7 @@ var tax_refunded: int = 0
 var boss_hooks: Array = []
 var mask_effects: MaskEffects = null
 var contract_effects: ContractEffects = null
+var relic_effects: RelicEffects = null
 ## Có đủ catalog mặt nạ và unit_db thì thắng Elite/Boss sẽ tạo phần thưởng (RoomRewards.Reward) ở flow.reward.
 var mask_catalog: MaskCatalog = null
 var reward: RoomRewards.Reward = null
@@ -95,7 +96,8 @@ func start_battle(p_enemies: Array, auto_layout: bool = true) -> bool:
 	boss_hooks = BossRules.make_hooks(run.rules, spec, unit_db, enemies)
 	mask_effects = MaskEffects.new(run.rules)  # sau luật boss để cờ masks_disabled đã được đặt
 	contract_effects = ContractEffects.new(run)
-	runner.hooks = boss_hooks + [mask_effects, contract_effects]
+	relic_effects = RelicEffects.new(run)
+	runner.hooks = boss_hooks + [mask_effects, contract_effects, relic_effects]
 	var tax := roundi(run.ink * BossRules.tax_ratio(run.rules, spec))
 	if tax > 0 and run.spend_ink(tax):
 		tax_paid = tax
@@ -129,13 +131,15 @@ func run_battle_to_end() -> bool:
 ## Nếu trận đã kết thúc thì chuyển sang tổng kết.
 func poll() -> void:
 	if state == State.BATTLE and runner != null and runner.finished:
+		if relic_effects != null:
+			relic_effects.revert()   # trước Synergy.revert: hiệp lực lưu chỉ số trước cả di vật lẫn hiệp lực
 		Synergy.revert(_synergy_undo)
 		_synergy_undo = []
 		result = runner.result
 		if contract_effects != null:
 			contract_effects.revert()
 		if mask_effects != null:
-			result.mask_recovery_bonus = mask_effects.recovery_bonus()
+			result.mask_recovery_bonus = mask_effects.recovery_bonus() + Relic.recovery_bonus(run)
 			mask_effects.revert()
 		state = State.SETTLEMENT
 

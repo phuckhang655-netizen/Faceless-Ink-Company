@@ -6,8 +6,11 @@ extends RefCounted
 ## Hết bản vẽ thì nhận 80 mực. Hết quân cấp 3 thì thay bằng bản vẽ, hết nữa thì 80 mực.
 
 const REWARD_SALT := 17
+const RELIC_SALT := 19
+const ELITE_RELIC_CHANCE := 0.25
+const RELIC_BOSS_STAGES: Array = [2, 4]
 
-enum Kind { NONE, BLUEPRINT, TIER3, INK }
+enum Kind { NONE, BLUEPRINT, TIER3, INK, RELIC }
 enum Result { OK, INVALID, NEEDS_SPACE }
 
 
@@ -24,6 +27,19 @@ static func generate(run: RunState, catalog: MaskCatalog, db: UnitDatabase, spec
 	var fallback := int(run.rules.rewards["fallback_ink"])
 	var rng := RandomNumberGenerator.new()
 	rng.seed = RunState.mix_seed(run.run_seed, spec.index, REWARD_SALT)
+	var relic_pool := Relic.unowned(run)
+	if not relic_pool.is_empty():
+		var rrng := RandomNumberGenerator.new()
+		rrng.seed = RunState.mix_seed(run.run_seed, spec.index, RELIC_SALT)   # luồng riêng, không đổi các phần thưởng khác
+		var give := false
+		if spec.type == RoomSpec.Type.ELITE:
+			give = rrng.randf() < ELITE_RELIC_CHANCE
+		elif spec.type == RoomSpec.Type.BOSS:
+			give = RELIC_BOSS_STAGES.has(spec.stage)
+		if give:
+			r.kind = Kind.RELIC
+			r.options = _sample(relic_pool, int(run.rules.rewards["offer_size"]), rrng)
+			return r
 	var want_tier3 := false
 	if spec.type == RoomSpec.Type.ELITE:
 		want_tier3 = rng.randf() >= float(run.rules.rewards["elite_blueprint"])
@@ -83,6 +99,10 @@ static func claim(run: RunState, catalog: MaskCatalog, db: UnitDatabase, reward:
 				return Result.NEEDS_SPACE
 			run.tier3_received.append(choice_id)
 			run.add_unit(BattleUnit.new(db.get_unit(choice_id), BattleUnit.Side.PLAYER))
+		Kind.RELIC:
+			if not reward.options.has(choice_id) or run.relics.has(choice_id):
+				return Result.INVALID
+			run.relics.append(choice_id)
 	reward.claimed = true
 	return Result.OK
 

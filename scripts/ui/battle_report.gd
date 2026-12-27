@@ -112,6 +112,8 @@ static func _build_reward(box: VBoxContainer, flow: GameFlow, reward: RoomReward
 	match reward.kind:
 		RoomRewards.Kind.BLUEPRINT:
 			v.add_child(UiKit.label("Phần thưởng: chọn 1 bản vẽ mặt nạ", UiKit.FONT, UiKit.COLOR_ACCENT))
+		RoomRewards.Kind.RELIC:
+			v.add_child(UiKit.label("Phần thưởng: chọn 1 di vật (có tác dụng đến hết ván)", UiKit.FONT, UiKit.COLOR_ACCENT))
 		RoomRewards.Kind.TIER3:
 			v.add_child(UiKit.label("Phần thưởng: chọn 1 quân cấp 3", UiKit.FONT, UiKit.COLOR_ACCENT))
 		_:
@@ -153,6 +155,8 @@ static func _build_reward(box: VBoxContainer, flow: GameFlow, reward: RoomReward
 
 
 static func _option_text(flow: GameFlow, kind: int, id: String) -> String:
+	if kind == RoomRewards.Kind.RELIC:
+		return Relic.describe(id)
 	if kind == RoomRewards.Kind.BLUEPRINT:
 		var d: Dictionary = flow.catalog.masks.get(id, {})
 		return "%s\n%s" % [str(d.get("ten", id)), str(d.get("mo_ta", ""))]

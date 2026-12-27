@@ -48,7 +48,7 @@ func _spec(type: int, stage: int = 1, index: int = 3) -> RoomSpec:
 
 
 func _test_reward_kinds() -> void:
-	var run := RunState.new(_rules, 1)
+	var run := _rs(1)
 	_check(RoomRewards.generate(run, _cat, _db, _spec(RoomSpec.Type.BATTLE)).kind == RoomRewards.Kind.NONE, "trận thường không có thưởng")
 	_check(RoomRewards.generate(run, _cat, _db, _spec(RoomSpec.Type.BOSS, 5)).kind == RoomRewards.Kind.NONE, "boss ải 5 không có thưởng")
 	var boss := RoomRewards.generate(run, _cat, _db, _spec(RoomSpec.Type.BOSS, 2))
@@ -57,7 +57,7 @@ func _test_reward_kinds() -> void:
 	var t3 := 0
 	var n := 600
 	for i in n:
-		var r := RunState.new(_rules, 500 + i)
+		var r := _rs(500 + i)
 		var rw := RoomRewards.generate(r, _cat, _db, _spec(RoomSpec.Type.ELITE, 2, 7))
 		if rw.kind == RoomRewards.Kind.BLUEPRINT:
 			bp += 1
@@ -72,7 +72,7 @@ func _test_reward_kinds() -> void:
 
 
 func _test_fallbacks() -> void:
-	var run := RunState.new(_rules, 2)
+	var run := _rs(2)
 	for id: String in _cat.ids():
 		MaskWorkshop.take_blueprint(run, _cat, id)
 	var boss := RoomRewards.generate(run, _cat, _db, _spec(RoomSpec.Type.BOSS, 1))
@@ -81,18 +81,18 @@ func _test_fallbacks() -> void:
 	_check(RoomRewards.claim(run, _cat, _db, boss) == RoomRewards.Result.OK and run.ink == ink + 80, "nhận 80 mực")
 	_check(RoomRewards.claim(run, _cat, _db, boss) == RoomRewards.Result.INVALID, "nhận lần hai bị từ chối")
 	# còn 2 bản vẽ thì hiện 2
-	var r2 := RunState.new(_rules, 2)
+	var r2 := _rs(2)
 	for id: String in _cat.ids().slice(0, 10):
 		MaskWorkshop.take_blueprint(r2, _cat, id)
 	var rw := RoomRewards.generate(r2, _cat, _db, _spec(RoomSpec.Type.BOSS, 1))
 	_check(rw.options.size() == 2, "còn 2 bản vẽ thì hiện 2")
 	# hết quân cấp 3 thì chuyển sang bản vẽ
-	var r3 := RunState.new(_rules, 2)
+	var r3 := _rs(2)
 	for u: UnitData in _db.by_tier(3):
 		r3.tier3_received.append(u.id)
 	var fallback_bp := 0
 	for i in 40:
-		var r := RunState.new(_rules, 900 + i)
+		var r := _rs(900 + i)
 		for u: UnitData in _db.by_tier(3):
 			r.tier3_received.append(u.id)
 		var x := RoomRewards.generate(r, _cat, _db, _spec(RoomSpec.Type.ELITE, 2, 5))
@@ -107,7 +107,7 @@ func _test_fallbacks() -> void:
 
 
 func _test_claim_blueprint() -> void:
-	var run := RunState.new(_rules, 3)
+	var run := _rs(3)
 	var rw := RoomRewards.generate(run, _cat, _db, _spec(RoomSpec.Type.BOSS, 1))
 	_check(RoomRewards.claim(run, _cat, _db, rw, "khong_co") == RoomRewards.Result.INVALID and not rw.claimed, "chọn ngoài danh sách bị từ chối")
 	var pick: String = rw.options[1]
@@ -119,7 +119,7 @@ func _test_claim_blueprint() -> void:
 
 
 func _test_claim_tier3() -> void:
-	var run := RunState.new(_rules, 4)
+	var run := _rs(4)
 	var rw: RoomRewards.Reward = null
 	for i in 100:
 		var spec := _spec(RoomSpec.Type.ELITE, 2, i)
@@ -144,7 +144,7 @@ func _test_claim_tier3() -> void:
 
 
 func _test_tier3_rules() -> void:
-	var run := RunState.new(_rules, 5)
+	var run := _rs(5)
 	for i in 3:
 		run.add_unit(BattleUnit.new(_db.get_unit("ke_toan_truong"), BattleUnit.Side.PLAYER))
 	_check(UnitMerge.find_group(run).is_empty(), "quân cấp 3 không hợp nhất")
@@ -160,7 +160,7 @@ func _test_through_flow() -> void:
 		if r.type == RoomSpec.Type.ELITE:
 			elite = r
 			break
-	var run := RunState.new(_rules, 11)
+	var run := _rs(11)
 	var strong := BattleUnit.new(_db.get_unit("truong_phong_phap_che"), BattleUnit.Side.PLAYER, 6.0)
 	run.add_unit(strong)
 	var dir := RoomDirector.new(run, _db, _cat, _config, _table)
@@ -172,7 +172,7 @@ func _test_through_flow() -> void:
 	_check(flow.player_won() and flow.reward != null and flow.reward.kind != RoomRewards.Kind.NONE, "thắng Elite qua RoomDirector có phần thưởng")
 	flow.release()
 	# thua thì không có thưởng
-	var run2 := RunState.new(_rules, 11)
+	var run2 := _rs(11)
 	var weak := BattleUnit.new(_db.get_unit("thu_ky_phap_che"), BattleUnit.Side.PLAYER, 0.05)
 	run2.add_unit(weak)
 	var f2: RoomFlow = RoomDirector.new(run2, _db, _cat, _config, _table).open(elite)
@@ -185,7 +185,7 @@ func _test_through_flow() -> void:
 
 
 func _test_market() -> void:
-	var run := RunState.new(_rules, 6)
+	var run := _rs(6)
 	run.ink = 1000
 	var m := BlackMarket.new(run, _db, _cat, 2)
 	_check(m.slots.size() == 5, "5 ô hàng")
@@ -204,24 +204,24 @@ func _test_market() -> void:
 	run.syringes = 2
 	_check(m2.buy(4) == BlackMarket.Result.UNAVAILABLE and run.syringes == 2, "đã giữ 2 ống thì không mua")
 	_check(m.buy(9) == BlackMarket.Result.INVALID_SLOT, "ô lạ")
-	var poor := RunState.new(_rules, 6)
+	var poor := _rs(6)
 	poor.ink = 10
 	var m3 := BlackMarket.new(poor, _db, _cat, 2)
 	_check(m3.buy(3) == BlackMarket.Result.NOT_ENOUGH_INK and poor.ink == 10 and not m3.slots[3]["sold"], "thiếu mực: không đổi gì")
-	var full := RunState.new(_rules, 6)
+	var full := _rs(6)
 	full.ink = 1000
 	for i in 9:
 		full.add_unit(BattleUnit.new(_db.get_unit("luat_su" if i % 2 == 0 else "thu_quy"), BattleUnit.Side.PLAYER))
 	var m4 := BlackMarket.new(full, _db, _cat, 2)
 	_check(m4.buy(0) == BlackMarket.Result.ROSTER_FULL and full.ink == 1000, "đội đầy thì không mua quân")
 	# hết bản vẽ
-	var none := RunState.new(_rules, 6)
+	var none := _rs(6)
 	for id: String in _cat.ids():
 		MaskWorkshop.take_blueprint(none, _cat, id)
 	var m5 := BlackMarket.new(none, _db, _cat, 2)
 	_check(m5.buy(3) == BlackMarket.Result.SOLD_OUT, "hết bản vẽ thì ô bản vẽ trống")
 	# Bảo hiểm rủi ro
-	var ins := RunState.new(_rules, 6)
+	var ins := _rs(6)
 	ContractManager.sign(ins, "bao_hiem")
 	var m6 := BlackMarket.new(ins, _db, _cat, 2)
 	var base: int = _db.get_unit(m6.slots[0]["id"]).gia
@@ -229,7 +229,7 @@ func _test_market() -> void:
 
 
 func _test_director() -> void:
-	var run := RunState.new(_rules, 7)
+	var run := _rs(7)
 	var dir := RoomDirector.new(run, _db, _cat, _config, _table)
 	var want := {
 		RoomSpec.Type.WATER_MACHINE: "WaterMachine", RoomSpec.Type.EVENT: "EventRoom",
@@ -242,3 +242,10 @@ func _test_director() -> void:
 		_check(h != null and h.get_script().get_global_name() == want[type], "loại phòng %d mở đúng bộ xử lý %s" % [type, want[type]])
 		if h is RoomFlow:
 			h.release()
+
+
+## Ván đã có đủ di vật để các kiểm tra bản vẽ và quân cấp 3 không bị di vật chen vào (di vật có test riêng).
+func _rs(seed: int) -> RunState:
+	var r := RunState.new(_rules, seed)
+	r.relics = Relic.ids()
+	return r

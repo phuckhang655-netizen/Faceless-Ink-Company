@@ -12,7 +12,7 @@ const _INT_FIELDS: PackedStringArray = [
 ]
 const _BOOL_FIELDS: PackedStringArray = ["craft_no_wear", "syringe_banned", "completed"]
 const _STR_FIELDS: PackedStringArray = ["contract_id"]
-const _ARRAY_FIELDS: PackedStringArray = ["blueprints_collected", "signed_contracts", "seen_events", "tier3_received"]
+const _ARRAY_FIELDS: PackedStringArray = ["blueprints_collected", "signed_contracts", "seen_events", "tier3_received", "relics"]
 
 
 ## `field`: các quân đang xếp ra trận (thuộc run.roster); lưu theo chỉ số trong roster.

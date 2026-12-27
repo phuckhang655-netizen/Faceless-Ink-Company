@@ -116,6 +116,7 @@ const HOWTO := [
 	["Sắp quân", "Chạm quân để xem, kéo thả để đổi chỗ. Bên phải là hàng trước, bên trái là hàng sau. Hàng chờ chứa quân dự bị."],
 	["Ghép sao", "Ba quân ★1 giống nhau tự ghép thành ★2 (rồi ★3). Hàng chờ đầy vẫn mua được quân nếu mua xong sẽ ghép."],
 	["Hiệp lực", "Quân cùng phòng ban đứng chung sẽ có thưởng. Xem mục Hiệp lực ở màn sắp quân."],
+	["Di vật", "Thắng phòng tinh nhuệ (đôi khi) và boss ải 2, 4 có thể cho di vật: vật phẩm có tác dụng đến hết ván, như tăng lương, tăng thu hồi mực hoặc tăng chỉ số cả đội."],
 	["Phòng", "Mỗi ải là một chuỗi 5 đến 10 lớp. Từ lớp 2 bạn chọn 1 trong 2-3 lối rẽ: trận thường, tinh nhuệ, sự kiện, máy nước, cửa hàng đặc biệt hoặc phòng nghỉ. Lớp đầu là trận thường, lớp cuối là boss, ngay trước boss luôn có phòng nghỉ."],
 	["Máu và ống tiêm", "Thua trận thì mất máu. Hết máu là kết thúc ván. Ống tiêm hồi lại 45% vốn quân chết nhưng gây nhiễm độc."],
 	["Mặt nạ", "Chế từ bản vẽ trong Xưởng, gắn vào quân để tăng sức mạnh. Mặt nạ bị mòn dần khi dùng."],
@@ -283,6 +284,11 @@ static func path(root: Control, flow: GameFlow) -> void:
 	box.add_child(UiKit.label("Ải %d: %s" % [run.stage, flow.stage_name()], UiKit.FONT_BIG, UiKit.COLOR_ACCENT))
 	if run.contract_id != "":
 		box.add_child(UiKit.label("Hợp đồng: %s. %s" % [ContractManager.display_name(run.contract_id), ContractsScreen.slot_summary(run)], UiKit.FONT_SMALL))
+	if not run.relics.is_empty():
+		var names: Array = []
+		for id in run.relics:
+			names.append(Relic.name_of(str(id)))
+		box.add_child(UiKit.label("Di vật: " + ", ".join(names), UiKit.FONT_SMALL, Color(0.8, 0.77, 0.7)))
 	# Thanh tiến độ: mỗi lớp một chấm.
 	var prog := flow.path_progress()
 	var dots := UiKit.hbox(6)

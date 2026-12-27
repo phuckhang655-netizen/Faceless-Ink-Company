@@ -48,6 +48,8 @@ var choice_pending: bool = false
 var choice: int = 0
 ## Thống kê cả ván cho màn tổng kết (xem RunStats). Không ảnh hưởng luật chơi.
 var stats: Dictionary = {}
+## Di vật đã nhặt (id, xem Relic).
+var relics: Array = []
 ## Đặt true khi vượt qua phòng cuối của ải 5.
 var completed: bool = false
 
