@@ -4,7 +4,7 @@ extends RefCounted
 ## Màn phòng (cửa hàng, trận đánh, sự kiện...) hiện là màn tạm, sẽ thay ở các việc tiếp theo.
 
 
-static func menu(root: Control, flow: GameFlow, settings: SettingsStore, on_settings: Callable, on_howto: Callable = Callable()) -> void:
+static func menu(root: Control, flow: GameFlow, settings: SettingsStore, on_settings: Callable, on_howto: Callable = Callable(), on_history: Callable = Callable()) -> void:
 	var box := UiKit.vbox(18)
 	box.custom_minimum_size = Vector2(760, 0)
 	box.add_child(UiKit.label("FACELESS INK COMPANY", 72, UiKit.COLOR_ACCENT, false))
@@ -85,6 +85,12 @@ static func menu(root: Control, flow: GameFlow, settings: SettingsStore, on_sett
 		how.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		how.pressed.connect(on_howto)
 		row.add_child(how)
+	if on_history.is_valid():
+		var his := UiKit.button("Lịch sử", Vector2(0, 64))
+		his.name = "History"
+		his.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		his.pressed.connect(on_history)
+		row.add_child(his)
 	var quit := UiKit.button("Thoát", Vector2(0, 64))
 	quit.name = "Quit"
 	quit.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -375,14 +381,25 @@ static func room_stub(root: Control, flow: GameFlow) -> void:
 static func ending(root: Control, flow: GameFlow, on_menu: Callable) -> void:
 	var rec := flow.ending_record()
 	var e := int(rec.get("ending", flow.ending.ending if flow.ending != null else 0))
-	var box := UiKit.vbox(16)
+	var scroll := ScrollContainer.new()
+	scroll.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	SwipeScroll.attach(scroll)
+	root.add_child(scroll)
+	var wrap := CenterContainer.new()
+	wrap.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.add_child(wrap)
+	var box := UiKit.vbox(12)
 	box.custom_minimum_size = Vector2(800, 0)
+	wrap.add_child(box)
 	box.add_child(UiKit.label(Endings.title(e), UiKit.FONT_BIG, UiKit.COLOR_ACCENT))
 	box.add_child(UiKit.label(Endings.summary(e), UiKit.FONT))
 	box.add_child(UiKit.label(str(rec.get("reason", "")), UiKit.FONT, UiKit.COLOR_BAD))
 	var best := str(rec.get("best_unit", ""))
 	var best_name := flow.db.get_unit(best).ten if best != "" and flow.db.has_unit(best) else "không có"
 	box.add_child(UiKit.label("Số phòng đã qua: %d. Mực cuối: %d. Máu cuối: %d. Quân mạnh nhất: %s." % [int(rec.get("rooms", 0)), int(rec.get("ink", 0)), int(rec.get("hp", 0)), best_name], UiKit.FONT_SMALL))
+	for line in summary_lines(rec, flow.db):
+		box.add_child(UiKit.label(line, UiKit.FONT_SMALL))
 	var seed_value := int(rec.get("seed", flow.last_seed))
 	box.add_child(UiKit.label("Seed: %d" % seed_value, UiKit.FONT_SMALL))
 	var again := UiKit.button("Chơi lại seed này")
@@ -397,4 +414,55 @@ static func ending(root: Control, flow: GameFlow, on_menu: Callable) -> void:
 	menu_btn.name = "ToMenu"
 	menu_btn.pressed.connect(on_menu)
 	box.add_child(menu_btn)
-	root.add_child(UiKit.center(box))
+	pass
+
+
+## Các dòng thống kê của một ván (dùng cho màn kết thúc và lịch sử).
+static func summary_lines(rec: Dictionary, db: UnitDatabase) -> Array:
+	var lines: Array = []
+	var won := int(rec.get("won", 0))
+	var lost := int(rec.get("lost", 0))
+	if won + lost > 0:
+		lines.append("Trận thắng: %d. Trận thua: %d." % [won, lost])
+	if int(rec.get("hardest_stage", 0)) > 0 and float(rec.get("hardest_ratio", 2.0)) <= 1.0:
+		var t := int(rec.get("hardest_type", 0))
+		var name_of := {RoomSpec.Type.ELITE: "tinh nhuệ", RoomSpec.Type.BOSS: "boss"}
+		lines.append("Trận thắng sát nút nhất: ải %d, lớp %d (%s), chỉ còn %d%% máu." % [int(rec["hardest_stage"]), int(rec["hardest_layer"]), String(name_of.get(t, "thường")), int(round(float(rec["hardest_ratio"]) * 100.0))])
+	var top: Array = rec.get("top_damage", [])
+	if not top.is_empty():
+		var parts: Array = []
+		for r: Dictionary in top:
+			var id := str(r.get("id", ""))
+			parts.append("%s %d" % [db.get_unit(id).ten if db.has_unit(id) else id, int(r.get("damage", 0))])
+		lines.append("Sát thương gây ra: " + ", ".join(parts) + ".")
+	return lines
+
+
+static func history(root: Control, flow: GameFlow, on_back: Callable) -> void:
+	var scroll := ScrollContainer.new()
+	scroll.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	SwipeScroll.attach(scroll)
+	root.add_child(scroll)
+	var box := UiKit.vbox(12)
+	box.custom_minimum_size = Vector2(1100, 0)
+	box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.add_child(box)
+	box.add_child(UiKit.label("Lịch sử ván", UiKit.FONT_BIG, UiKit.COLOR_ACCENT))
+	var h := flow.store.load_history()
+	if h.is_empty():
+		box.add_child(UiKit.label("Chưa có ván nào kết thúc.", UiKit.FONT))
+	for rec: Dictionary in h:
+		var p := UiKit.panel(UiKit.COLOR_PANEL, 14)
+		var v := UiKit.vbox(4)
+		var e := int(rec.get("ending", 0))
+		v.add_child(UiKit.label("%s · %s" % [Endings.title(e), Difficulty.level_name(int(rec.get("difficulty", 0)))], 26, UiKit.COLOR_ACCENT))
+		v.add_child(UiKit.label("%d phòng, mực cuối %d, seed %d." % [int(rec.get("rooms", 0)), int(rec.get("ink", 0)), int(rec.get("seed", 0))], 22))
+		for line in summary_lines(rec, flow.db):
+			v.add_child(UiKit.label(line, 20, Color(0.8, 0.77, 0.7)))
+		p.add_child(v)
+		box.add_child(p)
+	var back := UiKit.button("Quay lại", Vector2(420, 72))
+	back.name = "Back"
+	back.pressed.connect(on_back)
+	box.add_child(back)

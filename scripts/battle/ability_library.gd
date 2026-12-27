@@ -108,13 +108,13 @@ static func tuan_tra(caster: BattleUnit, ctx: BattleContext) -> void:
 		dir = offset.normalized()
 	caster.position = far.position + dir * TUAN_TRA_STAND_OFF
 	caster.target = far
-	BattleCombat.ability_damage(far, caster.attack * TUAN_TRA_DAMAGE_MULTIPLIER, ctx)
+	BattleCombat.ability_damage(far, caster.attack * TUAN_TRA_DAMAGE_MULTIPLIER, ctx, caster)
 
 
 ## Phủ sóng: bắn 3 kẻ địch gần nhất, mỗi mục tiêu 1,5 lần sát thương.
 static func phu_song(caster: BattleUnit, ctx: BattleContext) -> void:
 	for e: BattleUnit in _nearest_n(caster.position, ctx.enemies_of(caster), PHU_SONG_TARGETS):
-		BattleCombat.ability_damage(e, caster.attack * PHU_SONG_DAMAGE_MULTIPLIER, ctx)
+		BattleCombat.ability_damage(e, caster.attack * PHU_SONG_DAMAGE_MULTIPLIER, ctx, caster)
 
 
 ## Điều khoản phụ: làm chậm 30% mọi kẻ địch trong 3 giây, cả di chuyển lẫn tốc đánh.
@@ -151,7 +151,7 @@ static func tran_ap(caster: BattleUnit, _ctx: BattleContext) -> void:
 ## Bão quảng cáo: bắn mọi kẻ địch còn sống, mỗi mục tiêu 1 lần sát thương.
 static func bao_quang_cao(caster: BattleUnit, ctx: BattleContext) -> void:
 	for e: BattleUnit in ctx.enemies_of(caster):
-		BattleCombat.ability_damage(e, caster.attack * BAO_QUANG_CAO_DAMAGE_MULTIPLIER, ctx)
+		BattleCombat.ability_damage(e, caster.attack * BAO_QUANG_CAO_DAMAGE_MULTIPLIER, ctx, caster)
 
 
 ## Lệnh cấm: 2 kẻ địch có sát thương cao nhất bị giảm 60% tốc đánh trong 4 giây.

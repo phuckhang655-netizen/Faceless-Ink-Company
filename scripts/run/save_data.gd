@@ -29,6 +29,7 @@ static func to_dict(run: RunState, field: Array = [], extra: Dictionary = {}) ->
 	d["difficulty"] = run.difficulty
 	d["choice"] = run.choice
 	d["choice_pending"] = run.choice_pending
+	d["stats"] = run.stats.duplicate(true)
 	d["next_battle_enemy_hp"] = _enc(run.next_battle_enemy_hp)
 	d["blueprint_wear"] = run.blueprint_wear.duplicate()
 	var masks: Array = []
@@ -66,6 +67,8 @@ static func from_dict(d: Variant, rules: RunRules, db: UnitDatabase, out_field: 
 		run.set(k, int(d[k]))
 	run.choice = clampi(int(d.get("choice", 0)), 0, RunRules.MAX_NODES - 1)
 	run.choice_pending = bool(d.get("choice_pending", false))
+	var st: Variant = d.get("stats", {})
+	run.stats = (st as Dictionary).duplicate(true) if typeof(st) == TYPE_DICTIONARY else {}
 	for k in _BOOL_FIELDS:
 		run.set(k, bool(d.get(k, false)))
 	for k in _STR_FIELDS:

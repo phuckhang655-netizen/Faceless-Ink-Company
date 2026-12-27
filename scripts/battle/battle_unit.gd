@@ -23,6 +23,7 @@ var attack_speed: float
 var attack_range: int
 var armor: float
 var energy: float = 0.0
+var damage_dealt: float = 0.0   # tổng sát thương đã gây trong trận (thống kê cuối ván, không ảnh hưởng trận)
 ## Vốn mực của quân: mất khi quân chết, và là cơ sở tính phần thu hồi từ quân địch chết.
 ## Mặc định bằng giá gốc; về sau có thể cộng thêm (nâng ★, mặt nạ...).
 var ink_value: int = 0
@@ -113,6 +114,7 @@ func begin_battle() -> void:
 	if alive:
 		hp = max_hp
 	energy = 0.0
+	damage_dealt = 0.0
 	attack_cooldown = 0.0
 	shield_charges = 0
 	target = null

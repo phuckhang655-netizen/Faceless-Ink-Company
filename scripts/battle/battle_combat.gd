@@ -56,6 +56,7 @@ static func strike(attacker: BattleUnit, target: BattleUnit, damage_multiplier: 
 		return result
 	var was_shielded := target.shield_charges > 0
 	result.dealt_damage = target.take_damage(result.raw_damage)
+	attacker.damage_dealt += result.dealt_damage
 	if result.dealt_damage > 0.0 and target.reflect_ratio > 0.0 and attacker.alive:
 		# Phản sát thương thẳng vào máu kẻ đánh (không qua giáp và khiên), không gây phản tiếp.
 		attacker.hp = maxf(0.0, attacker.hp - result.dealt_damage * minf(target.reflect_ratio, BattleUnit.MAX_REFLECT))
@@ -69,8 +70,10 @@ static func strike(attacker: BattleUnit, target: BattleUnit, damage_multiplier: 
 
 ## Gây sát thương từ chiêu cuối. Người thi triển không được cộng năng lượng,
 ## mục tiêu được cộng nếu bị mất máu. Trả về sát thương thực tế đã gây.
-static func ability_damage(target: BattleUnit, raw_damage: float, ctx: BattleContext) -> float:
+static func ability_damage(target: BattleUnit, raw_damage: float, ctx: BattleContext, source: BattleUnit = null) -> float:
 	var dealt := target.take_damage(raw_damage * ctx.damage_multiplier)
+	if source != null:
+		source.damage_dealt += dealt
 	if dealt > 0.0:
 		target.add_energy(ctx.config.energy_per_hit_taken, ctx.config.energy_max)
 	return dealt

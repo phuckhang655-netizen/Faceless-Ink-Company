@@ -8,6 +8,7 @@ var _bar: PanelContainer
 var _content: Control
 var _in_settings := false
 var _in_howto := false
+var _in_history := false
 var _confirm_exit := false   # nút Thoát ván cần bấm hai lần
 var _in_workshop := false
 var _in_contracts := false
@@ -119,6 +120,12 @@ func _refresh() -> void:
 			_refresh()
 		)
 		return
+	if _in_history:
+		Screens.history(_content, flow, func():
+			_in_history = false
+			_refresh()
+		)
+		return
 	if _in_settings:
 		Screens.settings(_content, settings, func():
 			_in_settings = false
@@ -138,6 +145,9 @@ func _refresh() -> void:
 				_refresh()
 			, func():
 				_in_howto = true
+				_refresh()
+			, func():
+				_in_history = true
 				_refresh()
 			)
 		GameFlow.Screen.CONTRACT:

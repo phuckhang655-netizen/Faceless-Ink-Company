@@ -50,9 +50,35 @@ func finish_run(run: RunState, outcome: Endings.Outcome, rooms_played: int) -> b
 		"version": SaveData.VERSION, "seed": run.run_seed, "ending": outcome.ending,
 		"reason": outcome.reason, "rooms": rooms_played, "ink": run.ink, "hp": run.hp,
 		"best_unit": best, "best_unit_value": maxi(best_value, 0),
+		"difficulty": run.difficulty, "won": int(run.stats.get("won", 0)), "lost": int(run.stats.get("lost", 0)),
+		"top_damage": RunStats.top_damage(run.stats, 5),
+		"hardest_stage": int(run.stats.get("hardest_stage", 0)), "hardest_layer": int(run.stats.get("hardest_layer", 0)),
+		"hardest_type": int(run.stats.get("hardest_type", 0)), "hardest_ratio": float(run.stats.get("hardest_ratio", 2.0)),
 	}
 	clear_run()
+	_append_history(summary)
 	return _write(result_path, summary)
+
+
+func history_path() -> String:
+	return result_path.get_basename() + "_history.json"
+
+
+## Các ván gần đây nhất, mới nhất ở đầu.
+func load_history() -> Array:
+	var d: Variant = _read(history_path())
+	return d if typeof(d) == TYPE_ARRAY else []
+
+
+func _append_history(summary: Dictionary) -> void:
+	var h := load_history()
+	h.push_front(summary)
+	while h.size() > RunStats.KEEP_HISTORY:
+		h.pop_back()
+	var f := FileAccess.open(history_path(), FileAccess.WRITE)
+	if f != null:
+		f.store_string(JSON.stringify(h, "", false))
+		f.close()
 
 
 func load_last_result() -> Dictionary:

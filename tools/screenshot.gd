@@ -71,6 +71,13 @@ func _ready() -> void:
 	root.close_workshop()
 	root.open_contracts()
 	await _snap("contracts")
+	root.close_contracts()
+	f.run.hp = 0
+	f.finish_room(false)
+	await _snap("ending")
+	root._in_history = true
+	root._refresh()
+	await _snap("history")
 	get_tree().quit()
 
 func _snap(name: String) -> void:

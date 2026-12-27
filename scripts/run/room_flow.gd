@@ -158,6 +158,7 @@ func settle(recovery_ratio_override: float = -1.0) -> bool:
 	if tax_paid > 0 and result.winner == BattleUnit.Side.PLAYER:
 		run.add_ink(tax_paid)
 		tax_refunded = tax_paid
+	RunStats.record(run, spec, result)
 	report = RoomEconomy.settle(run, spec, result, recovery_ratio_override)
 	if not report.won:
 		penalty = RoomPenalty.apply(run, spec, result)
