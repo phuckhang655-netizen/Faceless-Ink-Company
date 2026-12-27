@@ -31,6 +31,17 @@ func _ready() -> void:
 	await _snap("contract")
 	f.sign_contract(f.contract_offers()[0])
 	await _snap("path")
+	f.run.advance_room()
+	f.run.advance_room()
+	root._refresh()
+	await _snap("path2")
+	f.choose_room(0)
+	await _snap("path3")
+	f.run.room = 1
+	f.run.picks.clear()
+	f.run.choice = 0
+	f.run.choice_pending = false
+	root._refresh()
 	f.enter_room()
 	f.run.ink = 600
 	f.prep.buy(0); f.prep.buy(1)

@@ -181,6 +181,10 @@ func _test_ui() -> void:
 		_press(root, "Pick_1")
 		_expect(f.run.choice == 1 and not f.run.choice_pending, "UI: bấm Chọn lối này ghi nhận lối rẽ")
 		_expect(root.find_child("Pick_1", true, false) == null, "UI: màn vẽ lại, nút chọn biến mất")
+		_expect(root.find_child("PathMap", true, false) != null, "UI: màn đường đi là sơ đồ phân nhánh")
+		_expect(f.run.picks.size() == f.run.room - 1, "đã ghi lối đã đi của các lớp trước")
+		var back := SaveData.from_dict(JSON.parse_string(JSON.stringify(SaveData.to_dict(f.run))), _rules, _db)
+		_expect(back.picks == f.run.picks, "lối đã đi qua lưu/đọc")
 		enter = root.find_child("EnterRoom", true, false) as Button
 		_expect(enter != null and not enter.disabled, "UI: chọn xong thì mở nút Vào phòng")
 	# thanh trên hiện khi đang chơi

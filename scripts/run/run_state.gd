@@ -52,6 +52,8 @@ var stats: Dictionary = {}
 var relics: Array = []
 ## Ngày (YYYYMMDD) nếu là ván "màn hằng ngày", 0 nếu là ván thường.
 var daily: int = 0
+## Lối rẽ đã đi ở từng lớp của ải hiện tại (chỉ số lớp-1), dùng để vẽ sơ đồ.
+var picks: Array = []
 ## Ải cao nhất đã xem đoạn cốt truyện mở đầu (StoryText).
 var story_stage: int = 0
 ## Số quân đã được gán bản tính (làm hạt giống cho quân kế tiếp).
@@ -172,6 +174,7 @@ func remove_unit(unit: BattleUnit) -> bool:
 func advance_room() -> bool:
 	if completed:
 		return false
+	picks.append(choice)
 	choice = 0
 	if room < RunPlan.layer_count(rules, run_seed, stage):
 		room += 1
@@ -180,6 +183,7 @@ func advance_room() -> bool:
 	if stage < RunRules.STAGE_COUNT:
 		stage += 1
 		room = 1
+		picks.clear()
 		choice_pending = false
 		syringes_gained_this_stage = 0
 		return true

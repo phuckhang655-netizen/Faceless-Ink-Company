@@ -30,6 +30,7 @@ static func to_dict(run: RunState, field: Array = [], extra: Dictionary = {}) ->
 	d["choice"] = run.choice
 	d["traits_assigned"] = run.traits_assigned
 	d["daily"] = run.daily
+	d["picks"] = run.picks.duplicate()
 	d["story_stage"] = run.story_stage
 	d["choice_pending"] = run.choice_pending
 	d["stats"] = run.stats.duplicate(true)
@@ -70,6 +71,13 @@ static func from_dict(d: Variant, rules: RunRules, db: UnitDatabase, out_field: 
 		run.set(k, int(d[k]))
 	run.traits_assigned = int(d.get("traits_assigned", 0))
 	run.daily = int(d.get("daily", 0))
+	run.picks = []
+	var pk: Variant = d.get("picks", [])
+	if typeof(pk) == TYPE_ARRAY:
+		for x in pk:
+			run.picks.append(int(x))
+	while run.picks.size() < run.room - 1:
+		run.picks.insert(0, -1)   # ván lưu cũ: không biết lối đã đi
 	run.story_stage = int(d.get("story_stage", run.stage))   # ván lưu cũ: coi như đã xem
 	run.choice = clampi(int(d.get("choice", 0)), 0, RunRules.MAX_NODES - 1)
 	run.choice_pending = bool(d.get("choice_pending", false))

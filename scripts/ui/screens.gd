@@ -306,82 +306,54 @@ static func _contract_info() -> Dictionary:
 
 static func path(root: Control, flow: GameFlow) -> void:
 	var run := flow.run
-	var box := UiKit.vbox(18)
-	box.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	box.add_child(UiKit.label("Ải %d: %s" % [run.stage, flow.stage_name()], UiKit.FONT_BIG, UiKit.COLOR_ACCENT))
+	var scroll := ScrollContainer.new()
+	scroll.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	SwipeScroll.attach(scroll)
+	root.add_child(scroll)
+	var box := UiKit.vbox(6)
+	box.custom_minimum_size = Vector2(1180, 0)
+	box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.add_child(box)
+	var prog := flow.path_progress()
+	box.add_child(UiKit.label("Ải %d: %s  ·  Lớp %d/%d" % [run.stage, flow.stage_name(), prog["layer"], prog["total"]], 40, UiKit.COLOR_ACCENT))
+	var info: Array = []
 	if run.contract_id != "":
-		box.add_child(UiKit.label("Hợp đồng: %s. %s" % [ContractManager.display_name(run.contract_id), ContractsScreen.slot_summary(run)], UiKit.FONT_SMALL))
+		info.append("Hợp đồng: %s. %s" % [ContractManager.display_name(run.contract_id), ContractsScreen.slot_summary(run)])
 	if not run.relics.is_empty():
 		var names: Array = []
 		for id in run.relics:
 			names.append(Relic.name_of(str(id)))
-		box.add_child(UiKit.label("Di vật: " + ", ".join(names), UiKit.FONT_SMALL, Color(0.8, 0.77, 0.7)))
-	# Thanh tiến độ: mỗi lớp một chấm.
-	var prog := flow.path_progress()
-	var dots := UiKit.hbox(6)
-	for i in range(1, int(prog["total"]) + 1):
-		var dot := UiKit.label("●" if i <= int(prog["layer"]) else "○", UiKit.FONT_SMALL, UiKit.COLOR_ACCENT if i == int(prog["layer"]) else Color(0.6, 0.58, 0.52), false)
-		dots.add_child(dot)
-	dots.add_child(UiKit.label("  Lớp %d/%d" % [prog["layer"], prog["total"]], UiKit.FONT_SMALL, Color.WHITE, false))
-	box.add_child(dots)
+		info.append("Di vật: " + ", ".join(names))
+	for line in info:
+		box.add_child(UiKit.label(line, UiKit.FONT_SMALL, Color(0.8, 0.77, 0.7)))
 	var pending := run.choice_pending
-	if pending:
-		box.add_child(UiKit.label("Chọn một lối rẽ:", UiKit.FONT_SMALL, Color.WHITE))
-	var strip := UiKit.hbox(14)
-	strip.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	for spec: RoomSpec in flow.path_options():
-		var chosen := (not pending) and spec.choice == run.choice
-		var tag := Color(0.55, 0.52, 0.46)
-		match spec.type:
-			RoomSpec.Type.ELITE:
-				tag = Color(0.62, 0.28, 0.22)
-			RoomSpec.Type.BOSS:
-				tag = Color(0.75, 0.15, 0.15)
-			RoomSpec.Type.BATTLE:
-				tag = Color(0.55, 0.52, 0.46)
-			_:
-				tag = Color(0.32, 0.50, 0.40)
-		var p := UiKit.panel(Color(0.30, 0.25, 0.12) if chosen else Color(0.14, 0.13, 0.12), 0)
-		p.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		var v := UiKit.vbox(0)
-		var band := UiKit.panel(tag, 8)
-		band.add_child(UiKit.label("LỐI %d" % (spec.choice + 1) if pending or spec.type != RoomSpec.Type.BOSS else "BOSS", UiKit.FONT_SMALL, UiKit.COLOR_INK, false))
-		var f := UiKit.display_font()
-		if f != null:
-			(band.get_child(0) as Label).add_theme_font_override("font", f)
-		v.add_child(band)
-		var body := MarginContainer.new()
-		for side in ["left", "right", "top", "bottom"]:
-			body.add_theme_constant_override("margin_" + side, 14)
-		body.size_flags_vertical = Control.SIZE_EXPAND_FILL
-		var inner := UiKit.vbox(8)
-		var title := UiKit.label(spec.label(), 34, Color.WHITE)
-		if f != null:
-			title.add_theme_font_override("font", f)
-		inner.add_child(title)
-		inner.add_child(UiKit.label(ROOM_HINT.get(spec.type, ""), UiKit.FONT_SMALL, Color(0.78, 0.75, 0.68)))
-		if pending:
-			var pick := UiKit.button("Chọn lối này", Vector2(0, 64))
-			pick.name = "Pick_%d" % spec.choice
-			var c := spec.choice
-			pick.pressed.connect(func(): flow.choose_room(c))
-			inner.add_child(pick)
-		elif chosen and flow.path_options().size() > 1:
-			inner.add_child(UiKit.label("✔ Đã chọn", UiKit.FONT_SMALL, UiKit.COLOR_ACCENT))
-		body.add_child(inner)
-		v.add_child(body)
-		p.add_child(v)
-		strip.add_child(p)
-	box.add_child(strip)
+	box.add_child(UiKit.label("Bấm một nút ở cột sáng để chọn lối rẽ." if pending else "Bạn đã chọn lối đi. Bấm Vào phòng.", UiKit.FONT_SMALL, Color.WHITE))
+	var map := PathMap.new()
+	map.name = "PathMap"
+	map.setup(flow, 1180.0)
+	box.add_child(map)
+	# mô tả các lối của lớp hiện tại
+	var opts := flow.path_options()
+	for spec: RoomSpec in opts:
+		var mark := ""
+		if opts.size() > 1:
+			mark = "Lối %d" % (spec.choice + 1) if pending else ("✔ Lối %d" % (spec.choice + 1) if spec.choice == run.choice else "")
+		if mark == "" and opts.size() > 1:
+			continue
+		var head := "%s%s: " % [mark + " — " if mark != "" else "", spec.label()]
+		var l := UiKit.label(head + String(ROOM_HINT.get(spec.type, "")), 18, PathMap.type_color(spec.type).lightened(0.35))
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		l.custom_minimum_size = Vector2(1180, 0)
+		box.add_child(l)
 	var spec: RoomSpec = flow.plan.get_room(run.room_index())
 	if spec.type == RoomSpec.Type.BOSS and not pending:
 		box.add_child(UiKit.label("Boss: %s. %s" % [spec.boss_name, spec.boss_rule], UiKit.FONT_SMALL, UiKit.COLOR_BAD))
-	var go := UiKit.primary(UiKit.button("Vào phòng", Vector2(420, 84)))
+	var go := UiKit.primary(UiKit.button("Vào phòng", Vector2(420, 76)))
 	go.name = "EnterRoom"
 	go.disabled = pending
 	go.pressed.connect(flow.enter_room)
 	box.add_child(go)
-	root.add_child(box)
 
 
 ## Màn phòng tạm: cho chơi thử luồng ván từ đầu đến cuối. Sẽ được thay bằng các màn thật.
