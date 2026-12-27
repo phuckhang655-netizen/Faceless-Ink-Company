@@ -102,7 +102,7 @@ static func menu(root: Control, flow: GameFlow, settings: SettingsStore, on_sett
 
 const ROOM_HINT := {
 	RoomSpec.Type.BATTLE: "Đánh một trận. Thắng thì thu lại một phần vốn quân địch.",
-	RoomSpec.Type.ELITE: "Địch đông hơn, lương cao gấp rưỡi, dễ rơi bản vẽ và ống tiêm.",
+	RoomSpec.Type.ELITE: "Địch đông hơn và có quân mang tiền tố (hung hãn, thép, nhanh nhẹn, gai góc, lanh lẹ). Lương cao gấp rưỡi, dễ rơi bản vẽ và ống tiêm.",
 	RoomSpec.Type.BOSS: "Trận cuối của ải, có luật riêng.",
 	RoomSpec.Type.WATER_MACHINE: "Mua máu tối đa bằng mực.",
 	RoomSpec.Type.EVENT: "Một sự kiện bất ngờ, có lợi hoặc có hại.",

@@ -44,6 +44,7 @@ static func generate(rules: RunRules, db: UnitDatabase, spec: RoomSpec) -> Array
 		if db.get_unit(boss_id) != null:
 			out.pop_back()
 			out.push_front(BattleUnit.new(db.get_unit(boss_id), BattleUnit.Side.ENEMY, power))
+	EliteAffix.apply(spec, out)
 	return out
 
 
