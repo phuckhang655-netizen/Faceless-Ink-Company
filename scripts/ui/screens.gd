@@ -549,3 +549,21 @@ static func profile(root: Control, flow: GameFlow, on_back: Callable, on_history
 	back.name = "Back"
 	back.pressed.connect(on_back)
 	box.add_child(back)
+
+
+static func story(root: Control, flow: GameFlow, on_continue: Callable) -> void:
+	var box := UiKit.vbox(18)
+	box.custom_minimum_size = Vector2(900, 0)
+	box.add_child(UiKit.label("Ải %d: %s" % [flow.run.stage, flow.stage_name()], UiKit.FONT_BIG, UiKit.COLOR_ACCENT))
+	box.add_child(UiKit.label(StoryText.title(flow.run.stage), 30, Color(0.85, 0.82, 0.75)))
+	for line in StoryText.paragraphs(flow.run.stage):
+		var l := UiKit.label(String(line), 24, Color(0.93, 0.9, 0.82))
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		l.custom_minimum_size = Vector2(900, 0)
+		box.add_child(l)
+	var go := UiKit.button("Bước vào", Vector2(420, 76))
+	go.name = "StoryContinue"
+	UiKit.primary(go)
+	go.pressed.connect(on_continue)
+	box.add_child(go)
+	root.add_child(UiKit.center(box))

@@ -150,6 +150,9 @@ func _test_ui() -> void:
 		(le as LineEdit).text = "7"
 	_press(root, "NewGame")
 	_expect(f.screen == GameFlow.Screen.CONTRACT, "bấm Ván mới sang chọn hợp đồng")
+	_expect(f.story_pending() and root.find_child("StoryContinue", true, false) != null, "đầu ải hiện cốt truyện trước")
+	_press(root, "StoryContinue")
+	_expect(not f.story_pending() and f.run.story_stage == 1, "xem xong cốt truyện thì ghi nhận")
 	var signs := 0
 	for id: String in f.contract_offers():
 		if root.find_child("Sign_" + id, true, false) != null:

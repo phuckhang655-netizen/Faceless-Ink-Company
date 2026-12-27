@@ -25,6 +25,9 @@ func _ready() -> void:
 	root._in_settings = false
 	root._refresh()
 	f.new_game("3")
+	await _snap("story")
+	f.mark_story_seen()
+	root._refresh()
 	await _snap("contract")
 	f.sign_contract(f.contract_offers()[0])
 	await _snap("path")

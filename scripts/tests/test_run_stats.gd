@@ -43,6 +43,13 @@ func _init() -> void:
 	# lưu rồi đọc lại giữ nguyên thống kê
 	var back := SaveData.from_dict(JSON.parse_string(JSON.stringify(SaveData.to_dict(f.run))), rules, db)
 	_expect(back != null and int(back.stats.get("won", 0)) == int(s.get("won", 0)) and back.stats.has("damage"), "thống kê qua lưu/đọc")
+	# cốt truyện: đủ 5 ải, trạng thái đã xem qua lưu/đọc
+	for st in range(1, 6):
+		_expect(StoryText.has_story(st) and StoryText.paragraphs(st).size() == 3 and StoryText.title(st) != "", "ải %d có cốt truyện" % st)
+	_expect(not StoryText.has_story(6), "ải 6 không có")
+	f.mark_story_seen()
+	var back2 := SaveData.from_dict(JSON.parse_string(JSON.stringify(SaveData.to_dict(f.run))), rules, db)
+	_expect(back2.story_stage == f.run.stage and not f.story_pending(), "đã xem cốt truyện qua lưu/đọc")
 	# kết thúc ván ghi lịch sử
 	f.run.hp = 0
 	f.finish_room(false)

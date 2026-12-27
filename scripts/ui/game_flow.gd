@@ -168,6 +168,17 @@ func choose_room(c: int) -> bool:
 	return true
 
 
+## Đoạn cốt truyện của ải hiện tại chưa xem (chỉ hiện ở màn hợp đồng hoặc đường đi).
+func story_pending() -> bool:
+	return run != null and (screen == Screen.CONTRACT or screen == Screen.PATH) and run.story_stage < run.stage and StoryText.has_story(run.stage)
+
+
+func mark_story_seen() -> void:
+	if run != null:
+		run.story_stage = maxi(run.story_stage, run.stage)
+		session.checkpoint()
+
+
 func stage_name() -> String:
 	return plan.get_room_at(run.stage, 1).stage_name
 

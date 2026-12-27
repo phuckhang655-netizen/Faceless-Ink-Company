@@ -151,6 +151,12 @@ func _refresh() -> void:
 	if _in_workshop:
 		WorkshopScreen.build(_content, flow.run, flow.catalog, flow.db, close_workshop, func(): _build_bar())
 		return
+	if flow.story_pending():
+		Screens.story(_content, flow, func():
+			flow.mark_story_seen()
+			_refresh()
+		)
+		return
 	match flow.screen:
 		GameFlow.Screen.MENU:
 			Screens.menu(_content, flow, settings, func():

@@ -52,6 +52,8 @@ var stats: Dictionary = {}
 var relics: Array = []
 ## Ngày (YYYYMMDD) nếu là ván "màn hằng ngày", 0 nếu là ván thường.
 var daily: int = 0
+## Ải cao nhất đã xem đoạn cốt truyện mở đầu (StoryText).
+var story_stage: int = 0
 ## Số quân đã được gán bản tính (làm hạt giống cho quân kế tiếp).
 var traits_assigned: int = 0
 ## Đặt true khi vượt qua phòng cuối của ải 5.
