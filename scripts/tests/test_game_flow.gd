@@ -175,6 +175,14 @@ func _test_ui() -> void:
 	_press(root, "Settle")
 	_press(root, "ContinueAfterBattle")
 	_expect(f.run.room == 2 or f.screen == GameFlow.Screen.ENDING, "UI: xong trận phòng 1 sang phòng 2")
+	if f.screen == GameFlow.Screen.PATH and f.run.choice_pending:
+		var enter := root.find_child("EnterRoom", true, false) as Button
+		_expect(enter != null and enter.disabled, "chưa chọn lối rẽ thì nút Vào phòng bị khóa")
+		_press(root, "Pick_1")
+		_expect(f.run.choice == 1 and not f.run.choice_pending, "UI: bấm Chọn lối này ghi nhận lối rẽ")
+		_expect(root.find_child("Pick_1", true, false) == null, "UI: màn vẽ lại, nút chọn biến mất")
+		enter = root.find_child("EnterRoom", true, false) as Button
+		_expect(enter != null and not enter.disabled, "UI: chọn xong thì mở nút Vào phòng")
 	# thanh trên hiện khi đang chơi
 	_expect(root._bar.visible, "thanh trên hiện khi đang chơi")
 	# menu khi có ván dở: hỏi xác nhận trước khi bỏ

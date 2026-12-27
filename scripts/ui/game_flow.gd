@@ -165,6 +165,7 @@ func choose_room(c: int) -> bool:
 	run.choice = c
 	run.choice_pending = false
 	checkpoint()
+	screen_changed.emit(screen)   # vẽ lại màn đường đi: hiện lối đã chọn và mở nút Vào phòng
 	return true
 
 
