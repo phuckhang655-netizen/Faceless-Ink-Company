@@ -189,6 +189,8 @@ func unit_text(u: BattleUnit) -> String:
 	if u.data.chieu_cuoi != "":
 		lines.append("Chiêu cuối: " + u.data.chieu_cuoi)
 	lines.append("Vốn mực %d. Bán được %d mực." % [u.ink_value, shop.sell_value(u)] if u.data.cap < 3 or u.injured else "Vốn mực %d. Không bán lại được." % u.ink_value)
+	if UnitTrait.DATA.has(u.trait_id):
+		lines.append("Bản tính — " + UnitTrait.describe(u.trait_id))
 	if u.mask != null:
 		lines.append("Mặt nạ: %s (%s)" % [u.mask.id, u.mask.quality_name()])
 	if u.injured:

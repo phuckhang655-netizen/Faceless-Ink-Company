@@ -37,7 +37,9 @@ func _check(cond: bool, message: String) -> void:
 
 
 func _unit(id: String, side: int) -> BattleUnit:
-	return BattleUnit.new(_db.get_unit(id), side)
+	var u := BattleUnit.new(_db.get_unit(id), side)
+	u.trait_id = UnitTrait.NONE   # bản tính có test riêng
+	return u
 
 
 func _result(winner: int, enemy_dead: Array, player_dead: Array) -> BattleRunner.BattleResult:

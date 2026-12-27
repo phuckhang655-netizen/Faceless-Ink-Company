@@ -48,7 +48,9 @@ func _release(units: Array) -> void:
 
 
 func _player(id: String) -> BattleUnit:
-	return BattleUnit.new(_db.get_unit(id), BattleUnit.Side.PLAYER)
+	var u := BattleUnit.new(_db.get_unit(id), BattleUnit.Side.PLAYER)
+	u.trait_id = UnitTrait.NONE   # bản tính có test riêng
+	return u
 
 
 func _tough(u: BattleUnit) -> BattleUnit:

@@ -63,6 +63,7 @@ static func merge(run: RunState, id: String, star: int) -> BattleUnit:
 	merged.star = star + 1
 	merged.ink_value = total
 	merged.mask = best_mask
+	merged.trait_id = group[0].trait_id
 	if any_exemplary:  # quân gộp giữ thưởng Nhân viên gương mẫu
 		EventRoom.apply_exemplary(merged, run.rules)
 	run.roster.insert(mini(first_index, run.roster.size()), merged)

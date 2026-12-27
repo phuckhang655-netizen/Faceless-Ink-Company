@@ -116,6 +116,7 @@ const HOWTO := [
 	["Sắp quân", "Chạm quân để xem, kéo thả để đổi chỗ. Bên phải là hàng trước, bên trái là hàng sau. Hàng chờ chứa quân dự bị."],
 	["Ghép sao", "Ba quân ★1 giống nhau tự ghép thành ★2 (rồi ★3). Hàng chờ đầy vẫn mua được quân nếu mua xong sẽ ghép."],
 	["Hiệp lực", "Quân cùng phòng ban đứng chung sẽ có thưởng. Xem mục Hiệp lực ở màn sắp quân."],
+	["Bản tính", "Mỗi quân vào đội mang một trong bảy tội: Kiêu ngạo, Tham lam, Dục vọng, Đố kỵ, Phàm ăn, Thịnh nộ, Lười biếng. Mỗi tính vừa có lợi vừa có hại, bấm vào quân để xem. Gộp sao giữ tính của quân đứng trước."],
 	["Di vật", "Thắng phòng tinh nhuệ (đôi khi) và boss ải 2, 4 có thể cho di vật: vật phẩm có tác dụng đến hết ván, như tăng lương, tăng thu hồi mực hoặc tăng chỉ số cả đội."],
 	["Phòng", "Mỗi ải là một chuỗi 5 đến 10 lớp. Từ lớp 2 bạn chọn 1 trong 2-3 lối rẽ: trận thường, tinh nhuệ, sự kiện, máy nước, cửa hàng đặc biệt hoặc phòng nghỉ. Lớp đầu là trận thường, lớp cuối là boss, ngay trước boss luôn có phòng nghỉ."],
 	["Máu và ống tiêm", "Thua trận thì mất máu. Hết máu là kết thúc ván. Ống tiêm hồi lại 45% vốn quân chết nhưng gây nhiễm độc."],

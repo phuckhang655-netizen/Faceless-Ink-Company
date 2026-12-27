@@ -11,6 +11,7 @@ const MAX_REFLECT := 0.5
 var data: UnitData
 ## Đã nhận thưởng Nhân viên gương mẫu (+% máu và sát thương vĩnh viễn, không cộng dồn).
 var exemplary: bool = false
+var trait_id: String = ""   # bản tính thất đại tội (UnitTrait), rỗng nghĩa là chưa gán
 var prefix: String = ""   # tiền tố địch tinh nhuệ (EliteAffix), rỗng nếu không có
 ## Bị thương (hợp đồng Bảo hiểm rủi ro): không ra trận, không gộp, bán lại 50% vốn.
 var injured: bool = false

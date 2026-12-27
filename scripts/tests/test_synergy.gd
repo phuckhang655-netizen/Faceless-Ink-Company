@@ -45,7 +45,9 @@ func _near(a: float, b: float) -> bool:
 func _team(ids: Array, side: int = BattleUnit.Side.PLAYER) -> Array:
 	var out: Array = []
 	for id: String in ids:
-		out.append(BattleUnit.new(_db.get_unit(id), side))
+		var nu := BattleUnit.new(_db.get_unit(id), side)
+		nu.trait_id = UnitTrait.NONE   # bản tính có test riêng
+		out.append(nu)
 	return out
 
 
@@ -114,6 +116,7 @@ func _test_revert() -> void:
 func _test_slow_ability() -> void:
 	var ctx := BattleContext.new(_config, 1)
 	var lawyer := BattleUnit.new(_db.get_unit("luat_su"), BattleUnit.Side.PLAYER)
+	lawyer.trait_id = UnitTrait.NONE
 	var enemy := BattleUnit.new(_db.get_unit("bao_ve_ca_dem"), BattleUnit.Side.ENEMY)
 	ctx.add_unit(lawyer)
 	ctx.add_unit(enemy)

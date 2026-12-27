@@ -28,6 +28,7 @@ static func to_dict(run: RunState, field: Array = [], extra: Dictionary = {}) ->
 		d[k] = (run.get(k) as Array).duplicate()
 	d["difficulty"] = run.difficulty
 	d["choice"] = run.choice
+	d["traits_assigned"] = run.traits_assigned
 	d["choice_pending"] = run.choice_pending
 	d["stats"] = run.stats.duplicate(true)
 	d["next_battle_enemy_hp"] = _enc(run.next_battle_enemy_hp)
@@ -65,6 +66,7 @@ static func from_dict(d: Variant, rules: RunRules, db: UnitDatabase, out_field: 
 	var run := RunState.new(rules, int(d["run_seed"]))
 	for k in _INT_FIELDS:
 		run.set(k, int(d[k]))
+	run.traits_assigned = int(d.get("traits_assigned", 0))
 	run.choice = clampi(int(d.get("choice", 0)), 0, RunRules.MAX_NODES - 1)
 	run.choice_pending = bool(d.get("choice_pending", false))
 	var st: Variant = d.get("stats", {})
@@ -140,7 +142,7 @@ static func _unit_to_dict(u: BattleUnit) -> Dictionary:
 		"id": u.data.id, "star": u.star, "ink_value": u.ink_value,
 		"max_hp": _enc(u.max_hp), "hp": _enc(u.hp), "attack": _enc(u.attack), "attack_speed": _enc(u.attack_speed),
 		"attack_range": u.attack_range, "armor": _enc(u.armor),
-		"injured": u.injured, "exemplary": u.exemplary,
+		"injured": u.injured, "exemplary": u.exemplary, "trait": u.trait_id,
 	}
 	if u.mask != null:
 		d["mask"] = _mask_to_dict(u.mask)
@@ -161,6 +163,7 @@ static func _unit_from_dict(d: Variant, db: UnitDatabase) -> BattleUnit:
 	u.armor = _dec(d.get("armor", u.armor))
 	u.injured = bool(d.get("injured", false))
 	u.exemplary = bool(d.get("exemplary", false))
+	u.trait_id = str(d.get("trait", UnitTrait.NONE))   # ván lưu cũ: quân không có bản tính
 	if d.has("mask"):
 		u.mask = _mask_from_dict(d["mask"])
 	return u

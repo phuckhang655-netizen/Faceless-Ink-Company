@@ -39,6 +39,7 @@ static func settle(run: RunState, spec: RoomSpec, result: BattleRunner.BattleRes
 	rep.won = result.winner == BattleUnit.Side.PLAYER
 	if rep.won:
 		rep.wage = roundi(run.rules.base_wage(spec.stage) * _wage_factor(run) * spec.wage_mult)
+		rep.wage += UnitTrait.greedy_alive(result.player_survivors) * UnitTrait.GREED_INK
 		for e: BattleUnit in result.enemy_dead:
 			rep.enemy_dead_value += e.ink_value
 		if recovery_ratio_override >= 0.0:

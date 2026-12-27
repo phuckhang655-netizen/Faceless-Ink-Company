@@ -50,6 +50,8 @@ var choice: int = 0
 var stats: Dictionary = {}
 ## Di vật đã nhặt (id, xem Relic).
 var relics: Array = []
+## Số quân đã được gán bản tính (làm hạt giống cho quân kế tiếp).
+var traits_assigned: int = 0
 ## Đặt true khi vượt qua phòng cuối của ải 5.
 var completed: bool = false
 
@@ -145,6 +147,9 @@ func grant_syringe() -> bool:
 
 func add_unit(unit: BattleUnit) -> void:
 	if not roster.has(unit):
+		if unit.trait_id == "" and unit.side == BattleUnit.Side.PLAYER:
+			unit.trait_id = UnitTrait.roll(run_seed, traits_assigned)
+			traits_assigned += 1
 		roster.append(unit)
 
 
