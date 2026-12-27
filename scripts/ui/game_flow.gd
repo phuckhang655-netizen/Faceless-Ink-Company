@@ -60,7 +60,7 @@ var profile: PlayerProfile
 var last_profile_gain: Dictionary = {}   # kết quả record_run của ván vừa xong, cho màn kết thúc
 
 
-func new_game(seed_text: String = "", difficulty: int = 0) -> bool:
+func new_game(seed_text: String = "", difficulty: int = 0, rank_bonus: bool = true) -> bool:
 	var s := -1
 	var t := seed_text.strip_edges()
 	if t != "":
@@ -69,10 +69,25 @@ func new_game(seed_text: String = "", difficulty: int = 0) -> bool:
 		s = t.to_int() & 0x7FFFFFFF
 	last_difficulty = Difficulty.clamp_level(difficulty)
 	session.new_game(s, last_difficulty)
-	run.ink += profile.start_ink_bonus()   # thưởng cấp bậc
+	if rank_bonus:
+		run.ink += profile.start_ink_bonus()   # thưởng cấp bậc
 	session.checkpoint()
 	last_seed = run.run_seed
 	_after_load()
+	return true
+
+
+## Màn hằng ngày: seed cố định theo ngày, độ khó Khó, không có thưởng cấp bậc, mỗi ngày chơi một lần. `date` mặc định là hôm nay.
+func start_daily(date: int = -1) -> bool:
+	var d := PlayerProfile.today() if date < 0 else date
+	if not profile.daily_available(d):
+		return false
+	if not new_game(str(PlayerProfile.daily_seed(d)), PlayerProfile.DAILY_DIFFICULTY, false):
+		return false
+	run.daily = d
+	profile.daily_started = d
+	profile.save_file()
+	session.checkpoint()
 	return true
 
 

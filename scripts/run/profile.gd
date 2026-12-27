@@ -23,6 +23,8 @@ const ACHIEVEMENTS := {
 	"suu_tam": ["Nhà sưu tập", "Có 4 di vật trong một ván."],
 	"sat_nut": ["Thoát hiểm", "Thắng một trận mà chỉ còn dưới 10% máu."],
 	"cap_5": ["Lên chức", "Đạt cấp bậc thứ 5."],
+	"hang_ngay": ["Đi làm đều đặn", "Chơi xong một màn hằng ngày."],
+	"hang_ngay_thang": ["Nhân viên của ngày", "Đạt Good ending ở màn hằng ngày."],
 }
 
 var path: String
@@ -32,6 +34,24 @@ var good_runs: int = 0
 var best_rooms: int = 0
 var endings_seen: Array = []
 var unlocked: Array = []
+var daily_started: int = 0     # ngày (YYYYMMDD) đã bắt đầu màn hằng ngày gần nhất
+var daily_results: Dictionary = {}   # "YYYYMMDD" -> {rooms, ending}
+
+const DAILY_DIFFICULTY := 2   # Khó
+const DAILY_XP_MULT := 2
+
+
+static func today() -> int:
+	var d := Time.get_date_dict_from_system()
+	return int(d["year"]) * 10000 + int(d["month"]) * 100 + int(d["day"])
+
+
+static func daily_seed(date: int) -> int:
+	return (date * 2654435761) & 0x7FFFFFFF
+
+
+func daily_available(date: int) -> bool:
+	return daily_started != date
 
 
 func _init(p_path: String) -> void:
@@ -58,7 +78,8 @@ func xp_to_next() -> int:
 
 static func xp_for(rec: Dictionary) -> int:
 	var good := int(rec.get("ending", -1)) == Endings.Ending.GOOD
-	return int(rec.get("rooms", 0)) * XP_PER_ROOM + (XP_GOOD_ENDING if good else XP_OTHER_ENDING)
+	var xp := int(rec.get("rooms", 0)) * XP_PER_ROOM + (XP_GOOD_ENDING if good else XP_OTHER_ENDING)
+	return xp * DAILY_XP_MULT if int(rec.get("daily", 0)) > 0 else xp
 
 
 ## Ghi kết quả một ván. Trả về {"xp": số kinh nghiệm nhận, "new": [id thành tựu mới], "level_up": bool}.
@@ -71,6 +92,8 @@ func record_run(rec: Dictionary) -> Dictionary:
 	if e == Endings.Ending.GOOD:
 		good_runs += 1
 	best_rooms = maxi(best_rooms, int(rec.get("rooms", 0)))
+	if int(rec.get("daily", 0)) > 0:
+		daily_results[str(int(rec["daily"]))] = {"rooms": int(rec.get("rooms", 0)), "ending": e}
 	if not endings_seen.has(e):
 		endings_seen.append(e)
 	var fresh: Array = []
@@ -104,11 +127,15 @@ func _earned(id: String, rec: Dictionary) -> bool:
 			return r > 0.0 and r < 0.1
 		"cap_5":
 			return level() >= 5
+		"hang_ngay":
+			return int(rec.get("daily", 0)) > 0
+		"hang_ngay_thang":
+			return good and int(rec.get("daily", 0)) > 0
 	return false
 
 
 func save_file() -> bool:
-	var d := {"xp": xp, "runs": runs, "good_runs": good_runs, "best_rooms": best_rooms, "endings_seen": endings_seen, "unlocked": unlocked}
+	var d := {"xp": xp, "runs": runs, "good_runs": good_runs, "best_rooms": best_rooms, "endings_seen": endings_seen, "unlocked": unlocked, "daily_started": daily_started, "daily_results": daily_results}
 	var f := FileAccess.open(path, FileAccess.WRITE)
 	if f == null:
 		return false
@@ -127,6 +154,8 @@ func load_file() -> void:
 	runs = int(d.get("runs", 0))
 	good_runs = int(d.get("good_runs", 0))
 	best_rooms = int(d.get("best_rooms", 0))
+	daily_started = int(d.get("daily_started", 0))
+	daily_results = d.get("daily_results", {}).duplicate() if typeof(d.get("daily_results", {})) == TYPE_DICTIONARY else {}
 	endings_seen = _ints(d.get("endings_seen", []))
 	unlocked = d.get("unlocked", []).duplicate() if typeof(d.get("unlocked", [])) == TYPE_ARRAY else []
 

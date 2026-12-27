@@ -50,7 +50,7 @@ func finish_run(run: RunState, outcome: Endings.Outcome, rooms_played: int) -> b
 		"version": SaveData.VERSION, "seed": run.run_seed, "ending": outcome.ending,
 		"reason": outcome.reason, "rooms": rooms_played, "ink": run.ink, "hp": run.hp,
 		"best_unit": best, "best_unit_value": maxi(best_value, 0),
-		"difficulty": run.difficulty, "stage": run.stage, "relics": run.relics.size(), "won": int(run.stats.get("won", 0)), "lost": int(run.stats.get("lost", 0)),
+		"difficulty": run.difficulty, "stage": run.stage, "daily": run.daily, "relics": run.relics.size(), "won": int(run.stats.get("won", 0)), "lost": int(run.stats.get("lost", 0)),
 		"top_damage": RunStats.top_damage(run.stats, 5),
 		"hardest_stage": int(run.stats.get("hardest_stage", 0)), "hardest_layer": int(run.stats.get("hardest_layer", 0)),
 		"hardest_type": int(run.stats.get("hardest_type", 0)), "hardest_ratio": float(run.stats.get("hardest_ratio", 2.0)),

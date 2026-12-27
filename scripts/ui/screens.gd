@@ -28,6 +28,7 @@ static func menu(root: Control, flow: GameFlow, settings: SettingsStore, on_sett
 				msg.text = "Không đọc được ván đã lưu. Hãy bắt đầu ván mới (ván cũ sẽ bị bỏ)."
 		)
 		box.add_child(cont)
+	var pending_daily := [false]
 	var start_new := func():
 		if not flow.new_game(seed_edit.text, settings.difficulty):
 			msg.text = "Seed phải là số nguyên không âm."
@@ -39,7 +40,22 @@ static func menu(root: Control, flow: GameFlow, settings: SettingsStore, on_sett
 		else:
 			start_new.call()
 	)
-	box.add_child(new_btn)
+	new_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var play_row := UiKit.hbox(10)
+	play_row.add_child(new_btn)
+	var daily_btn := UiKit.button("Màn hằng ngày" if flow.profile.daily_available(PlayerProfile.today()) else "Hằng ngày: đã chơi")
+	daily_btn.name = "Daily"
+	daily_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	daily_btn.disabled = not flow.profile.daily_available(PlayerProfile.today())
+	daily_btn.pressed.connect(func():
+		if flow.has_save():
+			pending_daily[0] = true
+			confirm.visible = true
+		elif not flow.start_daily():
+			msg.text = "Hôm nay bạn đã chơi màn hằng ngày rồi."
+	)
+	play_row.add_child(daily_btn)
+	box.add_child(play_row)
 	var diff_btn := UiKit.button("")
 	diff_btn.name = "Difficulty"
 	var diff_desc := UiKit.label("", UiKit.FONT_SMALL, Color(0.75, 0.72, 0.65))
@@ -60,6 +76,13 @@ static func menu(root: Control, flow: GameFlow, settings: SettingsStore, on_sett
 	var yes := UiKit.button("Bỏ ván cũ", Vector2(200, 64))
 	yes.name = "ConfirmYes"
 	yes.pressed.connect(func():
+		if pending_daily[0]:
+			pending_daily[0] = false
+			if flow.start_daily():
+				return
+			confirm.visible = false
+			msg.text = "Hôm nay bạn đã chơi màn hằng ngày rồi."
+			return
 		if flow.new_game(seed_edit.text, settings.difficulty):
 			return
 		confirm.visible = false
@@ -67,7 +90,10 @@ static func menu(root: Control, flow: GameFlow, settings: SettingsStore, on_sett
 	)
 	var no := UiKit.button("Giữ lại", Vector2(200, 64))
 	no.name = "ConfirmNo"
-	no.pressed.connect(func(): confirm.visible = false)
+	no.pressed.connect(func():
+		pending_daily[0] = false
+		confirm.visible = false
+	)
 	confirm.add_child(confirm_label)
 	confirm.add_child(yes)
 	confirm.add_child(no)
@@ -402,6 +428,8 @@ static func ending(root: Control, flow: GameFlow, on_menu: Callable) -> void:
 	box.add_child(UiKit.label(Endings.title(e), UiKit.FONT_BIG, UiKit.COLOR_ACCENT))
 	box.add_child(UiKit.label(Endings.summary(e), UiKit.FONT))
 	box.add_child(UiKit.label(str(rec.get("reason", "")), UiKit.FONT, UiKit.COLOR_BAD))
+	if int(rec.get("daily", 0)) > 0:
+		box.add_child(UiKit.label("Màn hằng ngày %d (kinh nghiệm nhân đôi)" % int(rec["daily"]), UiKit.FONT_SMALL, UiKit.COLOR_ACCENT))
 	var best := str(rec.get("best_unit", ""))
 	var best_name := flow.db.get_unit(best).ten if best != "" and flow.db.has_unit(best) else "không có"
 	box.add_child(UiKit.label("Số phòng đã qua: %d. Mực cuối: %d. Máu cuối: %d. Quân mạnh nhất: %s." % [int(rec.get("rooms", 0)), int(rec.get("ink", 0)), int(rec.get("hp", 0)), best_name], UiKit.FONT_SMALL))
@@ -498,6 +526,10 @@ static func profile(root: Control, flow: GameFlow, on_back: Callable, on_history
 	var nxt := "Đã đạt cấp tối đa." if p.xp_to_next() == 0 else "Còn %d kinh nghiệm để lên cấp." % p.xp_to_next()
 	hv.add_child(UiKit.label("Kinh nghiệm %d. %s Mỗi cấp +%d mực khởi đầu (hiện +%d)." % [p.xp, nxt, PlayerProfile.START_INK_PER_LEVEL, p.start_ink_bonus()], 22))
 	hv.add_child(UiKit.label("Số ván: %d. Good ending: %d. Kỷ lục: %d phòng. Kết thúc đã xem: %d/5." % [p.runs, p.good_runs, p.best_rooms, p.endings_seen.size()], 22))
+	var best_daily := 0
+	for k in p.daily_results:
+		best_daily = maxi(best_daily, int(p.daily_results[k]["rooms"]))
+	hv.add_child(UiKit.label("Màn hằng ngày: đã chơi %d ngày, tốt nhất %d phòng." % [p.daily_results.size(), best_daily], 22))
 	head.add_child(hv)
 	box.add_child(head)
 	box.add_child(UiKit.label("Thành tựu (%d/%d)" % [p.unlocked.size(), PlayerProfile.ACHIEVEMENTS.size()], 28, UiKit.COLOR_ACCENT))

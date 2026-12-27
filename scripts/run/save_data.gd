@@ -29,6 +29,7 @@ static func to_dict(run: RunState, field: Array = [], extra: Dictionary = {}) ->
 	d["difficulty"] = run.difficulty
 	d["choice"] = run.choice
 	d["traits_assigned"] = run.traits_assigned
+	d["daily"] = run.daily
 	d["choice_pending"] = run.choice_pending
 	d["stats"] = run.stats.duplicate(true)
 	d["next_battle_enemy_hp"] = _enc(run.next_battle_enemy_hp)
@@ -67,6 +68,7 @@ static func from_dict(d: Variant, rules: RunRules, db: UnitDatabase, out_field: 
 	for k in _INT_FIELDS:
 		run.set(k, int(d[k]))
 	run.traits_assigned = int(d.get("traits_assigned", 0))
+	run.daily = int(d.get("daily", 0))
 	run.choice = clampi(int(d.get("choice", 0)), 0, RunRules.MAX_NODES - 1)
 	run.choice_pending = bool(d.get("choice_pending", false))
 	var st: Variant = d.get("stats", {})
