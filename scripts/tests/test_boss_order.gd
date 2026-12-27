@@ -53,6 +53,34 @@ func _init() -> void:
 	_expect(is_equal_approx(u3.damage_taken_scale, BossOrder.DAMAGE_TAKEN_FACTOR), "cố thủ giảm sát thương nhận")
 	r3.run_to_end()
 	_expect(not BossOrder.issue("tang_ca", r3), "hết trận thì không ra lệnh")
+	# giá mực
+	var rules := RunRules.load_from_file()
+	var run := RunState.new(rules, 1)
+	run.stage = 2
+	run.ink = 100
+	_expect(BossOrder.cost("tang_ca", 2) == 55 and BossOrder.cost("tiep_te", 2) == 83 and BossOrder.cost("x", 1) == -1, "giá theo ải")
+	var r4 := _make(db)
+	_expect(BossOrder.issue("tang_ca", r4, run) and run.ink == 45, "trừ mực khi ra lệnh")
+	var r5 := _make(db)
+	_expect(not BossOrder.issue("tiep_te", r5, run) and run.ink == 45, "thiếu mực thì không ra lệnh, không mất mực")
+	# kiệt sức sau Tăng ca: sau 8 giây tốc đánh nhân 0.75 (và hiệu ứng tăng tốc đã hết)
+	var p4: BattleUnit = null
+	for u: BattleUnit in r4.ctx.units:
+		if u.side == BattleUnit.Side.PLAYER:
+			p4 = u
+	var guard := 0
+	while r4.ctx.time < BossOrder.DURATION + 0.5 and not r4.finished and guard < 400:
+		r4.step()
+		guard += 1
+	if not r4.finished:
+		_expect(is_equal_approx(p4.attack_speed_scale, BossOrder.FATIGUE_FACTOR), "kiệt sức sau tăng ca (%.2f)" % p4.attack_speed_scale)
+	var r6 := _make(db)
+	BossOrder.issue("tu_thu", r6)
+	var q: BattleUnit = null
+	for u: BattleUnit in r6.ctx.units:
+		if u.side == BattleUnit.Side.PLAYER:
+			q = u
+	_expect(is_equal_approx(q.attack_speed_scale, BossOrder.GUARD_SLOW), "cố thủ làm đánh chậm")
 	AbilityRegistry.clear()
 	print("Đã kiểm tra %d điều kiện, %d lỗi." % [_checks, _failures])
 	quit(1 if _failures > 0 else 0)

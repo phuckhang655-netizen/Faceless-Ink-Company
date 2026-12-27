@@ -145,15 +145,18 @@ func _build_hud() -> void:
 	menu.visible = false
 	menu.anchor_left = 1.0
 	menu.anchor_right = 1.0
-	menu.offset_left = -560
+	menu.offset_left = -760
 	menu.offset_right = -20
 	menu.offset_top = 104
 	add_child(menu)
 	for o: Dictionary in BossOrder.ORDERS:
-		var b := UiKit.button("%s: %s" % [o["ten"], o["mo_ta"]], Vector2(0, 64))
+		var price := BossOrder.cost(String(o["id"]), flow.run.stage)
+		var b := UiKit.button("%s (%d mực): %s" % [o["ten"], price, o["mo_ta"]], Vector2(0, 64))
 		b.name = "Order_%s" % o["id"]
+		b.add_theme_font_size_override("font_size", 22)
+		b.disabled = flow.run.ink < price
 		b.pressed.connect(func():
-			if BossOrder.issue(String(o["id"]), flow.runner):
+			if BossOrder.issue(String(o["id"]), flow.runner, flow.run):
 				order.disabled = true
 				order.text = "Đã ra lệnh"
 			menu.visible = false
